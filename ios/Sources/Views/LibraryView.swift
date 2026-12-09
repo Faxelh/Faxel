@@ -14,8 +14,47 @@ struct LibraryView: View {
     @State private var newName = ""
     @State private var showWifi = false
     @ObservedObject private var seriesStore = SeriesStore.shared
+    @AppStorage("libraryOrder") private var orderRaw = ""
+    @AppStorage("libraryHidden") private var hiddenRaw = ""
+    @State private var customizing = false
+    @State private var picking: Track?
+    @State private var deleting: Track?
 
     private var seriesCount: Int { seriesStore.groups(from: model.videos).count }
+
+    @ViewBuilder
+    private func libraryRow(_ item: LibraryItem) -> some View {
+        switch item {
+        case .playlists: row(.playlists, item.title, item.icon, count: model.playlists.count + 1)
+        case .artists: row(.artists, item.title, item.icon, count: nil)
+        case .albums: row(.albums, item.title, item.icon, count: nil)
+        case .songs: row(.songs, item.title, item.icon, count: model.songs.count)
+        case .videos: row(.videos, item.title, item.icon, count: model.videos.count)
+        case .series: row(.series, item.title, item.icon, count: seriesCount)
+        case .virtualFolders: row(.virtualFolders, item.title, item.icon, count: virtualFolders.folders.count)
+        case .downloads: row(.downloads, item.title, item.icon, count: model.downloads.count)
+        case .favorites: row(.favorites, item.title, item.icon, count: model.favoriteTracks.count)
+        case .files: row(.files(PythonEngine.documentsURL.path), item.title, item.icon, count: nil)
+        case .vault:
+            Button {
+                model.openVault()
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 19))
+                        .foregroundColor(.red)
+                        .frame(width: 28)
+                    Text(item.title)
+                        .font(.system(size: 18))
+                        .foregroundColor(.primary)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(Color(.tertiaryLabel))
+                }
+            }
+        }
+    }
 
     var body: some View {
         NavigationStack(path: $model.libraryPath) {
@@ -26,33 +65,8 @@ struct LibraryView: View {
                     }
                 }
                 Section {
-                    row(.playlists, L("Playlists"), "music.note.list", count: model.playlists.count + 1)
-                    row(.artists, L("Artistes"), "music.mic", count: nil)
-                    row(.albums, L("Albums"), "square.stack.fill", count: nil)
-                    row(.songs, L("Morceaux"), "music.note", count: model.songs.count)
-                    row(.videos, L("Vidéos"), "film.fill", count: model.videos.count)
-                    row(.series, L("Séries"), "rectangle.stack.badge.play.fill", count: seriesCount)
-                    row(.virtualFolders, L("Dossiers virtuels"), "folder.fill.badge.gearshape",
-                        count: virtualFolders.folders.count)
-                    row(.downloads, L("Téléchargés"), "arrow.down.circle.fill", count: model.downloads.count)
-                    row(.favorites, L("Favoris"), "heart.fill", count: model.favoriteTracks.count)
-                    row(.files(PythonEngine.documentsURL.path), L("Fichiers"), "folder.fill", count: nil)
-                    Button {
-                        model.openVault()
-                    } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "lock.fill")
-                                .font(.system(size: 19))
-                                .foregroundColor(.red)
-                                .frame(width: 28)
-                            Text(L("Coffre"))
-                                .font(.system(size: 18))
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(Color(.tertiaryLabel))
-                        }
+                    ForEach(LibraryItem.ordered(orderRaw).filter { !LibraryItem.hidden(hiddenRaw).contains($0) }) { item in
+                        libraryRow(item)
                     }
                 }
 
@@ -80,6 +94,9 @@ struct LibraryView: View {
                                     RecentTile(track: track)
                                 }
                                 .buttonStyle(.plain)
+                                .contextMenu {
+                                    TrackActions(track: track, picking: $picking, deleting: $deleting)
+                                }
                             }
                         }
                         .padding(.vertical, 6)
@@ -123,6 +140,12 @@ struct LibraryView: View {
                         } label: {
                             Label(L("Ouvrir dans Fichiers"), systemImage: "folder")
                         }
+                        Divider()
+                        Button {
+                            customizing = true
+                        } label: {
+                            Label(L("Personnaliser la bibliothèque…"), systemImage: "slider.horizontal.3")
+                        }
                     } label: {
                         CircleIcon(systemName: "plus")
                     }
@@ -133,6 +156,10 @@ struct LibraryView: View {
             }
             .libraryDestinations()
             .importer(isPresented: $importing)
+            .trackSheets(picking: $picking, deleting: $deleting)
+            .sheet(isPresented: $customizing) {
+                LibraryCustomizeView().environmentObject(model)
+            }
             .sheet(isPresented: $showWifi) {
                 WifiTransferView()
                     .environmentObject(model)
@@ -543,12 +570,6 @@ struct VideosView: View {
         let list = filtered(all)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if folder.isEmpty && query.isEmpty {
-                    let series = seriesStore.groups(from: model.videos)
-                    if !series.isEmpty {
-                        SeriesStrip(groups: series)
-                    }
-                }
                 if groups.count > 1 || !folder.isEmpty {
                     folderStrip(groups, total: all)
                 }

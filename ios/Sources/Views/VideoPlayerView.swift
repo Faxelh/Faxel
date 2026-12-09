@@ -559,10 +559,11 @@ struct VideoPlayerView: View {
 
     private var subtitleFont: CGFloat {
         switch subtitleSize {
-        case 1: return 15
-        case 3: return 24
-        case 4: return 30
-        default: return 19
+        case 0: return 11
+        case 1: return 13
+        case 3: return 19
+        case 4: return 24
+        default: return 15
         }
     }
 
@@ -571,7 +572,7 @@ struct VideoPlayerView: View {
             Spacer()
             if let text = video.subtitleText {
                 Text(text)
-                    .font(.system(size: landscape ? subtitleFont + 3 : subtitleFont, weight: .semibold))
+                    .font(.system(size: landscape ? subtitleFont + 2 : subtitleFont, weight: .semibold))
                     .foregroundColor(.white)
                     .multilineTextAlignment(.center)
                     .shadow(color: .black.opacity(0.9), radius: 2, x: 0, y: 1)
@@ -773,7 +774,7 @@ struct VideoPlayerView: View {
                 }
                 Section(L("Apparence")) {
                     Picker(L("Taille du texte"), selection: $subtitleSize) {
-                        ForEach([1, 2, 3, 4], id: \.self) { size in Text(sizeName(size)).tag(size) }
+                        ForEach([0, 1, 2, 3, 4], id: \.self) { size in Text(sizeName(size)).tag(size) }
                     }
                     Toggle(L("Fond sombre"), isOn: $subtitleBackground)
                     if video.selectedExternal != nil {
@@ -1501,6 +1502,7 @@ struct VideoPlayerView: View {
 
     private func sizeName(_ size: Int) -> String {
         switch size {
+        case 0: return L("Très petit")
         case 1: return L("Petit")
         case 3: return L("Grand")
         case 4: return L("Très grand")

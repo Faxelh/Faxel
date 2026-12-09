@@ -21,8 +21,8 @@ struct PlayerBackground: View {
             case "black":
                 Color.black
             case "photo":
-                if !photoPath.isEmpty, FileManager.default.fileExists(atPath: photoPath) {
-                    LocalImage(url: URL(fileURLWithPath: photoPath)).scaledToFill().blur(radius: 35).clipped()
+                if let resolved = resolvedPhotoURL(photoPath) {
+                    LocalImage(url: resolved).scaledToFill().blur(radius: 35).clipped()
                 } else { LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing) }
             case "rainbow":
                 TimelineView(.animation(minimumInterval: 1.0 / 20, paused: !animations)) { context in

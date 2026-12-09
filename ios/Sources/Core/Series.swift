@@ -354,6 +354,7 @@ struct SeriesDetailView: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var editing: SeriesEpisode?
+    @State private var selectedID: String?
 
     var body: some View {
         if let group = store.groups(from: model.videos).first(where: { $0.id == id }) {
@@ -380,17 +381,27 @@ struct SeriesDetailView: View {
         let seasons = group.seasons
         let selected = season.flatMap { seasons.contains($0) ? $0 : nil } ?? seasons.first ?? 1
         let shown = group.episodes(in: selected)
-        let next = nextEpisode(group)
+        // L'épisode mis en avant : celui qu'on a touché dans la liste, sinon le premier de la saison.
+        let hero = shown.first(where: { $0.id == selectedID }) ?? shown.first ?? group.episodes[0]
+        let heroIndex = group.episodes.firstIndex(where: { $0.id == hero.id }) ?? 0
         return List {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
-                    if let first = group.episodes.first {
-                        TrackArtwork(track: first.track, width: nil, height: 190, radius: 14)
+                    TrackArtwork(track: hero.track, width: nil, height: 190, radius: 14)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(hero.episode > 0
+                             ? L("Saison {s} · Épisode {n}", ["s": "\(hero.season)", "n": "\(hero.episode)"])
+                             : L("Saison {n}", ["n": "\(hero.season)"]))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(.secondary)
+                        Text(library.title(hero.track))
+                            .font(.system(size: 18, weight: .bold))
+                            .lineLimit(3)
                     }
                     Button {
-                        model.play(group.tracks, start: next)
+                        model.play(group.tracks, start: heroIndex)
                     } label: {
-                        Label(positionFraction(group.episodes[next].track) != nil ? L("Reprendre") : L("Lecture"),
+                        Label(positionFraction(hero.track) != nil ? L("Reprendre") : L("Lecture"),
                               systemImage: "play.fill")
                             .font(.system(size: 17, weight: .semibold))
                             .frame(maxWidth: .infinity)
@@ -408,7 +419,7 @@ struct SeriesDetailView: View {
             }
             if seasons.count > 1 {
                 Section {
-                    Picker(L("Saison"), selection: Binding(get: { selected }, set: { season = $0 })) {
+                    Picker(L("Saison"), selection: Binding(get: { selected }, set: { season = $0; selectedID = nil })) {
                         ForEach(seasons, id: \.self) { value in
                             Text(value == 0 ? L("Spéciaux") : L("Saison {n}", ["n": "\(value)"])).tag(value)
                         }
@@ -448,40 +459,55 @@ struct SeriesDetailView: View {
     private func episodeRow(_ entry: SeriesEpisode, group: SeriesGroup) -> some View {
         let fraction = positionFraction(entry.track)
         let watched = store.isWatched(entry.track) && fraction == nil
-        return Button {
-            if let index = group.episodes.firstIndex(where: { $0.id == entry.id }) {
-                model.play(group.tracks, start: index)
-            }
-        } label: {
-            HStack(spacing: 12) {
-                TrackArtwork(track: entry.track, width: 96, height: 54, radius: 8)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(entry.episode > 0 ? L("Épisode {n}", ["n": "\(entry.episode)"]) : L("Épisode"))
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.secondary)
-                    Text(library.title(entry.track))
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.primary)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    if let fraction = fraction {
-                        ProgressView(value: fraction)
-                            .tint(Color.brand)
-                    } else {
-                        let time = Fmt.duration(library.duration(entry.track))
-                        if !time.isEmpty {
-                            Text(time).font(.system(size: 12)).foregroundColor(.secondary)
+        let isSelected = entry.id == selectedID
+        return HStack(spacing: 10) {
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { selectedID = entry.id }
+            } label: {
+                HStack(spacing: 12) {
+                    TrackArtwork(track: entry.track, width: 96, height: 54, radius: 8)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(entry.episode > 0 ? L("Épisode {n}", ["n": "\(entry.episode)"]) : L("Épisode"))
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(isSelected ? Color.brand : .secondary)
+                        Text(library.title(entry.track))
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        if let fraction = fraction {
+                            ProgressView(value: fraction)
+                                .tint(Color.brand)
+                        } else {
+                            let time = Fmt.duration(library.duration(entry.track))
+                            if !time.isEmpty {
+                                Text(time).font(.system(size: 12)).foregroundColor(.secondary)
+                            }
                         }
                     }
+                    Spacer(minLength: 0)
+                    if watched {
+                        Image(systemName: "checkmark.circle.fill").foregroundColor(Color.brand)
+                    }
                 }
-                Spacer(minLength: 0)
-                if watched {
-                    Image(systemName: "checkmark.circle.fill").foregroundColor(Color.brand)
-                }
+                .contentShape(Rectangle())
             }
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            Button {
+                if let index = group.episodes.firstIndex(where: { $0.id == entry.id }) {
+                    model.play(group.tracks, start: index)
+                }
+            } label: {
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 30))
+                    .foregroundColor(Color.brand)
+                    .frame(width: 40, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("Lecture"))
         }
-        .buttonStyle(.plain)
+        .listRowBackground(isSelected ? Color.brand.opacity(0.14) : nil)
         .contextMenu {
             Button {
                 editing = entry

@@ -162,6 +162,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         embeddedSubtitles = []
         audioOptions = []
         selectedAudio = nil
+        UserDefaults.standard.set(track.path, forKey: "lastVideoPath")
         externalSubtitles = SubtitleParser.siblings(of: track.fileURL)
         let autoSubtitles = UserDefaults.standard.object(forKey: "autoSubtitles") as? Bool ?? true
         if autoSubtitles, let first = externalSubtitles.first {

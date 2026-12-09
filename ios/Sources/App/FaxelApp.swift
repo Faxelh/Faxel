@@ -9,15 +9,16 @@ struct FaxelApp: App {
     @StateObject private var browser = BrowserModel()
     @AppStorage("theme") private var theme = "system"
     @AppStorage("language") private var language = "system"
-    @AppStorage("faxelAccentHex") private var accentHex = "1D4ED8"
+    @AppStorage("faxelAccentHex") private var accentHex = Color.defaultAccentHex
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let storedAccent = UserDefaults.standard.string(forKey: "faxelAccentHex")
         let legacyPurpleAccents: Set<String> = ["8B5CF6", "5E5CE6", "AF52DE"]
-        if storedAccent == nil || storedAccent.map({ legacyPurpleAccents.contains($0.uppercased()) }) == true {
-            UserDefaults.standard.set("1D4ED8", forKey: "faxelAccentHex")
+        // Ancien bleu profond par défaut (et anciens violets) : remplacés par le bleu ciel.
+        if storedAccent == nil || storedAccent.map({ legacyPurpleAccents.contains($0.uppercased()) || $0.uppercased() == "1D4ED8" }) == true {
+            UserDefaults.standard.set(Color.defaultAccentHex, forKey: "faxelAccentHex")
         }
         SelfTest.runIfRequested()
     }
@@ -41,7 +42,7 @@ struct FaxelApp: App {
                 .environmentObject(model.jobStore)
                 .tint(Color.hex(accentHex))
                 .preferredColorScheme(scheme)
-                .id(language)
+                .id(language + accentHex)
                 .onAppear {
                     model.attach(player)
                     model.attach(video)
@@ -250,7 +251,7 @@ struct RootView: View {
 
     @ViewBuilder
     private var profileAvatar: some View {
-        if !profilePhotoPath.isEmpty, let image = UIImage(contentsOfFile: profilePhotoPath) {
+        if let image = storedPhoto(profilePhotoPath) {
             Image(uiImage: image).resizable().scaledToFill()
         } else {
             Image("Logo").resizable().scaledToFill()

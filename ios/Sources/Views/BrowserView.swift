@@ -306,6 +306,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             var ident = (node.id || '') + ' ' + (node.getAttribute ? (node.getAttribute('data-video-id') || node.getAttribute('data-id') || '') : '');
             var m = ident.match(/(\\d{15,22})/);
             if (m && location.host.indexOf('tiktok') >= 0) { out.visible = 'https://www.tiktok.com/@/video/' + m[1]; break; }
+            // Un conteneur qui renferme plusieurs vidéos mélange les liens de plusieurs publications.
+            if (node.querySelectorAll && node.querySelectorAll('video').length > 1) break;
             if (d < 8 && node.querySelector) {
               // Seulement des liens web (pas « vnd.youtube:// » du bouton « Ouvrir app »).
               var links = node.querySelectorAll('a[href*="/video/"], a[href*="/reel/"], a[href*="/reels/"], a[href*="/p/"], a[href*="/shorts/"], a[href*="watch?v="], a[href*="/status/"]');
@@ -641,6 +643,15 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
                 completion(href, title)
                 return
             }
+            // Facebook / Instagram : l'adresse de la page est celle de la publication affichée
+            // (elle change quand on fait défiler les reels), plus fiable qu'un lien voisin.
+            if let host = URL(string: href)?.host?.lowercased(),
+               host.contains("facebook") || host.contains("fb.watch") || host.contains("instagram"),
+               ["/reel/", "/reels/", "/videos/", "watch/?v=", "watch?v=", "/p/", "/tv/", "/share/v/", "/share/r/"]
+                .contains(where: { href.lowercased().contains($0) }) {
+                completion(href, title)
+                return
+            }
             if visible.lowercased().hasPrefix("http") {
                 completion(visible, title)
                 return
@@ -826,12 +837,12 @@ struct BrowserView: View {
                         .transition(.opacity)
                 }
             }
-            .overlay(alignment: .bottom) {
+            .overlay(alignment: .top) {
                 if browser.mediaPrompt && !editing {
                     downloadPrompt
                         .padding(.horizontal, 14)
-                        .padding(.bottom, 14)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .padding(.top, 10)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: browser.mediaPrompt)
@@ -1012,68 +1023,85 @@ struct BrowserView: View {
 
     /// « Voulez-vous télécharger ce contenu ? » ✓ / ✗ (comme Amerigo).
     private var downloadPrompt: some View {
-        HStack(spacing: 14) {
-            Text(L("Voulez-vous télécharger ce contenu ?"))
-                .font(.system(size: 17, weight: .medium))
+        HStack(spacing: 10) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(.brand)
+            Text(L("Télécharger cette vidéo ?"))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundColor(.white)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 6)
             Button {
                 browser.dismissPrompt()
                 downloadPage(queueNow: true)
             } label: {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 16, weight: .heavy))
-                    .foregroundColor(.green)
-                    .frame(width: 40, height: 40)
-                    .overlay(Circle().stroke(Color.green, lineWidth: 2))
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundColor(.white)
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(Color.green))
             }
             Button {
                 browser.dismissPrompt()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .heavy))
-                    .foregroundColor(.red)
-                    .frame(width: 40, height: 40)
-                    .overlay(Circle().stroke(Color.red, lineWidth: 2))
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundColor(.white.opacity(0.9))
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(Color.white.opacity(0.18)))
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 14)
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .padding(.vertical, 7)
         .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color(white: 0.17).opacity(0.96))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.black, lineWidth: 1))
-                .shadow(color: .black.opacity(0.4), radius: 12, y: 4)
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .overlay(Capsule().fill(Color.black.opacity(0.55)))
+                .overlay(Capsule().stroke(Color.white.opacity(0.12), lineWidth: 1))
+                .shadow(color: .black.opacity(0.35), radius: 10, y: 3)
         )
+        .frame(maxWidth: 360)
     }
 
     // MARK: Téléchargement et barre d'outils
 
     private var downloadBar: some View {
-        VStack(spacing: 4) {
+        let active = jobStore.jobs.filter { $0.active }.count
+        return HStack(spacing: 10) {
             Button {
                 downloadPage()
             } label: {
-                Label(L("Télécharger cette vidéo"), systemImage: "arrow.down.circle.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .frame(maxWidth: 260)
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .frame(maxWidth: 260)
-            let active = jobStore.jobs.filter { $0.active }.count
-            if active > 0 {
-                HStack(spacing: 6) {
-                    ProgressView().scaleEffect(0.7)
-                    Text(L("{count} téléchargement(s) en cours", ["count": "\(active)"]))
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.down.to.line")
+                        .font(.system(size: 14, weight: .bold))
+                    Text(L("Télécharger cette vidéo"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
-                .font(.system(size: 12))
-                .foregroundColor(.secondary)
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 38)
+                .background(Capsule().fill(Color.brand))
+            }
+            .buttonStyle(.plain)
+            if active > 0 {
+                HStack(spacing: 5) {
+                    ProgressView().scaleEffect(0.65)
+                    Text("\(active)")
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                }
+                .padding(.horizontal, 10)
+                .frame(height: 38)
+                .background(Capsule().fill(Color.secondary.opacity(0.15)))
+                .accessibilityLabel(L("{count} téléchargement(s) en cours", ["count": "\(active)"]))
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
         .background(.bar)
     }
 

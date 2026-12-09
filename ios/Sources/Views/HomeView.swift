@@ -31,6 +31,8 @@ struct HomeView: View {
     @State private var conversionSearchIndex: [String: String] = [:]
     @AppStorage("faxelProfileName") private var profileName = "Faxel"
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
+    @AppStorage("homeTitleSize") private var titleSize = 30.0
+    @AppStorage("homeShortcuts") private var shortcutsRaw = HomeShortcut.defaultRaw
 
     private var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
@@ -83,7 +85,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var profileImage: some View {
-        if !profilePhotoPath.isEmpty, let image = UIImage(contentsOfFile: profilePhotoPath) {
+        if let image = storedPhoto(profilePhotoPath) {
             Image(uiImage: image).resizable().scaledToFill()
         } else {
             Image("Logo").resizable().scaledToFill()
@@ -99,8 +101,9 @@ struct HomeView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 (Text(greeting) + Text("\n" + profileName))
-                    .font(.system(size: 36, weight: .bold, design: .rounded))
+                    .font(.system(size: CGFloat(titleSize), weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
+                    .minimumScaleFactor(0.6)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -250,22 +253,61 @@ struct HomeView: View {
     }
 
     private var quickActions: some View {
-        HStack(spacing: 12) {
-            Button {
-                model.shuffle(model.songs)
-            } label: {
-                Label(L("Aléatoire"), systemImage: "shuffle")
+        let list = HomeShortcut.parse(shortcutsRaw)
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            ForEach(Array(list.enumerated()), id: \.element.id) { index, item in
+                Button {
+                    run(item)
+                } label: {
+                    Label(item.title, systemImage: item.icon)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .buttonStyle(PrimaryButtonStyle(filled: index == 0))
+                .disabled(!enabled(item))
             }
-            .buttonStyle(PrimaryButtonStyle())
-            Button {
-                model.shuffle(model.favoriteTracks.filter { $0.isAudio })
-            } label: {
-                Label(L("Mes favoris"), systemImage: "heart.fill")
-            }
-            .buttonStyle(PrimaryButtonStyle(filled: false))
         }
         .padding(.horizontal, 16)
-        .disabled(model.songs.isEmpty)
+    }
+
+    private func enabled(_ item: HomeShortcut) -> Bool {
+        switch item {
+        case .shuffle: return !model.songs.isEmpty
+        case .favorites: return model.favoriteTracks.contains { $0.isAudio }
+        case .resume: return lastVideo != nil
+        case .randomVideo: return !model.videos.isEmpty
+        case .newest: return !model.recentlyAdded.isEmpty
+        default: return true
+        }
+    }
+
+    private var lastVideo: Track? {
+        guard let path = UserDefaults.standard.string(forKey: "lastVideoPath") else { return nil }
+        return model.videos.first { $0.path == path }
+    }
+
+    private func run(_ item: HomeShortcut) {
+        switch item {
+        case .shuffle:
+            model.shuffle(model.songs)
+        case .favorites:
+            model.shuffle(model.favoriteTracks.filter { $0.isAudio })
+        case .resume:
+            if let track = lastVideo { model.play([track], start: 0) }
+        case .randomVideo:
+            if let track = model.videos.randomElement() { model.play([track], start: 0) }
+        case .newest:
+            if let track = model.recentlyAdded.first { model.play([track], start: 0) }
+        case .series:
+            model.tab = .library
+            model.libraryPath = [.series]
+        case .compress:
+            toolSheet = .compress
+        case .download:
+            model.tab = .download
+        case .vault:
+            model.openVault()
+        }
     }
 
     private func conversionVideoRow(_ track: Track) -> some View {

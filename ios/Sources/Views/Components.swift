@@ -2,16 +2,37 @@ import AVKit
 import SwiftUI
 
 extension Color {
-    /// Couleur d'accent de Faxel (bleu profond par défaut).
-    static var brand: Color { hex(UserDefaults.standard.string(forKey: "faxelAccentHex") ?? "1D4ED8") }
+    /// Bleu ciel : couleur d'accent par défaut de Faxel.
+    static let defaultAccentHex = "0EA5E9"
+    /// Couleur d'accent de Faxel (bleu ciel par défaut).
+    static var brand: Color { hex(UserDefaults.standard.string(forKey: "faxelAccentHex") ?? defaultAccentHex) }
     static func hex(_ value: String) -> Color {
         let raw = value.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        guard let number = UInt64(raw, radix: 16) else { return Color(red: 29.0 / 255.0, green: 78.0 / 255.0, blue: 216.0 / 255.0) }
+        guard let number = UInt64(raw, radix: 16) else { return Color(red: 14.0 / 255.0, green: 165.0 / 255.0, blue: 233.0 / 255.0) }
         return Color(red: Double((number >> 16) & 0xff) / 255,
                      green: Double((number >> 8) & 0xff) / 255,
                      blue: Double(number & 0xff) / 255)
     }
     static let brandPink = Color(red: 236.0 / 255.0, green: 72.0 / 255.0, blue: 153.0 / 255.0)
+}
+
+/// Photo choisie par l'utilisateur (profil, fond du lecteur). Le chemin enregistré contient l'identifiant du
+/// conteneur de l'app, qui change à chaque installation : on retrouve donc la photo par son nom dans Documents.
+func storedPhoto(_ path: String) -> UIImage? {
+    guard !path.isEmpty else { return nil }
+    if let image = UIImage(contentsOfFile: path) { return image }
+    let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    let name = (path as NSString).lastPathComponent
+    return UIImage(contentsOfFile: documents.appendingPathComponent(name).path)
+}
+
+/// Adresse actuelle d'une photo enregistrée (voir `storedPhoto`).
+func resolvedPhotoURL(_ path: String) -> URL? {
+    guard !path.isEmpty else { return nil }
+    if FileManager.default.fileExists(atPath: path) { return URL(fileURLWithPath: path) }
+    let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    let candidate = documents.appendingPathComponent((path as NSString).lastPathComponent)
+    return FileManager.default.fileExists(atPath: candidate.path) ? candidate : nil
 }
 
 // MARK: - Miniatures
@@ -314,7 +335,27 @@ struct TrackActions: View {
 /// Carte d'un téléchargement de la file.
 struct JobCard: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var browser: BrowserModel
     let job: Job
+
+    /// Le téléchargement a échoué parce que le site veut un compte connecté (YouTube « je ne suis pas un robot »…).
+    private var needsLogin: Bool {
+        guard job.isFailed else { return false }
+        let text = job.message.lowercased()
+        return text.contains("navigateur") && (text.contains("connect") || text.contains("robot"))
+    }
+
+    private var loginURL: String {
+        let host = (URL(string: job.url)?.host ?? job.url).lowercased()
+        if host.contains("youtube") || host.contains("youtu.be") {
+            return "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fm.youtube.com%2F"
+        }
+        if host.contains("facebook") || host.contains("fb.watch") { return "https://m.facebook.com/login" }
+        if host.contains("instagram") { return "https://www.instagram.com/accounts/login/" }
+        if host.contains("tiktok") { return "https://www.tiktok.com/login" }
+        if host.contains("twitter") || host.contains("x.com") { return "https://x.com/i/flow/login" }
+        return job.url
+    }
 
     private var statusColor: Color {
         switch job.status {
@@ -382,6 +423,15 @@ struct JobCard: View {
                 } else {
                     smallButton(L("Réessayer"), icon: "arrow.clockwise") { model.jobAction("retry", job) }
                 }
+            }
+            if needsLogin {
+                smallButton(L("Se connecter pour débloquer"), icon: "person.crop.circle.badge.checkmark") {
+                    browser.load(loginURL)
+                    model.showBrowser = true
+                }
+                Text(L("Connecte-toi dans le navigateur, touche « OK », puis réessaie : Faxel réutilise ta connexion."))
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
             }
         }
         .padding(14)

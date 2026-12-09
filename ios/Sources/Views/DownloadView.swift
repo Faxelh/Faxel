@@ -115,22 +115,11 @@ struct DownloadView: View {
                         .padding(.top, 10)
                     }
 
-                    HStack(spacing: 12) {
-                        Tile(icon: "safari.fill", title: L("Navigateur")) {
-                            model.showBrowser = true
-                        }
-                        Tile(icon: "magnifyingglass", title: "YouTube", tint: .red) {
-                            model.showSearch = true
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 26)
-
-                    Text(L("Dans TikTok, YouTube, Instagram… touchez « Partager » puis « Copier le lien », revenez ici et touchez « Coller ». Ou ouvrez la vidéo dans le Navigateur."))
+                    Text(L("Dans TikTok, YouTube, Instagram… touchez « Partager » puis « Copier le lien », revenez ici et touchez « Coller »."))
                         .font(.system(size: 13))
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 24)
-                        .padding(.top, 16)
+                        .padding(.top, 26)
                         .padding(.bottom, 20)
 
                     JobsSection(store: model.jobStore)

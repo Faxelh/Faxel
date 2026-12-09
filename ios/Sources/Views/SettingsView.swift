@@ -7,6 +7,7 @@ struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var browser: BrowserModel
     @AppStorage("language") private var language = "system"
+    @AppStorage("homeTitleSize") private var homeTitleSize = 30.0
     @AppStorage("theme") private var theme = "system"
     @AppStorage("maxParallel") private var maxParallel = 2
     @AppStorage("defaultMedia") private var defaultMedia = "video"
@@ -23,7 +24,7 @@ struct SettingsView: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoSubtitles") private var autoSubtitles = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
-    @AppStorage("faxelAccentHex") private var accentHex = "1D4ED8"
+    @AppStorage("faxelAccentHex") private var accentHex = Color.defaultAccentHex
     @AppStorage("faxelProfileName") private var profileName = "Faxel"
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @AppStorage("faxelPlayerPhotoPath") private var playerPhotoPath = ""
@@ -48,7 +49,7 @@ struct SettingsView: View {
                 Section {
                     HStack(spacing: 14) {
                         Group {
-                            if let image = UIImage(contentsOfFile: profilePhotoPath), !profilePhotoPath.isEmpty {
+                            if let image = storedPhoto(profilePhotoPath) {
                                 Image(uiImage: image).resizable().scaledToFill()
                             } else {
                                 Image(systemName: "person.crop.circle.fill").resizable().scaledToFit()
@@ -73,7 +74,7 @@ struct SettingsView: View {
                 } header: { Text(L("Profil")) }
                 Section {
                     HStack {
-                        ForEach(["1D4ED8", "FF2D60", "FF9500", "FFCC00", "34C759", "00C7BE", "0A84FF", "155EEF"], id: \.self) { hex in
+                        ForEach(["0EA5E9", "2563EB", "FF2D60", "FF9500", "FFCC00", "34C759", "00C7BE", "A855F7"], id: \.self) { hex in
                             Circle().fill(Color.hex(hex)).frame(width: 28, height: 28)
                                 .overlay(Circle().stroke(.white, lineWidth: accentHex == hex ? 2 : 0).padding(2))
                                 .onTapGesture { accentHex = hex }
@@ -81,6 +82,30 @@ struct SettingsView: View {
                     }
                     Toggle(L("Animations"), isOn: $playerAnimations)
                 } header: { Text(L("Apparence")) }
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(L("Taille du titre"))
+                            Spacer()
+                            Text("\(Int(homeTitleSize))")
+                                .foregroundColor(.secondary)
+                                .monospacedDigit()
+                        }
+                        Slider(value: $homeTitleSize, in: 20...42, step: 1)
+                        Text(L("Bonjour,") + " Faxel")
+                            .font(.system(size: CGFloat(homeTitleSize), weight: .bold, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                    }
+                    NavigationLink {
+                        HomeShortcutsEditor()
+                    } label: {
+                        Label(L("Raccourcis de l'accueil"), systemImage: "square.grid.2x2")
+                    }
+                    if homeTitleSize != 30 {
+                        Button(L("Rétablir la taille par défaut")) { homeTitleSize = 30 }
+                    }
+                } header: { Text(L("Accueil")) }
                 Section {
                     Picker(L("Fond du lecteur"), selection: $playerBackground) {
                         Text(L("Pochette" )).tag("artwork")
@@ -157,6 +182,7 @@ struct SettingsView: View {
                         SettingsLabel(title: L("Sous-titres automatiques"), icon: "captions.bubble.fill", color: .blue)
                     }
                     Picker(selection: $subtitleSize) {
+                        Text(L("Très petit")).tag(0)
                         Text(L("Petit")).tag(1)
                         Text(L("Moyen")).tag(2)
                         Text(L("Grand")).tag(3)
