@@ -691,23 +691,7 @@ def _stbl(track, chunk_offsets, chunk_counts, chunk_sdis, use_co64):
     return _box("stbl", *parts)
 
 
-def _chunks(track, relocate):
-    """Regroupe les échantillons contigus en blocs ; renvoie (positions, nb_par_bloc, sdi_par_bloc)."""
-    offsets, counts, sdis = [], [], []
-    expected = None
-    for offset, size, sdi in zip(track.offsets, track.sizes, track.sdi):
-        new_offset = relocate(track.source, offset, size)
-        if expected is not None and new_offset == expected and sdis[-1] == sdi and counts[-1] < 4096:
-            counts[-1] += 1
-        else:
-            offsets.append(new_offset)
-            counts.append(1)
-            sdis.append(sdi)
-        expected = new_offset + size
-    return offsets, counts, sdis
-
-
-def _moov(tracks, relocate, use_co64):
+def _moov(tracks, layouts, use_co64):
     traks = []
     movie_duration = 0
     for new_id, track in enumerate(tracks, start=1):
@@ -716,7 +700,7 @@ def _moov(tracks, relocate, use_co64):
         if edits:
             duration = max(duration, sum(d for d, _m, _r in edits))
         movie_duration = max(movie_duration, duration)
-        offsets, counts, sdis = _chunks(track, relocate)
+        offsets, counts, sdis = layouts[new_id - 1]
         minf = _box("minf", track.media_header or b"", _dinf(), _stbl(track, offsets, counts, sdis, use_co64))
         mdia = _box("mdia", _mdhd(track), track.hdlr, minf)
         traks.append(_box("trak", _tkhd(track, new_id, duration), _elst(edits) if edits else b"", mdia))
@@ -733,63 +717,106 @@ def _moov(tracks, relocate, use_co64):
     return _box("moov", mvhd, *traks)
 
 
+CHUNK_SECONDS = 1.0
+
+
+def _interleave_plan(tracks):
+    """
+    Découpe chaque piste en blocs d'environ une seconde, puis les range dans l'ordre
+    du temps : image, son, image, son… Un fichier dont la vidéo est écrite en entier
+    avant le son force le lecteur à sauter sans cesse entre deux zones très éloignées
+    du fichier : l'image se fige ou saccade après quelques minutes. Entrelacé, le
+    fichier se lit d'un seul trait, comme celui d'une caméra.
+    Renvoie [(piste, indice_du_premier_échantillon, nombre)] dans l'ordre d'écriture.
+    """
+    chunks = []
+    for order, track in enumerate(tracks):
+        limit = max(1, int(track.timescale * CHUNK_SECONDS))
+        first = 0
+        used = 0
+        start_ticks = 0
+        ticks = 0
+        for index in range(len(track.sizes)):
+            if index > first and (used >= limit or track.sdi[index] != track.sdi[first]
+                                  or index - first >= 4096):
+                chunks.append((start_ticks / track.timescale, order, track, first, index - first))
+                first = index
+                used = 0
+                start_ticks = ticks
+            used += track.durations[index]
+            ticks += track.durations[index]
+        chunks.append((start_ticks / track.timescale, order, track, first, len(track.sizes) - first))
+    chunks.sort(key=lambda chunk: (chunk[0], chunk[1]))
+    return [(track, first, count) for _start, _order, track, first, count in chunks]
+
+
+def _layouts(tracks, plan, base):
+    """Position de chaque bloc dans le fichier final : (offsets, nb_par_bloc, sdi_par_bloc) par piste."""
+    index_of = {id(track): number for number, track in enumerate(tracks)}
+    layouts = [([], [], []) for _ in tracks]
+    cursor = base
+    for track, first, count in plan:
+        offsets, counts, sdis = layouts[index_of[id(track)]]
+        offsets.append(cursor)
+        counts.append(count)
+        sdis.append(track.sdi[first])
+        cursor += sum(track.sizes[first:first + count])
+    return layouts
+
+
+def _ranges(track, first, count):
+    """Zones à lire dans le fichier source pour un bloc (zones voisines regroupées)."""
+    ranges = []
+    for index in range(first, first + count):
+        offset = track.offsets[index]
+        size = track.sizes[index]
+        if offset < 0 or offset + size > track.source.size:
+            raise Mp4Error("Échantillon hors des données du fichier.")
+        if ranges and ranges[-1][0] + ranges[-1][1] == offset:
+            ranges[-1][1] += size
+        else:
+            ranges.append([offset, size])
+    return ranges
+
+
 def _write(tracks, out_path, progress=None, cancel=None):
     for track in tracks:
         track.check()
 
-    sources = []
-    for track in tracks:
-        if track.source not in sources:
-            sources.append(track.source)
-
-    # Seules les boîtes mdat utiles sont recopiées.
-    used = []
-    for source in sources:
-        for start, end in source.mdats:
-            used.append((source, start, end))
-    if not used:
+    plan = _interleave_plan(tracks)
+    total_data = sum(sum(track.sizes) for track in tracks)
+    if total_data <= 0:
         raise Mp4Error("Aucune donnée audio/vidéo trouvée.")
-
-    total_data = sum(end - start for _s, start, end in used)
     use_co64 = total_data > _U32 - 64 * 1024 * 1024
     audio_only = all(track.kind == "soun" for track in tracks)
     ftyp = _ftyp(audio_only)
-
-    def build(base):
-        positions = {}
-        cursor = base
-        for source, start, end in used:
-            positions[(id(source), start)] = cursor
-            cursor += end - start
-
-        starts = {id(source): [start for start, _end in source.mdats] for source in sources}
-
-        def relocate(source, offset, size):
-            index = bisect.bisect_right(starts[id(source)], offset) - 1
-            if index >= 0:
-                mdat_start, mdat_end = source.mdats[index]
-                if offset + size <= mdat_end:
-                    return positions[(id(source), mdat_start)] + (offset - mdat_start)
-            raise Mp4Error("Échantillon hors des données du fichier.")
-
-        return _moov(tracks, relocate, use_co64)
+    if total_data + 8 > _U32:
+        mdat_head = struct.pack(">I4sQ", 1, b"mdat", total_data + 16)
+    else:
+        mdat_head = struct.pack(">I4s", total_data + 8, b"mdat")
 
     # La taille du moov ne dépend pas des valeurs des positions : deux passes suffisent.
-    first = build(len(ftyp) + 0)
-    moov = build(len(ftyp) + len(first))
+    first = _moov(tracks, _layouts(tracks, plan, len(ftyp) + len(mdat_head)), use_co64)
+    moov = _moov(tracks, _layouts(tracks, plan, len(ftyp) + len(first) + len(mdat_head)), use_co64)
     if len(moov) != len(first):
         raise Mp4Error("Index MP4 instable.")
 
     temp_path = out_path + ".playermux"
     copied = 0
+    handles = {}
     try:
         with open(temp_path, "wb") as out:
             out.write(ftyp)
             out.write(moov)
-            for source, start, end in used:
-                with open(source.path, "rb") as handle:
-                    handle.seek(start)
-                    remaining = end - start
+            out.write(mdat_head)
+            for track, first_sample, count in plan:
+                for offset, size in _ranges(track, first_sample, count):
+                    path = track.source.path
+                    handle = handles.get(path)
+                    if handle is None:
+                        handle = handles[path] = open(path, "rb")
+                    handle.seek(offset)
+                    remaining = size
                     while remaining > 0:
                         if cancel is not None and cancel():
                             raise Cancelled()
@@ -800,7 +827,7 @@ def _write(tracks, out_path, progress=None, cancel=None):
                         remaining -= len(block)
                         copied += len(block)
                         if progress is not None:
-                            progress(copied / total_data)
+                            progress(min(1.0, copied / total_data))
         os.replace(temp_path, out_path)
     except BaseException:
         try:
@@ -808,6 +835,9 @@ def _write(tracks, out_path, progress=None, cancel=None):
         except OSError:
             pass
         raise
+    finally:
+        for handle in handles.values():
+            handle.close()
     return out_path
 
 

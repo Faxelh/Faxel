@@ -54,6 +54,8 @@ struct SelectionBar: View {
     @ObservedObject var selection: SelectionModel
     /// Tous les éléments affichés (pour « Tout sélectionner »).
     let all: [Track]
+    /// Action « Série » (vidéos seulement) : ranger les vidéos choisies dans une série.
+    var onSeries: (([Track]) -> Void)? = nil
     @State private var exportURLs: [URL]?
     @State private var shareURLs: [URL]?
     @State private var confirmDelete = false
@@ -83,6 +85,11 @@ struct SelectionBar: View {
                 }
                 action(L("Fichiers"), "folder", enabled: !picked.isEmpty) {
                     exportURLs = Self.urls(picked)
+                }
+                if let onSeries = onSeries {
+                    action(L("Série"), "rectangle.stack.badge.plus", enabled: !picked.isEmpty) {
+                        onSeries(picked)
+                    }
                 }
                 action(L("Partager"), "square.and.arrow.up", enabled: !picked.isEmpty) {
                     shareURLs = Self.urls(picked)

@@ -58,6 +58,13 @@ final class MediaLibrary: ObservableObject {
             metas = saved
         }
         scannedDates = metas.mapValues { $0.modified }
+        // Les anciennes vignettes noires sont recalculées une fois (version 2 des aperçus).
+        if UserDefaults.standard.integer(forKey: "thumbVersion") < 2 {
+            for (path, meta) in metas where meta.width != nil || !meta.hasArtwork {
+                scannedDates[path] = nil
+            }
+            UserDefaults.standard.set(2, forKey: "thumbVersion")
+        }
     }
 
     // MARK: - Lecture des balises
@@ -193,15 +200,54 @@ final class MediaLibrary: ObservableObject {
                 meta.width = Double(abs(size.width))
                 meta.height = Double(abs(size.height))
             }
-            let generator = AVAssetImageGenerator(asset: asset)
-            generator.appliesPreferredTrackTransform = true
-            generator.maximumSize = CGSize(width: 640, height: 640)
-            let moment = CMTime(seconds: min(2, (meta.duration ?? 4) / 3), preferredTimescale: 600)
-            if let image = try? generator.copyCGImage(at: moment, actualTime: nil) {
+            if let image = bestFrame(of: asset, duration: meta.duration ?? 0) {
                 meta.hasArtwork = save(UIImage(cgImage: image), to: target)
             }
         }
         return meta
+    }
+
+    /// Une image parlante de la vidéo : beaucoup de films et d'épisodes commencent par un
+    /// écran noir, on essaie donc plusieurs moments et on garde le premier qui n'est pas noir.
+    private static func bestFrame(of asset: AVAsset, duration: Double) -> CGImage? {
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 640, height: 640)
+        generator.requestedTimeToleranceBefore = .positiveInfinity
+        generator.requestedTimeToleranceAfter = .positiveInfinity
+        let total = max(duration, 1)
+        let moments: [Double] = [min(2, total / 3), total * 0.08, total * 0.2, total * 0.4, total * 0.6, total * 0.8, 0.5, 0]
+        var fallback: CGImage?
+        for moment in moments {
+            let seconds = min(max(moment, 0), max(total - 0.3, 0))
+            guard let image = try? generator.copyCGImage(at: CMTime(seconds: seconds, preferredTimescale: 600),
+                                                          actualTime: nil) else { continue }
+            if fallback == nil { fallback = image }
+            if !isMostlyBlack(image) { return image }
+        }
+        return fallback
+    }
+
+    /// Vrai si l'image est (presque) entièrement noire.
+    private static func isMostlyBlack(_ image: CGImage) -> Bool {
+        let side = 16
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                          bytesPerRow: side * 4, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .low
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        guard drawn else { return false }
+        var total = 0
+        for index in 0..<(side * side) {
+            total += Int(pixels[index * 4]) + Int(pixels[index * 4 + 1]) + Int(pixels[index * 4 + 2])
+        }
+        let average = Double(total) / Double(side * side * 3)
+        return average < 14
     }
 
     private static func clean(_ text: String?) -> String? {

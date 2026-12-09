@@ -192,6 +192,12 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
                 // qu'aucun sous-titre intégré n'existait.
                 self.embeddedSubtitles = legible?.options ?? []
                 self.audioOptions = (audible?.options.count ?? 0) > 1 ? (audible?.options ?? []) : []
+                // Plusieurs voix dans le fichier : iOS choisit d'office celle de la langue du téléphone
+                // (une version doublée en espagnol, par exemple). On prend la piste d'origine du fichier.
+                if let group = audible, group.options.count > 1, let item = self.player.currentItem,
+                   let original = group.defaultOption ?? group.options.first {
+                    item.select(original, in: group)
+                }
                 if let group = audible, let item = self.player.currentItem {
                     self.selectedAudio = item.currentMediaSelection.selectedMediaOption(in: group)
                 }
@@ -217,6 +223,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     func toggle() {
         if isPlaying { pause() } else { play() }
+    }
+
+    /// Recharge la vidéo en cours (après la réparation du fichier), à la même position.
+    func reloadCurrent() {
+        guard current != nil else { return }
+        savePosition()
+        load()
     }
 
     func play() {
@@ -394,6 +407,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             player.rate = rate
             return
         }
+        if let done = current { SeriesStore.shared.markWatched(done.path) }
         forgetPosition()
         if sleepAtEnd {
             sleepAtEnd = false
@@ -557,6 +571,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     // MARK: - Reprise de la lecture
 
     private static let positionsKey = "videoPositions"
+
+    /// Position enregistrée d'une vidéo en cours de visionnage (nil si pas commencée ou terminée).
+    static func savedPosition(forPath path: String) -> Double? {
+        let positions = UserDefaults.standard.dictionary(forKey: positionsKey) as? [String: Double]
+        guard let value = positions?[path], value > 5 else { return nil }
+        return value
+    }
 
     private func savedPosition(_ track: Track) -> Double? {
         let positions = UserDefaults.standard.dictionary(forKey: VideoPlayerModel.positionsKey) as? [String: Double]

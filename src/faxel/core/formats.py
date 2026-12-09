@@ -132,8 +132,16 @@ def _video_key(fmt):
             _number(fmt.get("tbr") or fmt.get("vbr")))
 
 
+def _is_original(fmt):
+    """Piste audio d'origine (YouTube propose aussi des doublages automatiques dans d'autres langues)."""
+    note = " ".join(str(fmt.get(key) or "") for key in ("format_note", "format")).lower()
+    return 1 if "original" in note else 0
+
+
 def _audio_key(fmt):
-    return (_number(fmt.get("language_preference")), _protocol_score(fmt),
+    # La voix d'origine passe avant tout : sans cela, une vidéo française pouvait être
+    # téléchargée avec sa version doublée en espagnol.
+    return (_is_original(fmt), _number(fmt.get("language_preference")), _protocol_score(fmt),
             _number(fmt.get("abr") or fmt.get("tbr")))
 
 

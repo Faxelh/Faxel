@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private enum PlayerPanel: String, Identifiable {
-    case subtitles, options, episodes, translation, speed
+    case subtitles, options, episodes, translation, speed, ai
     case watermark
     var id: String { rawValue }
 }
@@ -22,6 +22,8 @@ struct VideoPlayerView: View {
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "fr-FR"
     @AppStorage("subtitleTargetLanguage") private var subtitleTargetLanguage = "fr"
     @AppStorage("autoLandscape") private var autoLandscape = true
+    @AppStorage("autoSubtitles") private var autoSubtitles = true
+    @AppStorage("autoNextVideo") private var autoNextVideo = true
 
     @State private var controlsVisible = true
     @State private var hideWork: DispatchWorkItem?
@@ -43,6 +45,8 @@ struct VideoPlayerView: View {
     @State private var subtitleGenerationError: String?
     @State private var generatingSubtitles = false
     @State private var playerPanel: PlayerPanel?
+    @State private var confirmRepair = false
+    @State private var sleepChoice = 0
 
     private static let speeds: [Float] = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5]
 
@@ -161,13 +165,14 @@ struct VideoPlayerView: View {
             Group {
                 switch panel {
                 case .subtitles: subtitleOptionsSheet
+                case .ai: aiPanel
                 case .options: moreOptionsPanel
                 case .episodes: episodeListPanel
                 case .speed: speedOptionsPanel
                 case .translation:
                     if #available(iOS 18.0, *), let subtitle = video.selectedExternal {
                         SubtitleTranslationView(sourceURL: subtitle, initialSourceLanguage: subtitleSpeechLanguageCode,
-                                                initialTargetLanguage: subtitleTargetLanguage) { translated in
+                                                initialTargetLanguage: subtitleTargetLanguage == "none" ? "fr" : subtitleTargetLanguage) { translated in
                             video.importSubtitle(translated)
                             try? FileManager.default.removeItem(at: translated)
                             playerPanel = nil
@@ -317,7 +322,8 @@ struct VideoPlayerView: View {
                 video.importSubtitle(url)
                 try? FileManager.default.removeItem(at: url)
                 showNotice(L("Sous-titres IA ajoutés à cette vidéo."))
-                if #available(iOS 18.0, *), videoSpeechLanguage != subtitleTargetLanguage {
+                if #available(iOS 18.0, *), subtitleTargetLanguage != "none",
+                   subtitleSpeechLanguageCode != subtitleTargetLanguage {
                     playerPanel = .translation
                 }
             case .failure(let error):
@@ -648,14 +654,14 @@ struct VideoPlayerView: View {
             }
             Spacer(minLength: 4)
             AirPlayButton(tint: .white, video: true)
-                .frame(width: 40, height: 40)
+                .frame(width: 36, height: 40)
             if video.pipPossible {
                 Button {
                     video.togglePictureInPicture()
                 } label: {
                     Image(systemName: video.pipActive ? "pip.exit" : "pip.enter")
                         .font(.system(size: 18, weight: .semibold))
-                        .frame(width: 40, height: 40)
+                        .frame(width: 38, height: 40)
                 }
             }
             if video.items.count > 1 {
@@ -665,16 +671,33 @@ struct VideoPlayerView: View {
                 } label: {
                     Image(systemName: "list.bullet")
                         .font(.system(size: 18, weight: .semibold))
-                        .frame(width: 48, height: 48)
+                        .frame(width: 42, height: 48)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Épisodes"))
             }
+            aiMenu
             subtitleMenu
             moreMenu
         }
         .foregroundColor(.white)
+    }
+
+    /// Génération des sous-titres par l'IA : une icône à part des sous-titres eux-mêmes.
+    private var aiMenu: some View {
+        Button {
+            hideWork?.cancel()
+            playerPanel = .ai
+            controlsVisible = true
+        } label: {
+            Image(systemName: generatingSubtitles ? "hourglass" : "sparkles")
+                .font(.system(size: 18, weight: .semibold))
+                .frame(width: 42, height: 48)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("Sous-titres IA"))
     }
 
     private var subtitleMenu: some View {
@@ -685,85 +708,68 @@ struct VideoPlayerView: View {
         } label: {
             Image(systemName: video.hasSubtitles ? "captions.bubble.fill" : "captions.bubble")
                 .font(.system(size: 18, weight: .semibold))
-                .frame(width: 48, height: 48)
+                .frame(width: 42, height: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L("Sous-titres"))
     }
 
+    private var currentSubtitleName: String {
+        if let url = video.selectedExternal { return SubtitleParser.displayName(url) }
+        if let option = video.selectedEmbedded { return VideoPlayerModel.optionName(option) }
+        return L("Désactivés")
+    }
+
+    private func checkRow(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                Spacer()
+                if selected { Image(systemName: "checkmark").foregroundStyle(Color.brand) }
+            }
+            .contentShape(Rectangle())
+            .frame(minHeight: 36)
+        }
+        .buttonStyle(.plain)
+    }
+
     private var subtitleOptionsSheet: some View {
         NavigationStack {
             Form {
                 Section(L("Sous-titres")) {
-                    Button(L("Désactivés")) { video.subtitlesOff() }
+                    checkRow(L("Désactivés"), selected: video.selectedExternal == nil && video.selectedEmbedded == nil) {
+                        video.subtitlesOff()
+                    }
                     if video.externalSubtitles.isEmpty && video.embeddedSubtitles.isEmpty {
                         Text(L("Aucun sous-titre détecté dans cette vidéo."))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
                     ForEach(video.externalSubtitles, id: \.self) { url in
-                        Button(SubtitleParser.displayName(url)) { video.selectExternal(url) }
+                        checkRow(SubtitleParser.displayName(url), selected: video.selectedExternal == url) {
+                            video.selectExternal(url)
+                        }
                     }
                     ForEach(video.embeddedSubtitles, id: \.self) { option in
-                        Button(VideoPlayerModel.optionName(option)) { video.selectEmbedded(option) }
+                        checkRow(VideoPlayerModel.optionName(option), selected: video.selectedEmbedded == option) {
+                            video.selectEmbedded(option)
+                        }
                     }
                     Button {
                         playerPanel = nil
                         importingSubtitle = true
                     } label: { Label(L("Charger un fichier de sous-titres…"), systemImage: "doc.badge.plus") }
                 }
-                Section(L("Génération IA")) {
-                    Picker(L("Langue parlée : {language}", ["language": speechLanguageName]), selection: $videoSpeechLanguage) {
-                        Text("Français").tag("fr-FR")
-                        Text("English").tag("en-US")
-                        Text("Русский").tag("ru-RU")
-                        Text("Español").tag("es-ES")
-                        Text("Deutsch").tag("de-DE")
-                        Text("Português").tag("pt-BR")
-                        Text("Italiano").tag("it-IT")
-                        Text("العربية").tag("ar-SA")
-                        Text("中文").tag("zh-CN")
-                    }
-                    Button { generateSubtitles() } label: {
-                        Label(generatingSubtitles ? L("Génération des sous-titres…") : L("Générer des sous-titres avec l'IA"), systemImage: "sparkles")
-                    }
-                    .disabled(generatingSubtitles)
-                    if generatingSubtitles {
-                        ProgressView(L("Transcription audio en cours sur l’iPhone…"))
-                            .font(.footnote)
-                    }
+                Section {
+                    Toggle(L("Afficher automatiquement"), isOn: $autoSubtitles)
+                } footer: {
+                    Text(L("Dès qu'une vidéo a des sous-titres (fichier à côté ou intégrés), Faxel les active, dans la langue de l'app si possible."))
                 }
-                Section(L("Traduction IA")) {
-                    Picker(L("Traduire en"), selection: $subtitleTargetLanguage) {
-                        Text("Français").tag("fr")
-                        Text("English").tag("en")
-                        Text("Español").tag("es")
-                        Text("Русский").tag("ru")
-                        Text("Deutsch").tag("de")
-                        Text("Português").tag("pt")
-                        Text("العربية").tag("ar")
-                    }
-                    if video.selectedExternal != nil {
-                        Button {
-                            playerPanel = .translation
-                        } label: {
-                            Label(L("Traduire les sous-titres en {language}…", ["language": subtitleTargetName]), systemImage: "translate")
-                        }
-                    } else {
-                        Text(L("Chargez ou sélectionnez d’abord un fichier de sous-titres à traduire."))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
-                    if #available(iOS 18.0, *), video.selectedExternal == nil {
-                        Button {
-                            generateSubtitles()
-                        } label: {
-                            Label(L("Générer puis traduire en {language}", ["language": subtitleTargetName]), systemImage: "waveform.badge.magnifyingglass")
-                        }
-                        .disabled(generatingSubtitles)
-                        Text(L("Faxel transcrit la langue parlée choisie, puis traduit le texte des sous-titres. Cette option ne remplace pas la voix originale par une voix française."))
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
+                Section {
+                    Button {
+                        playerPanel = .ai
+                    } label: { Label(L("Générer des sous-titres avec l'IA…"), systemImage: "sparkles") }
                 }
                 Section(L("Apparence")) {
                     Picker(L("Taille du texte"), selection: $subtitleSize) {
@@ -787,65 +793,143 @@ struct VideoPlayerView: View {
         }
     }
 
-    private var speedOptionsPanel: some View {
+    /// Sous-titres IA : transcrire la voix, puis (au choix) traduire, comme sur une plateforme de streaming.
+    private var aiPanel: some View {
         NavigationStack {
-            List {
-                Section(L("Vitesse de lecture")) {
-                    ForEach([0.5, 1, 1.5, 2, 2.5], id: \.self) { value in
-                        Button {
-                            UISelectionFeedbackGenerator().selectionChanged()
-                            video.setRate(Float(value))
-                            playerPanel = nil
-                            showControls()
-                        } label: {
-                            HStack {
-                                Text(value == 1 ? L("Normale (1×)") : speedText(Float(value)))
-                                Spacer()
-                                if video.rate == Float(value) { Image(systemName: "checkmark").foregroundStyle(Color.brand) }
-                            }
-                            .contentShape(Rectangle())
-                            .frame(minHeight: 42)
-                        }
-                        .buttonStyle(.plain)
+            Form {
+                Section {
+                    Picker(L("Langue parlée dans la vidéo"), selection: $videoSpeechLanguage) {
+                        Text("Français").tag("fr-FR")
+                        Text("English").tag("en-US")
+                        Text("Русский").tag("ru-RU")
+                        Text("Español").tag("es-ES")
+                        Text("Deutsch").tag("de-DE")
+                        Text("Português").tag("pt-BR")
+                        Text("Italiano").tag("it-IT")
+                        Text("العربية").tag("ar-SA")
+                        Text("中文").tag("zh-CN")
                     }
+                    Button { generateSubtitles() } label: {
+                        Label(generatingSubtitles ? L("Génération des sous-titres…") : L("Générer les sous-titres"), systemImage: "waveform.and.mic")
+                    }
+                    .disabled(generatingSubtitles)
+                    if generatingSubtitles {
+                        ProgressView(L("Transcription audio en cours sur l’iPhone…"))
+                            .font(.footnote)
+                    }
+                } header: {
+                    Text(L("1. Transcrire la voix"))
+                } footer: {
+                    Text(L("La voix est transcrite en texte directement sur cet iPhone, sans envoyer la vidéo sur Internet."))
                 }
-                Section(L("Réglage précis")) {
-                    HStack {
-                        Text("0,25×").font(.caption).foregroundStyle(.secondary)
-                        Slider(value: Binding(
-                            get: { Double(video.rate) },
-                            set: { video.setRate(Float($0)) }
-                        ), in: 0.25...2.5, step: 0.05)
-                        .tint(.brand)
-                        .accessibilityLabel(L("Vitesse de lecture"))
-                        Text("2,5×").font(.caption).foregroundStyle(.secondary)
+                Section {
+                    Picker(L("Traduire en"), selection: $subtitleTargetLanguage) {
+                        Text(L("Ne pas traduire")).tag("none")
+                        Text("Français").tag("fr")
+                        Text("English").tag("en")
+                        Text("Español").tag("es")
+                        Text("Русский").tag("ru")
+                        Text("Deutsch").tag("de")
+                        Text("Português").tag("pt")
+                        Text("العربية").tag("ar")
                     }
-                    HStack {
-                        Text(L("Vitesse actuelle"))
-                        Spacer()
-                        Text(speedText(video.rate)).fontWeight(.semibold).foregroundStyle(Color.brand)
-                    }
-                    ForEach([0.25, 0.75, 1.25, 1.75], id: \.self) { value in
-                        Button {
-                            video.setRate(Float(value))
-                            playerPanel = nil
-                            showControls()
-                        } label: {
-                            HStack {
-                                Text(speedText(Float(value)))
-                                Spacer()
-                                if video.rate == Float(value) { Image(systemName: "checkmark").foregroundStyle(Color.brand) }
+                    if #available(iOS 18.0, *) {
+                        if subtitleTargetLanguage != "none" {
+                            if video.selectedExternal != nil {
+                                Button {
+                                    playerPanel = .translation
+                                } label: {
+                                    Label(L("Traduire les sous-titres affichés en {language}", ["language": subtitleTargetName]), systemImage: "translate")
+                                }
+                            } else {
+                                Text(L("Après la transcription, Faxel propose la traduction en {language} si la langue parlée est différente.", ["language": subtitleTargetName]))
+                                    .font(.footnote).foregroundStyle(.secondary)
                             }
-                            .contentShape(Rectangle())
-                            .frame(minHeight: 42)
                         }
-                        .buttonStyle(.plain)
+                    } else {
+                        Text(L("La traduction locale des sous-titres nécessite iOS 18 ou une version ultérieure."))
+                            .font(.footnote).foregroundStyle(.secondary)
                     }
+                } header: {
+                    Text(L("2. Traduire (facultatif)"))
+                } footer: {
+                    Text(L("Le texte est traduit, la voix d'origine reste inchangée. Les sous-titres créés sont ajoutés à la vidéo et affichés tout de suite."))
+                }
+                Section {
+                    Button {
+                        playerPanel = .subtitles
+                    } label: { Label(L("Retour aux sous-titres"), systemImage: "captions.bubble") }
                 }
             }
-            .navigationTitle(L("Vitesse"))
+            .navigationTitle(L("Sous-titres IA"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
+        }
+    }
+
+    private func speedList(closeOnPick: Bool) -> some View {
+        List {
+            Section(L("Vitesse de lecture")) {
+                ForEach([0.5, 1, 1.5, 2, 2.5], id: \.self) { value in
+                    Button {
+                        UISelectionFeedbackGenerator().selectionChanged()
+                        video.setRate(Float(value))
+                        if closeOnPick { playerPanel = nil }
+                        showControls()
+                    } label: {
+                        HStack {
+                            Text(value == 1 ? L("Normale (1×)") : speedText(Float(value)))
+                            Spacer()
+                            if video.rate == Float(value) { Image(systemName: "checkmark").foregroundStyle(Color.brand) }
+                        }
+                        .contentShape(Rectangle())
+                        .frame(minHeight: 42)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Section(L("Réglage précis")) {
+                HStack {
+                    Text("0,25×").font(.caption).foregroundStyle(.secondary)
+                    Slider(value: Binding(
+                        get: { Double(video.rate) },
+                        set: { video.setRate(Float($0)) }
+                    ), in: 0.25...2.5, step: 0.05)
+                    .tint(.brand)
+                    .accessibilityLabel(L("Vitesse de lecture"))
+                    Text("2,5×").font(.caption).foregroundStyle(.secondary)
+                }
+                HStack {
+                    Text(L("Vitesse actuelle"))
+                    Spacer()
+                    Text(speedText(video.rate)).fontWeight(.semibold).foregroundStyle(Color.brand)
+                }
+                ForEach([0.25, 0.75, 1.25, 1.75], id: \.self) { value in
+                    Button {
+                        video.setRate(Float(value))
+                        if closeOnPick { playerPanel = nil }
+                        showControls()
+                    } label: {
+                        HStack {
+                            Text(speedText(Float(value)))
+                            Spacer()
+                            if video.rate == Float(value) { Image(systemName: "checkmark").foregroundStyle(Color.brand) }
+                        }
+                        .contentShape(Rectangle())
+                        .frame(minHeight: 42)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .navigationTitle(L("Vitesse"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var speedOptionsPanel: some View {
+        NavigationStack {
+            speedList(closeOnPick: true)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
         }
     }
 
@@ -882,39 +966,209 @@ struct VideoPlayerView: View {
         }
     }
 
+    // MARK: - Options du lecteur (menu principal et sous-menus)
+
+    private func optionRow(_ title: String, _ icon: String, _ color: Color, value: String? = nil,
+                           chevron: Bool = false) -> some View {
+        HStack {
+            SettingsLabel(title: title, icon: icon, color: color)
+            Spacer(minLength: 8)
+            if let value = value, !value.isEmpty {
+                Text(value).foregroundStyle(.secondary).lineLimit(1)
+            }
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+
+    private var sleepValue: String {
+        if video.sleepAtEnd { return L("Fin de la vidéo") }
+        if let end = video.sleepEnd {
+            return L("{n} min", ["n": "\(max(1, Int(ceil(end.timeIntervalSinceNow / 60))))"])
+        }
+        return L("Désactivée")
+    }
+
+    private func sleepSelected(_ minutes: Int) -> Bool {
+        if video.sleepAtEnd { return minutes == -1 }
+        if video.sleepEnd == nil { return minutes == 0 }
+        return minutes == sleepChoice
+    }
+
+    private func sleepTitle(_ minutes: Int) -> String {
+        switch minutes {
+        case 0: return L("Désactivée")
+        case -1: return L("Fin de la vidéo")
+        default: return L("Arrêt dans {n} min", ["n": "\(minutes)"])
+        }
+    }
+
+    private var sleepPage: some View {
+        List {
+            Section {
+                ForEach([0, 15, 30, 45, 60, 90, -1], id: \.self) { minutes in
+                    checkRow(sleepTitle(minutes), selected: sleepSelected(minutes)) {
+                        sleepChoice = minutes
+                        video.setSleep(minutes: minutes)
+                    }
+                }
+            } footer: {
+                Text(L("La lecture se met en pause à l'heure choisie."))
+            }
+        }
+        .navigationTitle(L("Minuterie"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var audioPage: some View {
+        List {
+            Section {
+                ForEach(video.audioOptions, id: \.self) { option in
+                    checkRow(VideoPlayerModel.optionName(option), selected: video.selectedAudio == option) {
+                        video.selectAudio(option)
+                    }
+                }
+            } footer: {
+                Text(L("Faxel choisit la piste d'origine du fichier. Tu peux en changer ici."))
+            }
+        }
+        .navigationTitle(L("Piste audio"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var imagePage: some View {
+        List {
+            Section {
+                Toggle(L("Remplir l'écran"), isOn: Binding(
+                    get: { video.fill },
+                    set: { value in withAnimation { video.fill = value } }
+                ))
+                Toggle(L("Verrouiller la rotation"), isOn: Binding(
+                    get: { rotationLocked },
+                    set: { _ in toggleRotationLock() }
+                ))
+            } footer: {
+                Text(L("Remplir l'écran recadre l'image pour supprimer les bandes noires."))
+            }
+            Section {
+                Button {
+                    video.snapshot { image in
+                        if let image = image {
+                            UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+                            showNotice(L("Capture enregistrée dans Photos"))
+                        }
+                    }
+                } label: { Label(L("Capture d'écran"), systemImage: "camera") }
+            }
+        }
+        .navigationTitle(L("Image"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var playbackPage: some View {
+        List {
+            Section {
+                Toggle(L("Répéter cette vidéo"), isOn: $video.repeatOne)
+                Toggle(L("Vidéo suivante automatique"), isOn: $autoNextVideo)
+            } footer: {
+                Text(L("À la fin d'une vidéo, la suivante de la liste démarre après un court compte à rebours."))
+            }
+        }
+        .navigationTitle(L("Lecture"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// La vidéo contient une seule voix et aucun sous-titre intégré : on peut la réécrire sans rien perdre.
+    private var canRepair: Bool {
+        guard let track = video.current else { return false }
+        let ext = track.fileURL.pathExtension.lowercased()
+        return ["mp4", "m4v", "mov"].contains(ext) && video.audioOptions.isEmpty && video.embeddedSubtitles.isEmpty
+    }
+
+    private func repairCurrentVideo() {
+        guard let track = video.current else { return }
+        let path = track.fileURL.path
+        video.pause()
+        playerPanel = nil
+        showNotice(L("Réparation de la vidéo…"))
+        PythonEngine.shared.run("repair", ["path": path], slow: true) { result in
+            if let message = result["error"] as? String {
+                showNotice(L("Réparation impossible : {error}", ["error": message]))
+            } else {
+                showNotice(L("Vidéo réparée : la lecture devrait être fluide."))
+                video.reloadCurrent()
+            }
+        }
+    }
+
     private var moreOptionsPanel: some View {
         NavigationStack {
             List {
-                Section(L("Vitesse")) {
-                    ForEach(VideoPlayerView.speeds, id: \.self) { value in
-                        Button { video.setRate(value) } label: {
-                            HStack { Text(speedText(value)); Spacer(); if video.rate == value { Image(systemName: "checkmark") } }
+                Section {
+                    NavigationLink {
+                        speedList(closeOnPick: false)
+                    } label: {
+                        optionRow(L("Vitesse de lecture"), "speedometer", .orange, value: speedText(video.rate))
+                    }
+                    if !video.audioOptions.isEmpty {
+                        NavigationLink {
+                            audioPage
+                        } label: {
+                            optionRow(L("Piste audio"), "waveform", .blue,
+                                      value: video.selectedAudio.map { VideoPlayerModel.optionName($0) })
                         }
                     }
-                }
-                if !video.audioOptions.isEmpty {
-                    Section(L("Piste audio")) {
-                        ForEach(video.audioOptions, id: \.self) { option in
-                            Button { video.selectAudio(option) } label: {
-                                HStack { Text(VideoPlayerModel.optionName(option)); Spacer(); if video.selectedAudio == option { Image(systemName: "checkmark") } }
-                            }
-                        }
+                    Button {
+                        playerPanel = .subtitles
+                    } label: {
+                        optionRow(L("Sous-titres"), "captions.bubble", .teal, value: currentSubtitleName, chevron: true)
                     }
-                }
-                Section(L("Lecture")) {
-                    Button { video.repeatOne.toggle() } label: { Label(L("Répéter cette vidéo"), systemImage: video.repeatOne ? "checkmark" : "repeat.1") }
-                    Button { video.setSleep(minutes: 0) } label: { Label(L("Minuterie désactivée"), systemImage: "moon.zzz") }
-                    ForEach([15, 30, 45, 60, 90], id: \.self) { minutes in
-                        Button(L("Arrêt dans {n} min", ["n": "\(minutes)"])) { video.setSleep(minutes: minutes) }
+                    .buttonStyle(.plain)
+                    Button {
+                        playerPanel = .ai
+                    } label: {
+                        optionRow(L("Sous-titres IA"), "sparkles", .purple, chevron: true)
                     }
-                    Button { withAnimation { video.fill.toggle() } } label: { Label(video.fill ? L("Image entière") : L("Remplir l'écran"), systemImage: "arrow.up.left.and.arrow.down.right") }
-                    Button { toggleRotationLock() } label: { Label(rotationLocked ? L("Déverrouiller la rotation") : L("Verrouiller la rotation"), systemImage: "lock.rotation") }
+                    .buttonStyle(.plain)
                 }
                 Section {
-                    Button { video.snapshot { image in if let image { UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil); showNotice(L("Capture enregistrée dans Photos")) } } } label: { Label(L("Capture d'écran"), systemImage: "camera") }
-                    if let track = video.current {
-                        Button { video.pause(); playerPanel = nil; model.compress(track) } label: { Label(L("Compresser une copie"), systemImage: "arrow.down.right.and.arrow.up.left") }
-                        Button { video.pause(); playerPanel = .watermark } label: { Label(L("Retirer un filigrane…"), systemImage: "wand.and.stars") }
+                    NavigationLink {
+                        imagePage
+                    } label: {
+                        optionRow(L("Image"), "rectangle.on.rectangle", .green,
+                                  value: video.fill ? L("Remplie") : L("Entière"))
+                    }
+                    NavigationLink {
+                        playbackPage
+                    } label: {
+                        optionRow(L("Lecture"), "repeat", .pink, value: video.repeatOne ? L("Répétée") : nil)
+                    }
+                    NavigationLink {
+                        sleepPage
+                    } label: {
+                        optionRow(L("Minuterie"), "moon.zzz", .indigo, value: sleepValue)
+                    }
+                }
+                if let track = video.current {
+                    Section(L("Outils")) {
+                        Button {
+                            video.pause()
+                            playerPanel = nil
+                            model.compress(track)
+                        } label: { Label(L("Compresser une copie"), systemImage: "arrow.down.right.and.arrow.up.left") }
+                        Button {
+                            video.pause()
+                            playerPanel = .watermark
+                        } label: { Label(L("Retirer un filigrane…"), systemImage: "wand.and.stars") }
+                        if canRepair {
+                            Button {
+                                confirmRepair = true
+                            } label: { Label(L("Réparer la lecture…"), systemImage: "wrench.and.screwdriver") }
+                        }
                         ShareLink(item: track.fileURL) { Label(L("Partager"), systemImage: "square.and.arrow.up") }
                     }
                 }
@@ -922,6 +1176,12 @@ struct VideoPlayerView: View {
             .navigationTitle(L("Options du lecteur"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
+            .alert(L("Réparer la lecture ?"), isPresented: $confirmRepair) {
+                Button(L("Réparer")) { repairCurrentVideo() }
+                Button(L("Annuler"), role: .cancel) {}
+            } message: {
+                Text(L("Faxel réécrit le fichier avec l'image et le son entrelacés pour supprimer les blocages. Le contenu n'est pas modifié."))
+            }
         }
     }
 
@@ -966,7 +1226,7 @@ struct VideoPlayerView: View {
         } label: {
             Image(systemName: "ellipsis.circle")
                 .font(.system(size: 19, weight: .semibold))
-                .frame(width: 48, height: 48)
+                .frame(width: 42, height: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

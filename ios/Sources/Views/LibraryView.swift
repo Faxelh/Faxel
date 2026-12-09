@@ -13,6 +13,9 @@ struct LibraryView: View {
     @State private var creating = false
     @State private var newName = ""
     @State private var showWifi = false
+    @ObservedObject private var seriesStore = SeriesStore.shared
+
+    private var seriesCount: Int { seriesStore.groups(from: model.videos).count }
 
     var body: some View {
         NavigationStack(path: $model.libraryPath) {
@@ -28,6 +31,7 @@ struct LibraryView: View {
                     row(.albums, L("Albums"), "square.stack.fill", count: nil)
                     row(.songs, L("Morceaux"), "music.note", count: model.songs.count)
                     row(.videos, L("Vidéos"), "film.fill", count: model.videos.count)
+                    row(.series, L("Séries"), "rectangle.stack.badge.play.fill", count: seriesCount)
                     row(.virtualFolders, L("Dossiers virtuels"), "folder.fill.badge.gearshape",
                         count: virtualFolders.folders.count)
                     row(.downloads, L("Téléchargés"), "arrow.down.circle.fill", count: model.downloads.count)
@@ -267,6 +271,10 @@ struct LibraryDestinations: ViewModifier {
                 ArtistDetailView(id: id)
             case .album(let id):
                 AlbumDetailView(id: id)
+            case .series:
+                SeriesView()
+            case .seriesDetail(let id):
+                SeriesDetailView(id: id)
             case .virtualFolders:
                 VirtualFoldersView()
             case .virtualFolder(let id):
@@ -489,6 +497,8 @@ struct VideosView: View {
     @AppStorage("videosLayout") private var layout = "grid2"
     @AppStorage("videosSort") private var sort = "recent"
     @AppStorage("videosFolder") private var folder = ""
+    @ObservedObject private var seriesStore = SeriesStore.shared
+    @State private var assigning: [Track]?
     @State private var query = ""
     @State private var picking: Track?
     @State private var deleting: Track?
@@ -533,6 +543,12 @@ struct VideosView: View {
         let list = filtered(all)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if folder.isEmpty && query.isEmpty {
+                    let series = seriesStore.groups(from: model.videos)
+                    if !series.isEmpty {
+                        SeriesStrip(groups: series)
+                    }
+                }
                 if groups.count > 1 || !folder.isEmpty {
                     folderStrip(groups, total: all)
                 }
@@ -606,7 +622,7 @@ struct VideosView: View {
         .navigationTitle(folder.isEmpty ? L("Vidéos") : folder)
         .searchable(text: $query, prompt: L("Rechercher dans les vidéos"))
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if selection.active { SelectionBar(selection: selection, all: list) }
+            if selection.active { SelectionBar(selection: selection, all: list, onSeries: { assigning = $0 }) }
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
@@ -635,6 +651,12 @@ struct VideosView: View {
             if !folder.isEmpty && !groups.contains(where: { $0.name == folder }) { folder = "" }
         }
         .trackSheets(picking: $picking, deleting: $deleting)
+        .sheet(isPresented: Binding(get: { assigning != nil }, set: { if !$0 { assigning = nil } })) {
+            SeriesAssignSheet(tracks: assigning ?? []) {
+                selection.finish()
+            }
+            .environmentObject(model)
+        }
     }
 
     private var gridColumnCount: Int? {

@@ -521,6 +521,33 @@ def op_rescan(args):
     return {"added": _rescan()}
 
 
+def op_repair(args):
+    """
+    Réécrit une vidéo téléchargée avec l'image et le son entrelacés. Les anciens fichiers
+    assemblés par Faxel écrivaient toute l'image puis tout le son : après quelques minutes la
+    lecture se figeait ou saccadait. Seuls le premier flux vidéo et le premier flux audio sont
+    gardés (le cas des fichiers téléchargés par Faxel).
+    """
+    from faxel.core import mp4mux
+
+    path = str(args.get("path") or "")
+    if not path or not os.path.isfile(path):
+        return {"error": "Fichier introuvable."}
+    if os.path.splitext(path)[1].lower() not in (".mp4", ".m4v", ".mov"):
+        return {"error": "Seuls les fichiers MP4 peuvent être réparés."}
+    temp = path + ".repair"
+    try:
+        mp4mux.remux(path, temp)
+        os.replace(temp, path)
+    except (mp4mux.Mp4Error, OSError) as error:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        return {"error": str(error)}
+    return {"ok": True}
+
+
 # ----------------------------------------------------------------------
 
 OPS = {name[3:]: func for name, func in globals().items() if name.startswith("op_")}

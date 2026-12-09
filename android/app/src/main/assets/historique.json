@@ -1,275 +1,449 @@
 [
-  {
-    "date": "2026-11-17T14:03:00Z",
-    "titre": "Vignettes uniformes dans Compression",
-    "items": [
-      { "texte": "Les aperçus vidéo gardent le même cadre et la même hauteur dans les onglets Photos et Vidéos de l'app", "plateforme": "ios" },
-      { "texte": "Aperçus de compression au format paysage uniforme, avec cadrage fixe pour chaque vidéo", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-17T13:58:00Z",
-    "titre": "Montage audio intégré",
-    "items": [
-      { "texte": "Éditeur audio : garder un extrait ou retirer une portion en réunissant les segments conservés, avec export M4A sans modifier l'original", "plateforme": "ios" },
-      { "texte": "Éditeur audio : garder un extrait ou retirer une portion en réunissant les segments conservés; montage sans perte des fichiers MP3 et AAC/M4A", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-17T13:03:00Z",
-    "titre": "Panneaux du lecteur vidéo qui restent ouverts",
-    "items": [
-      { "texte": "Les fenêtres Sous-titres, Vitesse, Options et Épisodes ne se ferment plus au glissement accidentel; bouton Fermer ajouté au besoin", "plateforme": "ios" },
-      { "texte": "Les menus Sous-titres, Audio, Vitesse et Options restent ouverts jusqu'à un choix ou à Fermer", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-17T12:56:00Z",
-    "titre": "Thème bleu profond et recherche de conversion plus fluide",
-    "items": [
-      { "texte": "Accent bleu profond appliqué à l'interface et proposé par défaut sur iPhone et Android", "plateforme": "ios" },
-      { "texte": "Accent bleu profond appliqué à l'interface et proposé par défaut sur iPhone et Android", "plateforme": "android" },
-      { "texte": "Sélecteur de conversion : index des dossiers mis en cache pour éviter de les recalculer pendant la recherche", "plateforme": "ios" },
-      { "texte": "Sélecteur de conversion : index des dossiers mis en cache pour éviter de les recalculer pendant la recherche", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-17T18:00:00Z",
-    "titre": "Vitesse au toucher et corrections Photos",
-    "items": [
-      { "texte": "Confirmation de téléchargement : commandes Oui et Non réduites pour laisser plus de place au contenu", "plateforme": "ios" },
-      { "texte": "Compression iPhone : vignettes vidéo adaptées à la largeur réelle de chaque colonne", "plateforme": "ios" },
-      { "texte": "Lecteur vidéo : vitesse réglable par glissement continu sur iPhone et Android", "plateforme": "ios" },
-      { "texte": "Lecteur vidéo : vitesse réglable par glissement continu sur iPhone et Android", "plateforme": "android" },
-      { "texte": "Android : maintien du processeur actif pendant les téléchargements en arrière-plan", "plateforme": "android" },
-      { "texte": "iPhone : délai de sécurité avant de fermer la tâche de fond pendant l’ajout d’un téléchargement", "plateforme": "ios" }
-    ]
-  },
-  {
-    "date": "2026-11-17T12:45:00Z",
-    "titre": "Choix des vidéos et vitesse Telegram",
-    "items": [
-      { "texte": "Convertisseur audio : recherche et vidéos regroupées par dossier et sous-dossier", "plateforme": "ios" },
-      { "texte": "Convertisseur audio : recherche et vidéos regroupées par dossier et sous-dossier", "plateforme": "android" },
-      { "texte": "Compression : onglets de source épinglés, grande zone de toucher et grille de vidéos alignée", "plateforme": "ios" },
-      { "texte": "Lecteur vidéo : accès direct à la vitesse et réglage jusqu’à 2,5×", "plateforme": "ios" },
-      { "texte": "Lecteur vidéo : choix de vitesse jusqu’à 2,5×", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-17T12:00:00Z",
-    "titre": "Compression et sous-titres simplifiés",
-    "items": [
-      { "texte": "Onglets Photos et Vidéos de l’app agrandis pour faciliter le choix de la source", "plateforme": "ios" },
-      { "texte": "Onglets Photos et Vidéos de l’app agrandis pour faciliter le choix de la source", "plateforme": "android" },
-      { "texte": "Générer les sous-titres dans la langue parlée puis ouvrir directement la traduction vers la langue choisie", "plateforme": "ios" }
-    ]
-  },
-  {
-    "date": "2026-11-17T11:12:21Z",
-    "titre": "Lecteur audio, conversion et sous-titres",
-    "items": [
-      { "texte": "Extraire une piste audio en M4A (conteneur MPEG-4), avec ou sans découpe", "plateforme": "ios" },
-      { "texte": "Extraire une piste audio en M4A (conteneur MPEG-4), avec ou sans découpe", "plateforme": "android" },
-      { "texte": "Traduire une piste de sous-titres en conservant ses minutages", "plateforme": "ios" },
-      { "texte": "Traduire les sous-titres d'une vidéo et sélectionner la piste traduite dans le lecteur", "plateforme": "android" },
-      { "texte": "Génération automatique de sous-titres depuis la parole, avec choix de la langue", "plateforme": "ios" },
-      { "texte": "Mini lecteur audio iPhone : réduction en pastille et commande pour le fermer", "plateforme": "ios" },
-      { "texte": "Raccourci Outils en haut à gauche de l'accueil : conversion audio et compression", "plateforme": "ios" },
-      { "texte": "Raccourci Outils en haut à gauche de l'accueil : conversion audio et compression", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-07T15:39:00Z",
-    "titre": "Accueil, vidéos et navigation améliorés",
-    "items": [
-      { "texte": "Accueil : date, salutation selon l'heure, recherche et photo du profil", "plateforme": "ios" },
-      { "texte": "Accueil : date, salutation selon l'heure, recherche et photo du profil", "plateforme": "android" },
-      { "texte": "Navigation iPhone en capsule sans libellés système sous les icônes", "plateforme": "ios" },
-      { "texte": "Les favoris peuvent être retirés même si leur fichier a été déplacé ou supprimé", "plateforme": "ios" },
-      { "texte": "Compression vidéo : choix de qualité et estimation de taille", "plateforme": "ios" },
-      { "texte": "Compression vidéo : résolutions 1080p, 720p, 480p et 360p avec suivi de progression", "plateforme": "android" },
-      { "texte": "Bibliothèque vidéo : grilles 2, 4 ou 8 colonnes, liste et liste détaillée", "plateforme": "ios" },
-      { "texte": "Bibliothèque vidéo : grilles 2, 4 ou 8 colonnes, liste et liste détaillée", "plateforme": "android" },
-      { "texte": "Téléchargés regroupés par dossier source avec création de dossiers virtuels personnalisés", "plateforme": "ios" },
-      { "texte": "Sous-titres : choix de la langue parlée avant la génération locale", "plateforme": "ios" },
-      { "texte": "Faxel réserve son temps d'arrière-plan dès le lancement d'un téléchargement", "plateforme": "ios" },
-      { "texte": "Le geste de volume du lecteur vidéo monte jusqu'à 200 %", "plateforme": "android" }
-    ]
-  },
-  {
-    "date": "2026-11-07T15:00:00Z",
-    "titre": "Lecteur musical et navigation unifiés",
-    "items": [
-      {
-        "texte": "Barre de navigation en capsule avec six icônes, badges et photo de profil",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Barre de navigation en capsule avec six icônes, badges et photo de profil",
-        "plateforme": "android"
-      },
-      {
-        "texte": "Lecteur musical personnalisable : couleur, photo de profil, fond photo, pochettes cassette/vinyle, visualiseur et animations",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Réglages du lecteur musical alignés sur iPhone : fond personnalisé, pochettes, visualiseur, animations et assombrissement du fond",
-        "plateforme": "android"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-15T17:30:00Z",
-    "titre": "Sélection multiple",
-    "items": [
-      {
-        "texte": "Bibliothèque : bouton Sélectionner (ou appui long) pour choisir une ou plusieurs vidéos, sons ou photos"
-      },
-      {
-        "texte": "Tout sélectionner, puis exporter vers la galerie, enregistrer dans un dossier (Fichiers), partager ou supprimer d'un coup"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-15T16:40:00Z",
-    "titre": "Volume du lecteur vidéo",
-    "items": [
-      {
-        "texte": "Le geste vertical à droite règle maintenant vraiment le volume du téléphone",
-        "plateforme": "ios"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-15T13:30:00Z",
-    "titre": "Téléchargement depuis le navigateur",
-    "items": [
-      {
-        "texte": "« Voulez-vous télécharger ce contenu ? » › Oui : la vidéo part directement dans la file de téléchargement, vous restez dans le navigateur pour continuer à défiler et en ajouter d'autres"
-      },
-      {
-        "texte": "Bouton de téléchargement du navigateur : toucher = ajouter à la file, appui long = choisir la qualité",
-        "plateforme": "android"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-15T13:05:00Z",
-    "titre": "Nouveautés visibles",
-    "items": [
-      {
-        "texte": "Historique des nouveautés dans Réglages, et liste des correctifs affichée à chaque mise à jour"
-      },
-      {
-        "texte": "Numéro de version automatique : Année.Mois.N (ex. 2026.10.3 = 3e mise à jour d'octobre 2026)"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-15T12:30:00Z",
-    "titre": "Nom de l'application et écran allumé",
-    "items": [
-      {
-        "texte": "Le nom de l'application se change dans Réglages › Nom de l'application, et il est proposé après chaque mise à jour"
-      },
-      {
-        "texte": "Icône à votre nom sur l'écran d'accueil (profil à installer depuis Réglages)",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Icône à votre nom ajoutée sur l'écran d'accueil",
-        "plateforme": "android"
-      },
-      {
-        "texte": "« Épisode suivant dans… » décompte maintenant 5, 4, 3, 2, 1 en vraies secondes"
-      },
-      {
-        "texte": "L'écran ne se met plus en veille pendant une vidéo ou un reel, dans l'app comme dans le navigateur"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-14T12:00:00Z",
-    "titre": "Lecteurs et filigranes",
-    "items": [
-      {
-        "texte": "Lecteur vidéo : luminosité (glisser à gauche) et volume (glisser à droite)"
-      },
-      {
-        "texte": "Lecteur vidéo : appui long pour vitesse ×2, glisser pour avancer/reculer, carte « épisode suivant »"
-      },
-      {
-        "texte": "Lecteur vidéo : répéter, minuterie, capture d'écran"
-      },
-      {
-        "texte": "Retirer un filigrane : floutez une ou plusieurs zones de la vidéo"
-      },
-      {
-        "texte": "Les formats sans filigrane sont choisis en priorité au téléchargement"
-      },
-      {
-        "texte": "TikTok retiré du navigateur"
-      },
-      {
-        "texte": "Optimisation générale : app plus fluide et plus rapide"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-13T12:00:00Z",
-    "titre": "Lecture corrigée",
-    "items": [
-      {
-        "texte": "Plus de retour au début après une pause",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Plus de saut de morceau quand iOS coupe le son",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Plus de ralentissement entre pause et lecture",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Navigateur adapté aux tablettes",
-        "plateforme": "android"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-11T12:00:00Z",
-    "titre": "Mises à jour intégrées",
-    "items": [
-      {
-        "texte": "Un seul dépôt pour iPhone et Android"
-      },
-      {
-        "texte": "L'app vérifie les nouvelles versions et propose la mise à jour"
-      },
-      {
-        "texte": "Mise à jour avec SideStore / AltStore ou IPA pour Sideloadly",
-        "plateforme": "ios"
-      },
-      {
-        "texte": "Téléchargement et installation de l'APK depuis l'app",
-        "plateforme": "android"
-      }
-    ]
-  },
-  {
-    "date": "2026-10-10T12:00:00Z",
-    "titre": "Faxel sur Android",
-    "items": [
-      {
-        "texte": "Première version Android : téléchargements, lecteurs, navigateur, bibliothèque",
-        "plateforme": "android"
-      },
-      {
-        "texte": "Compatible téléphones et tablettes",
-        "plateforme": "android"
-      }
-    ]
-  }
+ {
+  "date": "2026-12-09T10:00:00Z",
+  "titre": "Lecteur plus pro, séries et lecture fluide",
+  "items": [
+   {
+    "texte": "Options du lecteur en sous-menus : Vitesse, Piste audio, Sous-titres, Image, Lecture, Minuterie et Outils",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Icône ✨ à part pour générer les sous-titres par l'IA (transcription puis traduction facultative); les sous-titres existants s'affichent par défaut",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Séries : reconnaissance automatique (S01E01, 1x05, Saison 2 Épisode 5), saisons, reprise de l'épisode en cours, et rangement manuel dans une série",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Vidéos Facebook et autres plateformes : image et son entrelacés dans le fichier, fini les images qui se figent ou saccadent après quelques minutes",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Nouveau bouton « Réparer la lecture » pour les anciennes vidéos déjà téléchargées",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Voix d'origine choisie par défaut au téléchargement et à la lecture, au lieu d'un doublage dans une autre langue",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Vignettes vidéo : plus d'images noires, Faxel cherche une image parlante et refait les anciennes",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Le montage audio quitte Faxel et passe dans l'application Music (Couper l'audio)",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Changement de langue de l'interface rendu plus fiable",
+    "plateforme": "ios"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T14:03:00Z",
+  "titre": "Vignettes uniformes dans Compression",
+  "items": [
+   {
+    "texte": "Les aperçus vidéo gardent le même cadre et la même hauteur dans les onglets Photos et Vidéos de l'app",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Aperçus de compression au format paysage uniforme, avec cadrage fixe pour chaque vidéo",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T13:58:00Z",
+  "titre": "Montage audio intégré",
+  "items": [
+   {
+    "texte": "Éditeur audio : garder un extrait ou retirer une portion en réunissant les segments conservés, avec export M4A sans modifier l'original",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Éditeur audio : garder un extrait ou retirer une portion en réunissant les segments conservés; montage sans perte des fichiers MP3 et AAC/M4A",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T13:03:00Z",
+  "titre": "Panneaux du lecteur vidéo qui restent ouverts",
+  "items": [
+   {
+    "texte": "Les fenêtres Sous-titres, Vitesse, Options et Épisodes ne se ferment plus au glissement accidentel; bouton Fermer ajouté au besoin",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Les menus Sous-titres, Audio, Vitesse et Options restent ouverts jusqu'à un choix ou à Fermer",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T12:56:00Z",
+  "titre": "Thème bleu profond et recherche de conversion plus fluide",
+  "items": [
+   {
+    "texte": "Accent bleu profond appliqué à l'interface et proposé par défaut sur iPhone et Android",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Accent bleu profond appliqué à l'interface et proposé par défaut sur iPhone et Android",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Sélecteur de conversion : index des dossiers mis en cache pour éviter de les recalculer pendant la recherche",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Sélecteur de conversion : index des dossiers mis en cache pour éviter de les recalculer pendant la recherche",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T18:00:00Z",
+  "titre": "Vitesse au toucher et corrections Photos",
+  "items": [
+   {
+    "texte": "Confirmation de téléchargement : commandes Oui et Non réduites pour laisser plus de place au contenu",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Compression iPhone : vignettes vidéo adaptées à la largeur réelle de chaque colonne",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Lecteur vidéo : vitesse réglable par glissement continu sur iPhone et Android",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Lecteur vidéo : vitesse réglable par glissement continu sur iPhone et Android",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Android : maintien du processeur actif pendant les téléchargements en arrière-plan",
+    "plateforme": "android"
+   },
+   {
+    "texte": "iPhone : délai de sécurité avant de fermer la tâche de fond pendant l’ajout d’un téléchargement",
+    "plateforme": "ios"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T12:45:00Z",
+  "titre": "Choix des vidéos et vitesse Telegram",
+  "items": [
+   {
+    "texte": "Convertisseur audio : recherche et vidéos regroupées par dossier et sous-dossier",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Convertisseur audio : recherche et vidéos regroupées par dossier et sous-dossier",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Compression : onglets de source épinglés, grande zone de toucher et grille de vidéos alignée",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Lecteur vidéo : accès direct à la vitesse et réglage jusqu’à 2,5×",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Lecteur vidéo : choix de vitesse jusqu’à 2,5×",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T12:00:00Z",
+  "titre": "Compression et sous-titres simplifiés",
+  "items": [
+   {
+    "texte": "Onglets Photos et Vidéos de l’app agrandis pour faciliter le choix de la source",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Onglets Photos et Vidéos de l’app agrandis pour faciliter le choix de la source",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Générer les sous-titres dans la langue parlée puis ouvrir directement la traduction vers la langue choisie",
+    "plateforme": "ios"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T11:12:21Z",
+  "titre": "Lecteur audio, conversion et sous-titres",
+  "items": [
+   {
+    "texte": "Extraire une piste audio en M4A (conteneur MPEG-4), avec ou sans découpe",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Extraire une piste audio en M4A (conteneur MPEG-4), avec ou sans découpe",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Traduire une piste de sous-titres en conservant ses minutages",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Traduire les sous-titres d'une vidéo et sélectionner la piste traduite dans le lecteur",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Génération automatique de sous-titres depuis la parole, avec choix de la langue",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Mini lecteur audio iPhone : réduction en pastille et commande pour le fermer",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Raccourci Outils en haut à gauche de l'accueil : conversion audio et compression",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Raccourci Outils en haut à gauche de l'accueil : conversion audio et compression",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-07T15:39:00Z",
+  "titre": "Accueil, vidéos et navigation améliorés",
+  "items": [
+   {
+    "texte": "Accueil : date, salutation selon l'heure, recherche et photo du profil",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Accueil : date, salutation selon l'heure, recherche et photo du profil",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Navigation iPhone en capsule sans libellés système sous les icônes",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Les favoris peuvent être retirés même si leur fichier a été déplacé ou supprimé",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Compression vidéo : choix de qualité et estimation de taille",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Compression vidéo : résolutions 1080p, 720p, 480p et 360p avec suivi de progression",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Bibliothèque vidéo : grilles 2, 4 ou 8 colonnes, liste et liste détaillée",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Bibliothèque vidéo : grilles 2, 4 ou 8 colonnes, liste et liste détaillée",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Téléchargés regroupés par dossier source avec création de dossiers virtuels personnalisés",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Sous-titres : choix de la langue parlée avant la génération locale",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Faxel réserve son temps d'arrière-plan dès le lancement d'un téléchargement",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Le geste de volume du lecteur vidéo monte jusqu'à 200 %",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-11-07T15:00:00Z",
+  "titre": "Lecteur musical et navigation unifiés",
+  "items": [
+   {
+    "texte": "Barre de navigation en capsule avec six icônes, badges et photo de profil",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Barre de navigation en capsule avec six icônes, badges et photo de profil",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Lecteur musical personnalisable : couleur, photo de profil, fond photo, pochettes cassette/vinyle, visualiseur et animations",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Réglages du lecteur musical alignés sur iPhone : fond personnalisé, pochettes, visualiseur, animations et assombrissement du fond",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-15T17:30:00Z",
+  "titre": "Sélection multiple",
+  "items": [
+   {
+    "texte": "Bibliothèque : bouton Sélectionner (ou appui long) pour choisir une ou plusieurs vidéos, sons ou photos"
+   },
+   {
+    "texte": "Tout sélectionner, puis exporter vers la galerie, enregistrer dans un dossier (Fichiers), partager ou supprimer d'un coup"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-15T16:40:00Z",
+  "titre": "Volume du lecteur vidéo",
+  "items": [
+   {
+    "texte": "Le geste vertical à droite règle maintenant vraiment le volume du téléphone",
+    "plateforme": "ios"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-15T13:30:00Z",
+  "titre": "Téléchargement depuis le navigateur",
+  "items": [
+   {
+    "texte": "« Voulez-vous télécharger ce contenu ? » › Oui : la vidéo part directement dans la file de téléchargement, vous restez dans le navigateur pour continuer à défiler et en ajouter d'autres"
+   },
+   {
+    "texte": "Bouton de téléchargement du navigateur : toucher = ajouter à la file, appui long = choisir la qualité",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-15T13:05:00Z",
+  "titre": "Nouveautés visibles",
+  "items": [
+   {
+    "texte": "Historique des nouveautés dans Réglages, et liste des correctifs affichée à chaque mise à jour"
+   },
+   {
+    "texte": "Numéro de version automatique : Année.Mois.N (ex. 2026.10.3 = 3e mise à jour d'octobre 2026)"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-15T12:30:00Z",
+  "titre": "Nom de l'application et écran allumé",
+  "items": [
+   {
+    "texte": "Le nom de l'application se change dans Réglages › Nom de l'application, et il est proposé après chaque mise à jour"
+   },
+   {
+    "texte": "Icône à votre nom sur l'écran d'accueil (profil à installer depuis Réglages)",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Icône à votre nom ajoutée sur l'écran d'accueil",
+    "plateforme": "android"
+   },
+   {
+    "texte": "« Épisode suivant dans… » décompte maintenant 5, 4, 3, 2, 1 en vraies secondes"
+   },
+   {
+    "texte": "L'écran ne se met plus en veille pendant une vidéo ou un reel, dans l'app comme dans le navigateur"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-14T12:00:00Z",
+  "titre": "Lecteurs et filigranes",
+  "items": [
+   {
+    "texte": "Lecteur vidéo : luminosité (glisser à gauche) et volume (glisser à droite)"
+   },
+   {
+    "texte": "Lecteur vidéo : appui long pour vitesse ×2, glisser pour avancer/reculer, carte « épisode suivant »"
+   },
+   {
+    "texte": "Lecteur vidéo : répéter, minuterie, capture d'écran"
+   },
+   {
+    "texte": "Retirer un filigrane : floutez une ou plusieurs zones de la vidéo"
+   },
+   {
+    "texte": "Les formats sans filigrane sont choisis en priorité au téléchargement"
+   },
+   {
+    "texte": "TikTok retiré du navigateur"
+   },
+   {
+    "texte": "Optimisation générale : app plus fluide et plus rapide"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-13T12:00:00Z",
+  "titre": "Lecture corrigée",
+  "items": [
+   {
+    "texte": "Plus de retour au début après une pause",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Plus de saut de morceau quand iOS coupe le son",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Plus de ralentissement entre pause et lecture",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Navigateur adapté aux tablettes",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-11T12:00:00Z",
+  "titre": "Mises à jour intégrées",
+  "items": [
+   {
+    "texte": "Un seul dépôt pour iPhone et Android"
+   },
+   {
+    "texte": "L'app vérifie les nouvelles versions et propose la mise à jour"
+   },
+   {
+    "texte": "Mise à jour avec SideStore / AltStore ou IPA pour Sideloadly",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Téléchargement et installation de l'APK depuis l'app",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
+  "date": "2026-10-10T12:00:00Z",
+  "titre": "Faxel sur Android",
+  "items": [
+   {
+    "texte": "Première version Android : téléchargements, lecteurs, navigateur, bibliothèque",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Compatible téléphones et tablettes",
+    "plateforme": "android"
+   }
+  ]
+ }
 ]
