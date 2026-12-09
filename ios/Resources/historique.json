@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-09T14:40:13Z",
+    "titre": "Espace sous la barre flottante et tailles de compression plus justes",
+    "items": [
+      {
+        "texte": "Un peu d'air sous le contenu de tous les écrans : la dernière ligne ne touche plus la barre flottante, et le mini-lecteur ne cache plus les éléments",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Compression : la taille estimée de chaque qualité part du débit réel de la vidéo, au lieu de dire « Aucun gain » partout",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09T10:35:00Z",
     "titre": "Bleu ciel, compression pro, bibliothèque personnalisable",
     "items": [

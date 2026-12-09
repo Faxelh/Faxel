@@ -74,6 +74,14 @@ struct RootView: View {
     @State private var miniPlayerDragOrigin: CGSize = .zero
     @Namespace private var dockSelection
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
+    @AppStorage("faxelMiniCollapsed") private var miniCollapsed = false
+
+    /// Place laissée sous le contenu de chaque écran : un peu d'air au-dessus de la barre flottante,
+    /// plus la hauteur du mini-lecteur quand il est affiché en barre.
+    private var bottomSpace: CGFloat {
+        let barVisible = player.current != nil && !miniCollapsed
+        return barVisible ? 92 : 20
+    }
 
     private var activeCount: Int {
         jobStore.jobs.filter { $0.active }.count
@@ -179,6 +187,10 @@ struct RootView: View {
             SettingsView().opacity(model.tab == .settings ? 1 : 0).allowsHitTesting(model.tab == .settings)
         }
         .animation(.easeInOut(duration: 0.18), value: model.tab)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: bottomSpace)
+                .animation(.spring(response: 0.32, dampingFraction: 0.85), value: bottomSpace)
+        }
     }
 
     private var faxelDock: some View {

@@ -5,7 +5,7 @@ struct MiniPlayer: View {
     @EnvironmentObject var player: AudioPlayer
     @ObservedObject private var library = MediaLibrary.shared
     let open: () -> Void
-    @State private var collapsed = false
+    @AppStorage("faxelMiniCollapsed") private var collapsed = false
 
     var body: some View {
         if let track = player.current {

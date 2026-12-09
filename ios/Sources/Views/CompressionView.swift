@@ -63,18 +63,19 @@ private struct CompressionPreset: Identifiable {
         ]
     }
 
-    /// Taille approximative du fichier obtenu.
+    /// Taille approximative du fichier obtenu. On part du débit réel de la vidéo : une vidéo déjà
+    /// très légère ne gagne presque rien en baissant la définition, mais gagne beaucoup en HEVC.
     func estimate(for facts: VideoFacts) -> Double {
         guard facts.bytes > 0 else { return 0 }
-        var result: Double
-        if shortEdge == 0 || facts.duration < 1 {
-            result = facts.bytes * (shortEdge == 0 ? 0.5 : 0.4)
-        } else {
-            let edge = facts.shortEdge > 0 ? min(shortEdge, facts.shortEdge) : shortEdge
-            let scale = pow(edge / shortEdge, 2)
-            result = facts.duration * (videoKbps * scale + 128) * 1000 / 8
-        }
-        return min(result, facts.bytes * 0.98)
+        guard facts.duration >= 1 else { return facts.bytes * (shortEdge == 0 ? 0.5 : 0.6) }
+        if shortEdge == 0 { return facts.bytes * 0.5 }
+        let sourceEdge = facts.shortEdge > 0 ? facts.shortEdge : shortEdge
+        let edge = min(shortEdge, sourceEdge)
+        // Taille à qualité égale : proportionnelle au nombre de pixels (un peu de marge pour le ré-encodage).
+        let byPixels = facts.bytes * pow(edge / sourceEdge, 2) * 0.9
+        // Plafond du débit visé par ce niveau de qualité.
+        let byBitrate = facts.duration * (videoKbps * pow(edge / shortEdge, 2) + 128) * 1000 / 8
+        return min(byPixels, byBitrate, facts.bytes * 0.98)
     }
 }
 
