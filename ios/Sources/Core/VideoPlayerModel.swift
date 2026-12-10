@@ -34,7 +34,16 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     @Published private(set) var selectedExternal: URL?
     @Published private(set) var selectedEmbedded: AVMediaSelectionOption?
     @Published private(set) var subtitleText: String?
-    @Published var subtitleDelay: Double = 0
+    /// Décalage des sous-titres, gardé pour chaque vidéo.
+    @Published var subtitleDelay: Double = 0 {
+        didSet {
+            guard let path = current?.path, oldValue != subtitleDelay else { return }
+            var saved = UserDefaults.standard.dictionary(forKey: "subtitleDelays") as? [String: Double] ?? [:]
+            if abs(subtitleDelay) < 0.05 { saved.removeValue(forKey: path) } else { saved[path] = subtitleDelay }
+            UserDefaults.standard.set(saved, forKey: "subtitleDelays")
+            refreshSubtitle()
+        }
+    }
 
     // Pistes audio
     @Published private(set) var audioOptions: [AVMediaSelectionOption] = []
@@ -148,6 +157,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         boosted = false
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .moviePlayback, options: [])
+        let center = NotificationCenter.default
+        center.removeObserver(self, name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.removeObserver(self, name: UIApplication.willEnterForegroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(appWentToBackground),
+                           name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(appCameBack),
+                           name: UIApplication.willEnterForegroundNotification, object: nil)
         try? session.setActive(true)
 
         let item = AVPlayerItem(url: track.fileURL)
@@ -165,7 +181,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         duration = MediaLibrary.shared.duration(track) ?? 0
         cues = []
         subtitleText = nil
-        subtitleDelay = 0
+        let savedDelays = UserDefaults.standard.dictionary(forKey: "subtitleDelays") as? [String: Double] ?? [:]
+        subtitleDelay = savedDelays[track.path] ?? 0
         selectedExternal = nil
         selectedEmbedded = nil
         legibleGroup = nil
@@ -639,6 +656,29 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     private var userStartedPiP = false
     /// L'écran plein écran a été refermé pour laisser voir l'app derrière la mini-fenêtre.
     private var dismissedForPiP = false
+
+    /// Écouter l'écran éteint : quand l'app passe en arrière-plan, on détache l'image
+    /// du lecteur (iOS coupe sinon la lecture) et le son continue. Au retour, on rattache.
+    private var detachedLayer: AVPlayerLayer?
+
+    static var backgroundAudio: Bool {
+        UserDefaults.standard.object(forKey: "backgroundAudio") as? Bool ?? true
+    }
+
+    @objc private func appWentToBackground() {
+        guard VideoPlayerModel.backgroundAudio, isPlaying, !pipActive,
+              let layer = inlineLayer, layer.player != nil else { return }
+        detachedLayer = layer
+        layer.player = nil
+        player?.play()
+    }
+
+    @objc private func appCameBack() {
+        guard let layer = detachedLayer else { return }
+        detachedLayer = nil
+        layer.player = player
+        attach(layer)
+    }
 
     func attach(_ layer: AVPlayerLayer) {
         inlineLayer = layer

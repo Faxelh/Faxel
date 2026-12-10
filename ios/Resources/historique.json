@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-10T15:13:03Z",
+    "titre": "Écran éteint, marque-pages, recherche de phrase et ménage",
+    "items": [
+      {
+        "texte": "Écouter l'écran éteint : la vidéo continue en son seul quand vous verrouillez l'iPhone ou quittez l'app. Réglage dans Réglages › Lecture.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Marque-pages : posez un repère nommé dans une vidéo et revenez-y d'un toucher, depuis Options › Outils › Marque-pages.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Enregistrer l'image affichée : un bouton met l'image en cours dans l'app Photos.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Chercher une phrase : tapez quelques mots et Cinevo saute à l'endroit où ils sont dits, grâce aux sous-titres de la vidéo.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Décalage des sous-titres : un curseur de −10 à +10 secondes, gardé pour chaque vidéo, quand les sous-titres sont en avance ou en retard.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Nettoyer la bibliothèque : Cinevo repère les fichiers en double, les fichiers vides ou abîmés et les gros fichiers jamais ouverts, et indique la place récupérée avant de supprimer.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T14:55:28Z",
     "titre": "Lecteur vidéo : aperçu en défilant, chapitres et extraits",
     "items": [

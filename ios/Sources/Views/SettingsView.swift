@@ -41,6 +41,8 @@ struct SettingsView: View {
     @AppStorage("subtitleSize") private var subtitleSize = 2
     @State private var storage = ""
     @State private var confirmRestore = false
+    @State private var showCleanup = false
+    @AppStorage("backgroundAudio") private var backgroundAudio = true
     @State private var importing = false
     @State private var showWifi = false
 
@@ -210,6 +212,9 @@ struct SettingsView: View {
                     Toggle(isOn: $autoNextVideo) {
                         SettingsLabel(title: L("Enchaîner les vidéos"), icon: "forward.end.fill", color: .green)
                     }
+                    Toggle(isOn: $backgroundAudio) {
+                        SettingsLabel(title: L("Écouter l'écran éteint"), icon: "moon.circle.fill", color: .purple)
+                    }
                 } header: {
                     Text(L("Lecture"))
                 } footer: {
@@ -233,6 +238,12 @@ struct SettingsView: View {
                         model.rescan(force: true)
                     } label: {
                         SettingsLabel(title: L("Actualiser la bibliothèque"), icon: "arrow.clockwise", color: .green)
+                    }
+                    .foregroundColor(.primary)
+                    Button {
+                        showCleanup = true
+                    } label: {
+                        SettingsLabel(title: L("Nettoyer la bibliothèque"), icon: "sparkles.rectangle.stack.fill", color: .orange)
                     }
                     .foregroundColor(.primary)
                 } header: {
@@ -424,6 +435,7 @@ struct SettingsView: View {
             .dockClearance()
             .onChange(of: profilePicker) { item in saveImage(item, key: "faxelProfilePhotoPath") }
             .onChange(of: backgroundPicker) { item in saveImage(item, key: "faxelPlayerPhotoPath") }
+            .sheet(isPresented: $showCleanup) { CleanupView().environmentObject(model) }
             .navigationTitle(L("Réglages"))
             .onAppear {
                 DispatchQueue.global(qos: .utility).async {

@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 private enum PlayerPanel: String, Identifiable {
     case subtitles, options, episodes, translation, speed, ai, dubbing
-    case watermark, chapters, clip
+    case watermark, chapters, clip, marks, search
     var id: String { rawValue }
 }
 
@@ -38,6 +38,9 @@ struct VideoPlayerView: View {
     @State private var scrubPreview: Double?
     @StateObject private var preview = FramePreview()
     @ObservedObject private var scenes = SceneScan.shared
+    @ObservedObject private var marks = Bookmarks.shared
+    @State private var searchText = ""
+    @State private var newMarkName = ""
     @State private var snapshotImage: UIImage?
     @State private var dragStart: CGFloat = 0
     @State private var dragKind = 0
@@ -196,6 +199,10 @@ struct VideoPlayerView: View {
                     if let track = video.current { WatermarkView(track: track).environmentObject(model) }
                 case .chapters:
                     chaptersPage
+                case .marks:
+                    marksPage
+                case .search:
+                    searchPage
                 case .clip:
                     if let track = video.current {
                         ClipView(track: track, start: video.currentTime)
@@ -585,6 +592,113 @@ struct VideoPlayerView: View {
         }
     }
 
+    /// Marque-pages : poser un repère et y revenir.
+    private var marksPage: some View {
+        let path = video.current?.path ?? ""
+        let list = marks.marks(for: path)
+        return NavigationStack {
+            List {
+                Section {
+                    HStack {
+                        TextField(L("Nom du repère (facultatif)"), text: $newMarkName)
+                        Button {
+                            let name = newMarkName.trimmingCharacters(in: .whitespaces)
+                            marks.add(VideoMark(time: video.currentTime,
+                                                name: name.isEmpty ? Fmt.clock(video.currentTime) : name),
+                                      for: path)
+                            newMarkName = ""
+                        } label: {
+                            Label(L("Poser"), systemImage: "bookmark.fill")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(path.isEmpty)
+                    }
+                } footer: {
+                    Text(L("Le repère est posé à l'endroit où vous en êtes : {time}.", ["time": Fmt.clock(video.currentTime)]))
+                }
+                if list.isEmpty {
+                    Text(L("Aucun repère dans cette vidéo."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Section(L("Repères")) {
+                        ForEach(list) { mark in
+                            Button {
+                                video.seek(to: mark.time)
+                                playerPanel = nil
+                            } label: {
+                                HStack {
+                                    Image(systemName: "bookmark.fill").foregroundStyle(Color.brand)
+                                    Text(mark.name).lineLimit(1)
+                                    Spacer()
+                                    Text(Fmt.clock(mark.time))
+                                        .font(.system(size: 14).monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .swipeActions {
+                                Button(role: .destructive) {
+                                    marks.remove(mark, for: path)
+                                } label: { Label(L("Supprimer"), systemImage: "trash") }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L("Marque-pages"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
+        }
+    }
+
+    /// Chercher une phrase dans les sous-titres et sauter à l'endroit où elle est dite.
+    private var searchPage: some View {
+        let needle = searchText.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current)
+        let found = needle.count < 2 ? [] : video.currentCues.filter { cue in
+            cue.text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: .current).contains(needle)
+        }
+        return NavigationStack {
+            List {
+                Section {
+                    TextField(L("Une phrase ou quelques mots…"), text: $searchText)
+                        .autocorrectionDisabled(true)
+                } footer: {
+                    if video.currentCues.isEmpty {
+                        Text(L("Cette vidéo n'a pas de sous-titres chargés. Activez-les ou générez-les, puis revenez ici."))
+                    } else {
+                        Text(L("Recherche dans les {count} lignes de sous-titres de cette vidéo.", ["count": "\(video.currentCues.count)"]))
+                    }
+                }
+                if !found.isEmpty {
+                    Section(L("{count} passage(s) trouvé(s)", ["count": "\(found.count)"])) {
+                        ForEach(Array(found.prefix(100).enumerated()), id: \.offset) { _, cue in
+                            Button {
+                                video.seek(to: max(0, cue.start - 0.3))
+                                playerPanel = nil
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(cue.text)
+                                        .font(.system(size: 14))
+                                        .lineLimit(3)
+                                    Text(Fmt.clock(cue.start))
+                                        .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                        .foregroundStyle(Color.brand)
+                                }
+                            }
+                        }
+                    }
+                } else if needle.count >= 2 && !video.currentCues.isEmpty {
+                    Text(L("Rien trouvé."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle(L("Chercher une phrase"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
+        }
+    }
+
     private func scrubBubble(_ target: Double) -> some View {
         let delta = target - scrubStart
         return VStack(spacing: 4) {
@@ -891,12 +1005,21 @@ struct VideoPlayerView: View {
                     }
                     Toggle(L("Fond sombre"), isOn: $subtitleBackground)
                     if video.selectedExternal != nil {
-                        HStack {
-                            Text(L("Décalage : {value} s", ["value": delayText(video.subtitleDelay)]))
-                            Spacer()
-                            Button("−") { video.subtitleDelay -= 0.5 }
-                            Button("0") { video.subtitleDelay = 0 }
-                            Button("+") { video.subtitleDelay += 0.5 }
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(L("Décalage : {value} s", ["value": delayText(video.subtitleDelay)]))
+                                Spacer()
+                                Button("−0,5") { video.subtitleDelay -= 0.5 }
+                                    .buttonStyle(.bordered).controlSize(.small)
+                                Button("0") { video.subtitleDelay = 0 }
+                                    .buttonStyle(.bordered).controlSize(.small)
+                                Button("+0,5") { video.subtitleDelay += 0.5 }
+                                    .buttonStyle(.bordered).controlSize(.small)
+                            }
+                            Slider(value: $video.subtitleDelay, in: -10...10, step: 0.1)
+                            Text(L("Négatif : les sous-titres passent plus tôt. Positif : plus tard. Le réglage est gardé pour cette vidéo."))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
                         }
                     }
                 }
@@ -1285,6 +1408,18 @@ struct VideoPlayerView: View {
                         Button {
                             playerPanel = .chapters
                         } label: { Label(L("Chapitres"), systemImage: "list.bullet.indent") }
+                        Button {
+                            playerPanel = .marks
+                        } label: { Label(L("Marque-pages"), systemImage: "bookmark") }
+                        Button {
+                            playerPanel = .search
+                        } label: { Label(L("Chercher une phrase…"), systemImage: "text.magnifyingglass") }
+                        Button {
+                            guard let url = video.current?.fileURL else { return }
+                            FrameCapture.save(url: url, at: video.currentTime) { ok, message in
+                                noticeText = ok ? L("Image enregistrée dans Photos.") : (message ?? L("Image impossible à enregistrer."))
+                            }
+                        } label: { Label(L("Enregistrer l'image affichée"), systemImage: "camera") }
                         if canRepair {
                             Button {
                                 confirmRepair = true
