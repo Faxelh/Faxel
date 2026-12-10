@@ -1119,7 +1119,7 @@ struct VideoPlayerView: View {
                         Text(L("Les deux langues s'affichent l'une sous l'autre : pratique pour apprendre, ou pour vérifier une traduction."))
                     }
                 }
-                Section(L("Mode nuit")) {
+                Section {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Label(L("Assombrir l'image"), systemImage: "moon.fill")
@@ -1129,6 +1129,8 @@ struct VideoPlayerView: View {
                         }
                         Slider(value: $nightLevel, in: 0...0.8, step: 0.05)
                     }
+                } header: {
+                    Text(L("Mode nuit"))
                 } footer: {
                     Text(L("Va plus loin que la luminosité minimale de l'iPhone, pour regarder dans le noir sans être ébloui."))
                 }
