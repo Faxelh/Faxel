@@ -1,1 +1,1 @@
-"""Faxel Mobile."""
+"""Cinevo Mobile."""

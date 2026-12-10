@@ -239,8 +239,8 @@ struct AddMusicCard: View {
             Label(L("Ajoutez votre musique et vos vidéos"), systemImage: "music.note.house.fill")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundColor(.brand)
-            tip("desktopcomputer", L("Avec 3uTools (ou iTunes / Finder) : Apps › Faxel › Documents, glissez vos fichiers. Ils apparaissent ici automatiquement."))
-            tip("folder", L("Avec l'app Fichiers : copiez-les dans « Sur mon iPhone › Faxel », ou touchez « Importer »."))
+            tip("desktopcomputer", L("Avec 3uTools (ou iTunes / Finder) : Apps › Cinevo › Documents, glissez vos fichiers. Ils apparaissent ici automatiquement."))
+            tip("folder", L("Avec l'app Fichiers : copiez-les dans « Sur mon iPhone › Cinevo », ou touchez « Importer »."))
             tip("arrow.down.circle", L("Ou téléchargez depuis YouTube, TikTok, Instagram, Facebook… dans l'onglet Télécharger."))
             HStack(spacing: 10) {
                 Button {

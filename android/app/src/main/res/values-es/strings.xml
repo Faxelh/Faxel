@@ -30,7 +30,7 @@
     <string name="v_rotate">Girar</string>
     <string name="v_rotation_locked">Rotación fija</string>
     <string name="v_screenshot">Captura de pantalla</string>
-    <string name="v_shot_saved">Captura guardada en Imágenes › Faxel</string>
+    <string name="v_shot_saved">Captura guardada en Imágenes › Cinevo</string>
     <string name="v_sleep">Temporizador</string>
     <string name="v_sleep_end">Fin del vídeo</string>
     <string name="v_sleep_off">Desactivado</string>
@@ -124,18 +124,18 @@
     <string name="new_playlist">Nueva playlist</string>
     <string name="no">No</string>
     <string name="no_downloads">Sin descargas</string>
-    <string name="no_downloads_hint">Pega un enlace o comparte un vídeo con Faxel desde otra app.</string>
+    <string name="no_downloads_hint">Pega un enlace o comparte un vídeo con Cinevo desde otra app.</string>
     <string name="no_photos">Sin fotos</string>
     <string name="no_playlists">Sin playlists</string>
     <string name="no_results">Sin resultados</string>
     <string name="no_videos">Sin vídeos</string>
-    <string name="no_videos_hint">Aquí aparecen los vídeos descargados y los copiados en la carpeta Faxel.</string>
+    <string name="no_videos_hint">Aquí aparecen los vídeos descargados y los copiados en la carpeta Cinevo.</string>
     <string name="nothing_here">Nada por ahora</string>
     <string name="notif_channel_done">Descargas terminadas</string>
     <string name="notif_channel_progress">Descargas en curso</string>
     <string name="notif_done">Descarga terminada</string>
     <string name="notif_many">%1$d descargas en curso</string>
-    <string name="notif_working">Faxel está descargando…</string>
+    <string name="notif_working">Cinevo está descargando…</string>
     <string name="one_tap_share">Descargar al compartir</string>
     <string name="one_tap_share_hint">Un enlace compartido se descarga sin análisis</string>
     <string name="open">Abrir</string>
@@ -163,11 +163,11 @@
     <string name="skip_duplicates">Omitir duplicados</string>
     <string name="storage">Almacenamiento</string>
     <string name="storage_allow">Permitir acceso a archivos</string>
-    <string name="storage_folder">Carpeta de Faxel</string>
+    <string name="storage_folder">Carpeta de Cinevo</string>
     <string name="storage_private_hint">Carpeta privada: invisible para otras apps.</string>
-    <string name="storage_restart">Reinicia Faxel para usar la carpeta «Faxel».</string>
-    <string name="storage_text">Faxel puede guardar tus vídeos y música en una carpeta «Faxel» visible en todas partes: gestor de archivos, ordenador (USB), Galería y apps de música.</string>
-    <string name="storage_title">Carpeta «Faxel»</string>
+    <string name="storage_restart">Reinicia Cinevo para usar la carpeta «Cinevo».</string>
+    <string name="storage_text">Cinevo puede guardar tus vídeos y música en una carpeta «Cinevo» visible en todas partes: gestor de archivos, ordenador (USB), Galería y apps de música.</string>
+    <string name="storage_title">Carpeta «Cinevo»</string>
     <string name="tab_browser">Navegador</string>
     <string name="tab_download">Descargar</string>
     <string name="tab_library">Biblioteca</string>
@@ -178,7 +178,7 @@
     <string name="yes">Sí</string>
     <string name="appname_title">Nombre e icono de la app</string>
     <string name="appname_pick_icon">Elegir icono de inicio</string>
-    <string name="appname_reset_icon">Restablecer icono de Faxel</string>
+    <string name="appname_reset_icon">Restablecer icono de Cinevo</string>
     <string name="appname_hint">Nombre visible</string>
     <string name="appname_save">Guardar</string>
     <string name="appname_home">Añadir a la pantalla de inicio</string>
@@ -242,6 +242,6 @@
     <string name="home_download_hint">Descargar vídeos y música</string>
     <string name="home_library_hint">Buscar y organizar tus archivos</string>
     <string name="home_browser_hint">Navegar y descargar directamente</string>
-    <string name="home_settings_hint">Personalizar Faxel</string>
+    <string name="home_settings_hint">Personalizar Cinevo</string>
     <string name="close">Cerrar</string>
 </resources>

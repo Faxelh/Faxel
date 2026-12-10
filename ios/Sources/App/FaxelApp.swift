@@ -356,9 +356,9 @@ struct LockView: View {
                     .scaledToFit()
                     .frame(width: 96, height: 96)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                Text("Faxel")
+                Text("Cinevo")
                     .font(.system(size: 28, weight: .bold))
-                Text(L("Faxel est verrouillée."))
+                Text(L("Cinevo est verrouillée."))
                     .foregroundColor(.secondary)
                 Button {
                     model.unlockApp()

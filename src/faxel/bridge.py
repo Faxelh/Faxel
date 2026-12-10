@@ -89,7 +89,7 @@ def op_init(args):
     if S.manager.saved_queue():
         S.manager.resume_saved_queue()
     added = _rescan()
-    log.info("Moteur Faxel prêt (%d fichier(s) ajouté(s) depuis Fichiers)", added)
+    log.info("Moteur Cinevo prêt (%d fichier(s) ajouté(s) depuis Fichiers)", added)
     return dict(op_info({}), ok=True)
 
 

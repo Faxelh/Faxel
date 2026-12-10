@@ -1015,7 +1015,7 @@ final class AppModel: ObservableObject {
             action()
             return
         }
-        authenticate(L("Ouvrir le Coffre de Faxel")) { [weak self] ok in
+        authenticate(L("Ouvrir le Coffre de Cinevo")) { [weak self] ok in
             guard let self = self else { return }
             if ok {
                 self.vaultUnlocked = true
@@ -1060,7 +1060,7 @@ final class AppModel: ObservableObject {
     // MARK: - Verrouillage de l'app
 
     func unlockApp() {
-        authenticate(L("Déverrouiller Faxel")) { [weak self] ok in
+        authenticate(L("Déverrouiller Cinevo")) { [weak self] ok in
             if ok {
                 withAnimation { self?.appLocked = false }
             }
@@ -1092,7 +1092,7 @@ final class AppModel: ObservableObject {
     /// iOS peut alors laisser le moteur terminer avant de suspendre l'app.
     private func beginBackgroundWork() {
         guard backgroundTask == .invalid, pendingDownloadAdds > 0 || jobs.contains(where: { $0.active }) else { return }
-        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Faxel downloads") { [weak self] in
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Cinevo downloads") { [weak self] in
             self?.endBackgroundWork()
         }
     }
@@ -1183,7 +1183,7 @@ final class AppModel: ObservableObject {
 
     func forgetCookies() {
         engine.run("forget_cookies") { [weak self] _ in
-            self?.show(L("Connexions oubliées par Faxel (celles du navigateur restent actives)."), .ok)
+            self?.show(L("Connexions oubliées par Cinevo (celles du navigateur restent actives)."), .ok)
         }
     }
 
@@ -1192,14 +1192,14 @@ final class AppModel: ObservableObject {
         if let url = URL(string: "shareddocuments://" + path), UIApplication.shared.canOpenURL(url) {
             UIApplication.shared.open(url)
         } else {
-            show(L("Vos fichiers sont dans l'app Fichiers › Sur mon iPhone › Faxel."), .info)
+            show(L("Vos fichiers sont dans l'app Fichiers › Sur mon iPhone › Cinevo."), .info)
         }
     }
 
     func backup() {
         engine.run("backup") { [weak self] result in
             if jsonBool(result["ok"]) {
-                self?.show(L("Sauvegarde enregistrée dans l'app Fichiers › Faxel."), .ok)
+                self?.show(L("Sauvegarde enregistrée dans l'app Fichiers › Cinevo."), .ok)
             } else {
                 self?.show(L("Sauvegarde impossible (stockage indisponible)."), .error)
             }
@@ -1214,7 +1214,7 @@ final class AppModel: ObservableObject {
                 self.show(L("Sauvegarde restaurée."), .ok)
                 self.refreshLibrary()
             } else {
-                self.show(L("Aucune sauvegarde trouvée dans l'app Fichiers › Faxel."), .warn)
+                self.show(L("Aucune sauvegarde trouvée dans l'app Fichiers › Cinevo."), .warn)
             }
         }
     }
@@ -1228,7 +1228,7 @@ final class AppModel: ObservableObject {
                 used += Double(size)
             }
         }
-        var text = L("Fichiers de Faxel : {used}", ["used": Fmt.size(used).isEmpty ? "0" : Fmt.size(used)])
+        var text = L("Fichiers de Cinevo : {used}", ["used": Fmt.size(used).isEmpty ? "0" : Fmt.size(used)])
         if let values = try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]),
            let free = values.volumeAvailableCapacityForImportantUsage {
             text += " · " + L("Libre : {free}", ["free": Fmt.size(Double(free))])

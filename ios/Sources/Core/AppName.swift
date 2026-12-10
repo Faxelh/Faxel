@@ -219,7 +219,7 @@ struct AppNameView: View {
                     Label(L("Choisir l'icône"), systemImage: "photo")
                 }
                 if customIcon != nil {
-                    Button(L("Rétablir l'icône Faxel"), role: .destructive) {
+                    Button(L("Rétablir l'icône Cinevo"), role: .destructive) {
                         customIcon = nil
                         AppName.setCustomIcon(nil)
                     }

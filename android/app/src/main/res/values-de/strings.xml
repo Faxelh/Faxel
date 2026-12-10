@@ -30,7 +30,7 @@
     <string name="v_rotate">Drehen</string>
     <string name="v_rotation_locked">Drehung fixiert</string>
     <string name="v_screenshot">Bildschirmfoto</string>
-    <string name="v_shot_saved">Bildschirmfoto in Bilder › Faxel gespeichert</string>
+    <string name="v_shot_saved">Bildschirmfoto in Bilder › Cinevo gespeichert</string>
     <string name="v_sleep">Sleeptimer</string>
     <string name="v_sleep_end">Ende des Videos</string>
     <string name="v_sleep_off">Aus</string>
@@ -124,18 +124,18 @@
     <string name="new_playlist">Neue Playlist</string>
     <string name="no">Nein</string>
     <string name="no_downloads">Keine Downloads</string>
-    <string name="no_downloads_hint">Füge einen Link ein oder teile ein Video aus einer anderen App mit Faxel.</string>
+    <string name="no_downloads_hint">Füge einen Link ein oder teile ein Video aus einer anderen App mit Cinevo.</string>
     <string name="no_photos">Keine Fotos</string>
     <string name="no_playlists">Keine Playlists</string>
     <string name="no_results">Keine Ergebnisse</string>
     <string name="no_videos">Keine Videos</string>
-    <string name="no_videos_hint">Heruntergeladene und in den Faxel-Ordner kopierte Videos erscheinen hier.</string>
+    <string name="no_videos_hint">Heruntergeladene und in den Cinevo-Ordner kopierte Videos erscheinen hier.</string>
     <string name="nothing_here">Noch nichts hier</string>
     <string name="notif_channel_done">Abgeschlossene Downloads</string>
     <string name="notif_channel_progress">Laufende Downloads</string>
     <string name="notif_done">Download abgeschlossen</string>
     <string name="notif_many">%1$d Downloads laufen</string>
-    <string name="notif_working">Faxel lädt herunter…</string>
+    <string name="notif_working">Cinevo lädt herunter…</string>
     <string name="one_tap_share">Beim Teilen sofort laden</string>
     <string name="one_tap_share_hint">Ein geteilter Link wird ohne Analyse geladen</string>
     <string name="open">Öffnen</string>
@@ -163,11 +163,11 @@
     <string name="skip_duplicates">Duplikate überspringen</string>
     <string name="storage">Speicher</string>
     <string name="storage_allow">Dateizugriff erlauben</string>
-    <string name="storage_folder">Faxel-Ordner</string>
+    <string name="storage_folder">Cinevo-Ordner</string>
     <string name="storage_private_hint">Privater Ordner: für andere Apps unsichtbar.</string>
-    <string name="storage_restart">Starte Faxel neu, um den Ordner „Faxel“ zu nutzen.</string>
-    <string name="storage_text">Faxel kann Videos und Musik in einem überall sichtbaren Ordner „Faxel“ speichern: Dateimanager, Computer (USB), Galerie und Musik-Apps.</string>
-    <string name="storage_title">Ordner „Faxel“</string>
+    <string name="storage_restart">Starte Cinevo neu, um den Ordner „Cinevo“ zu nutzen.</string>
+    <string name="storage_text">Cinevo kann Videos und Musik in einem überall sichtbaren Ordner „Cinevo“ speichern: Dateimanager, Computer (USB), Galerie und Musik-Apps.</string>
+    <string name="storage_title">Ordner „Cinevo“</string>
     <string name="tab_browser">Browser</string>
     <string name="tab_download">Download</string>
     <string name="tab_library">Mediathek</string>
@@ -178,7 +178,7 @@
     <string name="yes">Ja</string>
     <string name="appname_title">App-Name und Symbol</string>
     <string name="appname_pick_icon">Startbildschirm-Symbol wählen</string>
-    <string name="appname_reset_icon">Faxel-Symbol wiederherstellen</string>
+    <string name="appname_reset_icon">Cinevo-Symbol wiederherstellen</string>
     <string name="appname_hint">Angezeigter Name</string>
     <string name="appname_save">Speichern</string>
     <string name="appname_home">Zum Startbildschirm hinzufügen</string>
@@ -242,6 +242,6 @@
     <string name="home_download_hint">Videos und Musik herunterladen</string>
     <string name="home_library_hint">Dateien finden und organisieren</string>
     <string name="home_browser_hint">Surfen und direkt herunterladen</string>
-    <string name="home_settings_hint">Faxel anpassen</string>
+    <string name="home_settings_hint">Cinevo anpassen</string>
     <string name="close">Schließen</string>
 </resources>

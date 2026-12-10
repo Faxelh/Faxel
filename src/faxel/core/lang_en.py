@@ -1,4 +1,4 @@
-"""Traductions anglaises de l'interface de Faxel (texte français → anglais)."""
+"""Traductions anglaises de l'interface de Cinevo (texte français → anglais)."""
 
 EN = {
     # Onglets et titres
@@ -143,7 +143,7 @@ EN = {
     "Retirer de la liste seulement": "Remove from the list only",
     "Retirer de la liste": "Remove from the list",
     "Ouvrir dans Fichiers": "Open in Files",
-    "Vos fichiers sont dans l'app Fichiers › Sur mon iPhone › Faxel.": "Your files are in Files › On My iPhone › Faxel.",
+    "Vos fichiers sont dans l'app Fichiers › Sur mon iPhone › Cinevo.": "Your files are in Files › On My iPhone › Cinevo.",
 
     # Réglages
     "Automatique (système)": "Automatic (system)",
@@ -165,56 +165,56 @@ EN = {
     "Oublier les connexions": "Forget sign-ins",
     "Code Face ID": "Face ID passcode",
     "Moteur de téléchargement": "Download engine",
-    "Partager Faxel": "Share Faxel",
+    "Partager Cinevo": "Share Cinevo",
     "Envoyer un avis": "Send feedback",
-    "Connectez-vous à vos comptes dans l'onglet Navigateur : Faxel réutilise ces connexions pour les "
+    "Connectez-vous à vos comptes dans l'onglet Navigateur : Cinevo réutilise ces connexions pour les "
     "contenus réservés aux abonnés.":
-        "Sign in to your accounts in the Browser tab: Faxel reuses those sign-ins for members-only content.",
-    "Faxel télécharge uniquement les contenus publics, ou ceux auxquels vous avez légitimement accès. "
+        "Sign in to your accounts in the Browser tab: Cinevo reuses those sign-ins for members-only content.",
+    "Cinevo télécharge uniquement les contenus publics, ou ceux auxquels vous avez légitimement accès. "
     "Respectez le droit d'auteur et les règles des plateformes.":
-        "Faxel only downloads public content, or content you legitimately have access to. "
+        "Cinevo only downloads public content, or content you legitimately have access to. "
         "Respect copyright and each platform's rules.",
-    "Fichiers de Faxel : {used}": "Faxel files: {used}",
+    "Fichiers de Cinevo : {used}": "Cinevo files: {used}",
     "Libre : {free}": "Free: {free}",
-    "La nouvelle langue s'applique au prochain lancement de Faxel.":
-        "The new language applies the next time you open Faxel.",
-    "Langue enregistrée : fermez puis rouvrez Faxel pour l'appliquer.":
-        "Language saved: close and reopen Faxel to apply it.",
+    "La nouvelle langue s'applique au prochain lancement de Cinevo.":
+        "The new language applies the next time you open Cinevo.",
+    "Langue enregistrée : fermez puis rouvrez Cinevo pour l'appliquer.":
+        "Language saved: close and reopen Cinevo to apply it.",
     "Nombre de téléchargements en même temps. Plus, c'est plus rapide mais consomme davantage de batterie.":
         "Number of downloads at the same time. More is faster but uses more battery.",
-    "Si la qualité choisie n'existe pas, Faxel prend la plus proche.":
-        "If the chosen quality doesn't exist, Faxel picks the closest one.",
-    "Faxel vous y emmène dans l'onglet Navigateur : connectez-vous si besoin.":
-        "Faxel opens it in the Browser tab: sign in if needed.",
-    "Verrouiller Faxel à l'ouverture": "Lock Faxel when opening",
-    "Faxel demandera Face ID à chaque ouverture. Le Coffre est toujours protégé, même si cette option "
+    "Si la qualité choisie n'existe pas, Cinevo prend la plus proche.":
+        "If the chosen quality doesn't exist, Cinevo picks the closest one.",
+    "Cinevo vous y emmène dans l'onglet Navigateur : connectez-vous si besoin.":
+        "Cinevo opens it in the Browser tab: sign in if needed.",
+    "Verrouiller Cinevo à l'ouverture": "Lock Cinevo when opening",
+    "Cinevo demandera Face ID à chaque ouverture. Le Coffre est toujours protégé, même si cette option "
     "est désactivée.":
-        "Faxel will ask for Face ID every time it opens. The Vault is always protected, even when this "
+        "Cinevo will ask for Face ID every time it opens. The Vault is always protected, even when this "
         "option is off.",
     "JavaScriptCore (iOS)": "JavaScriptCore (iOS)",
     "JavaScript (YouTube)": "JavaScript (YouTube)",
     "indisponible": "unavailable",
     "absent": "missing",
-    "Le moteur est mis à jour à chaque nouvelle version de Faxel.": "The engine is updated with every new version of Faxel.",
-    "Connexions oubliées par Faxel (celles du navigateur restent actives).":
-        "Sign-ins forgotten by Faxel (the browser's own stay active).",
-    "J'utilise Faxel pour garder mes vidéos et musiques hors ligne. Essayez-la !":
-        "I use Faxel to keep my videos and music offline. Give it a try!",
+    "Le moteur est mis à jour à chaque nouvelle version de Cinevo.": "The engine is updated with every new version of Cinevo.",
+    "Connexions oubliées par Cinevo (celles du navigateur restent actives).":
+        "Sign-ins forgotten by Cinevo (the browser's own stay active).",
+    "J'utilise Cinevo pour garder mes vidéos et musiques hors ligne. Essayez-la !":
+        "I use Cinevo to keep my videos and music offline. Give it a try!",
     "Impossible d'ouvrir votre app de messagerie ici.": "Can't open your mail app here.",
     "Réglage non enregistré (stockage indisponible).": "Setting not saved (storage unavailable).",
     "Version {version}": "Version {version}",
     "Vos vidéos, musiques et photos, hors ligne.": "Your videos, music and photos, offline.",
-    "par Faxel": "by Faxel",
+    "par Cinevo": "by Cinevo",
     "Comment télécharger une vidéo ?": "How do I download a video?",
-    "Dans TikTok, YouTube, Instagram…, touchez « Partager » puis « Copier le lien ». Revenez dans Faxel, "
+    "Dans TikTok, YouTube, Instagram…, touchez « Partager » puis « Copier le lien ». Revenez dans Cinevo, "
     "onglet Télécharger, et touchez « Coller ». Vous pouvez aussi ouvrir la vidéo dans l'onglet "
     "Navigateur puis toucher « Télécharger cette vidéo ».":
-        "In TikTok, YouTube, Instagram…, tap “Share” then “Copy link”. Come back to Faxel, Download tab, "
+        "In TikTok, YouTube, Instagram…, tap “Share” then “Copy link”. Come back to Cinevo, Download tab, "
         "and tap “Paste”. You can also open the video in the Browser tab and tap “Download this video”.",
     "Où sont mes fichiers ?": "Where are my files?",
-    "Dans l'app Fichiers › Sur mon iPhone › Faxel, et dans la Bibliothèque de Faxel. Les fichiers du Coffre "
+    "Dans l'app Fichiers › Sur mon iPhone › Cinevo, et dans la Bibliothèque de Cinevo. Les fichiers du Coffre "
     "n'y apparaissent pas.":
-        "In Files › On My iPhone › Faxel, and in the Faxel Library. Files in the Vault don't appear there.",
+        "In Files › On My iPhone › Cinevo, and in the Cinevo Library. Files in the Vault don't appear there.",
     "Comment cacher un fichier ?": "How do I hide a file?",
     "Dans la Bibliothèque, touchez ⋯ puis « Mettre au Coffre ». Il n'apparaît plus que dans le Coffre, "
     "protégé par Face ID.":
@@ -230,11 +230,11 @@ EN = {
 
     # Verrouillage, démarrage
     "Déverrouiller": "Unlock",
-    "Déverrouiller Faxel": "Unlock Faxel",
-    "Faxel est verrouillée.": "Faxel is locked.",
-    "Faxel n'a pas pu démarrer. Faites une capture de cet écran et envoyez-la : elle indique exactement "
+    "Déverrouiller Cinevo": "Unlock Cinevo",
+    "Cinevo est verrouillée.": "Cinevo is locked.",
+    "Cinevo n'a pas pu démarrer. Faites une capture de cet écran et envoyez-la : elle indique exactement "
     "ce qui bloque.":
-        "Faxel couldn't start. Take a screenshot of this screen and send it: it shows exactly what went wrong.",
+        "Cinevo couldn't start. Take a screenshot of this screen and send it: it shows exactly what went wrong.",
     "Reprendre ?": "Resume?",
     "{count} téléchargement(s) n'étaient pas terminés. Les reprendre maintenant ?":
         "{count} download(s) weren't finished. Resume them now?",
@@ -244,7 +244,7 @@ EN = {
     "Déjà dans « {name} ».": "Already in “{name}”.",
     "Ajouté à « {name} ».": "Added to “{name}”.",
     "Supprimé.": "Deleted.",
-    "Ouvrir le Coffre de Faxel": "Open the Faxel Vault",
+    "Ouvrir le Coffre de Cinevo": "Open the Cinevo Vault",
     "Rangé dans le Coffre.": "Moved to the Vault.",
     "Sorti du Coffre : de retour dans la bibliothèque.": "Out of the Vault: back in your library.",
     "Compression de « {title} »…": "Compressing “{title}”…",
@@ -264,7 +264,7 @@ EN = {
     "Connexion rétablie : reprise des téléchargements.": "Back online: downloads are resuming.",
     "Pas de connexion internet : les téléchargements reprendront tout seuls.":
         "No internet connection: downloads will resume on their own.",
-    "Les photos sont dans l'app Fichiers › Faxel.": "The photos are in Files › Faxel.",
+    "Les photos sont dans l'app Fichiers › Cinevo.": "The photos are in Files › Cinevo.",
     "Impossible de ranger ce fichier dans le Coffre.": "Couldn't move this file to the Vault.",
     "Compression impossible (stockage).": "Compression failed (storage).",
     "Terminé : {title}": "Done: {title}",
@@ -273,9 +273,9 @@ EN = {
     "Impossible de sortir ce fichier du Coffre.": "Couldn't take this file out of the Vault.",
 
     # Erreurs du moteur (core/errors.py)
-    "Contenu en direct (live) : Faxel ne télécharge pas les directs en cours ou à venir. Réessayez quand "
+    "Contenu en direct (live) : Cinevo ne télécharge pas les directs en cours ou à venir. Réessayez quand "
     "la rediffusion sera disponible.":
-        "Live content: Faxel doesn't download ongoing or upcoming live streams. Try again when the replay "
+        "Live content: Cinevo doesn't download ongoing or upcoming live streams. Try again when the replay "
         "is available.",
     "Déjà téléchargé (fichier présent).": "Already downloaded (file present).",
     "Bloqué : aucune progression pendant trop longtemps.": "Stuck: no progress for too long.",
@@ -285,16 +285,16 @@ EN = {
     "WebM/VP9). Essayez le mode Audio ou une autre qualité.":
         "No iPhone-compatible format is offered for this content (the platform only provides WebM/VP9). "
         "Try Audio mode or another quality.",
-    "Ce site livre la vidéo dans un format (MPEG-TS/HLS) que Faxel ne sait pas encore convertir sur téléphone.":
-        "This site delivers the video in a format (MPEG-TS/HLS) that Faxel can't convert on a phone yet.",
+    "Ce site livre la vidéo dans un format (MPEG-TS/HLS) que Cinevo ne sait pas encore convertir sur téléphone.":
+        "This site delivers the video in a format (MPEG-TS/HLS) that Cinevo can't convert on a phone yet.",
     "Ce lien ne correspond pas à une vidéo prise en charge.": "This link isn't a supported video.",
     "Lien invalide.": "Invalid link.",
     "Contenu protégé par DRM : téléchargement impossible.": "DRM-protected content: can't be downloaded.",
     "Ce direct n’a pas encore commencé.": "This live stream hasn't started yet.",
     "YouTube n’a pas pu être déchiffré avec le moteur JavaScript du téléphone. Réessayez ; si ça persiste, "
-    "mettez Faxel à jour.":
+    "mettez Cinevo à jour.":
         "YouTube couldn't be decoded with the phone's JavaScript engine. Try again; if it keeps happening, "
-        "update Faxel.",
+        "update Cinevo.",
     "YouTube demande de confirmer que vous n’êtes pas un robot. Attendez un peu, ou connectez-vous à "
     "YouTube dans l’onglet Navigateur puis réessayez.":
         "YouTube is asking to confirm you're not a robot. Wait a bit, or sign in to YouTube in the Browser "
@@ -309,8 +309,8 @@ EN = {
         "Age-restricted video. Sign in to the site in the Browser tab if you're allowed to watch it.",
     "Contenu non disponible dans votre pays.": "Content not available in your country.",
     "Contenu introuvable ou supprimé (lien expiré ou incorrect).": "Content not found or deleted (expired or wrong link).",
-    "La plateforme limite les requêtes (429). Faxel réessaiera dans un instant.":
-        "The platform is rate-limiting requests (429). Faxel will try again in a moment.",
+    "La plateforme limite les requêtes (429). Cinevo réessaiera dans un instant.":
+        "The platform is rate-limiting requests (429). Cinevo will try again in a moment.",
     "L’hébergeur a refusé l’accès (403). Désactivez un éventuel VPN, puis réessayez.":
         "The host refused access (403). Turn off any VPN, then try again.",
     "La plateforme rencontre un problème temporaire (erreur serveur).": "The platform has a temporary problem (server error).",

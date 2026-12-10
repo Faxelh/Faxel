@@ -768,7 +768,7 @@ struct VideoPlayerView: View {
                 Section {
                     Toggle(L("Afficher automatiquement"), isOn: $autoSubtitles)
                 } footer: {
-                    Text(L("Dès qu'une vidéo a des sous-titres (fichier à côté ou intégrés), Faxel les active, dans la langue de l'app si possible."))
+                    Text(L("Dès qu'une vidéo a des sous-titres (fichier à côté ou intégrés), Cinevo les active, dans la langue de l'app si possible."))
                 }
                 Section {
                     Button {
@@ -846,7 +846,7 @@ struct VideoPlayerView: View {
                                     Label(L("Traduire les sous-titres affichés en {language}", ["language": subtitleTargetName]), systemImage: "translate")
                                 }
                             } else {
-                                Text(L("Après la transcription, Faxel propose la traduction en {language} si la langue parlée est différente.", ["language": subtitleTargetName]))
+                                Text(L("Après la transcription, Cinevo propose la traduction en {language} si la langue parlée est différente.", ["language": subtitleTargetName]))
                                     .font(.footnote).foregroundStyle(.secondary)
                             }
                         }
@@ -1037,7 +1037,7 @@ struct VideoPlayerView: View {
                     }
                 }
             } footer: {
-                Text(L("Faxel choisit la piste d'origine du fichier. Tu peux en changer ici."))
+                Text(L("Cinevo choisit la piste d'origine du fichier. Tu peux en changer ici."))
             }
         }
         .navigationTitle(L("Piste audio"))
@@ -1184,7 +1184,7 @@ struct VideoPlayerView: View {
                 Button(L("Réparer")) { repairCurrentVideo() }
                 Button(L("Annuler"), role: .cancel) {}
             } message: {
-                Text(L("Faxel réécrit le fichier avec l'image et le son entrelacés pour supprimer les blocages. Le contenu n'est pas modifié."))
+                Text(L("Cinevo réécrit le fichier avec l'image et le son entrelacés pour supprimer les blocages. Le contenu n'est pas modifié."))
             }
         }
     }

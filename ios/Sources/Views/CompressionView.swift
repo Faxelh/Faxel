@@ -345,7 +345,7 @@ struct CompressionView: View {
         default:
             VStack(spacing: 12) {
                 Label(L("Accès aux Photos refusé"), systemImage: "lock.circle")
-                Text(L("Autorisez Faxel à accéder à vos photos dans les Réglages pour compresser vos vidéos."))
+                Text(L("Autorisez Cinevo à accéder à vos photos dans les Réglages pour compresser vos vidéos."))
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button(L("Ouvrir les Réglages")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }

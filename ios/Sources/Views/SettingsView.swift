@@ -109,7 +109,7 @@ struct SettingsView: View {
                                 .monospacedDigit()
                         }
                         Slider(value: $homeTitleSize, in: 20...42, step: 1)
-                        Text(L("Bonjour,") + " Faxel")
+                        Text(L("Bonjour,") + " Cinevo")
                             .font(.system(size: CGFloat(homeTitleSize), weight: .bold, design: .rounded))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
@@ -238,7 +238,7 @@ struct SettingsView: View {
                 } header: {
                     Text(L("Bibliothèque"))
                 } footer: {
-                    Text(L("« Importer depuis Fichiers » : choisissez un ou plusieurs fichiers, ou un dossier entier (avec ses sous-dossiers) à copier dans Faxel. Avec 3uTools : Apps › Faxel › Documents (partage de fichiers), puis glissez vos musiques et vidéos. Faxel les affiche à la prochaine ouverture ou en tirant vers le bas."))
+                    Text(L("« Importer depuis Fichiers » : choisissez un ou plusieurs fichiers, ou un dossier entier (avec ses sous-dossiers) à copier dans Cinevo. Avec 3uTools : Apps › Cinevo › Documents (partage de fichiers), puis glissez vos musiques et vidéos. Cinevo les affiche à la prochaine ouverture ou en tirant vers le bas."))
                 }
 
                 Section {
@@ -321,12 +321,12 @@ struct SettingsView: View {
                 } header: {
                     Text(L("Navigateur"))
                 } footer: {
-                    Text(L("Connectez-vous à vos comptes dans le Navigateur : Faxel réutilise ces connexions pour les contenus réservés aux abonnés."))
+                    Text(L("Connectez-vous à vos comptes dans le Navigateur : Cinevo réutilise ces connexions pour les contenus réservés aux abonnés."))
                 }
 
                 Section {
                     Toggle(isOn: $appLock) {
-                        SettingsLabel(title: L("Verrouiller Faxel à l'ouverture"), icon: "faceid", color: .green)
+                        SettingsLabel(title: L("Verrouiller Cinevo à l'ouverture"), icon: "faceid", color: .green)
                     }
                     Button {
                         model.openVault()
@@ -343,7 +343,7 @@ struct SettingsView: View {
                 } header: {
                     Text(L("Confidentialité"))
                 } footer: {
-                    Text(L("Faxel demandera Face ID à chaque ouverture. Le Coffre est toujours protégé, même si cette option est désactivée."))
+                    Text(L("Cinevo demandera Face ID à chaque ouverture. Le Coffre est toujours protégé, même si cette option est désactivée."))
                 }
 
                 Section {
@@ -372,11 +372,11 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    ShareLink(item: L("J'utilise Faxel pour garder mes vidéos et musiques hors ligne. Essayez-la !")) {
-                        SettingsLabel(title: L("Partager Faxel"), icon: "square.and.arrow.up", color: .brand)
+                    ShareLink(item: L("J'utilise Cinevo pour garder mes vidéos et musiques hors ligne. Essayez-la !")) {
+                        SettingsLabel(title: L("Partager Cinevo"), icon: "square.and.arrow.up", color: .brand)
                     }
                     .foregroundColor(.primary)
-                    if let mail = URL(string: "mailto:kwadioh@gmail.com?subject=Faxel") {
+                    if let mail = URL(string: "mailto:kwadioh@gmail.com?subject=Cinevo") {
                         Link(destination: mail) {
                             SettingsLabel(title: L("Envoyer un avis"), icon: "envelope.fill", color: .blue)
                         }
@@ -413,7 +413,7 @@ struct SettingsView: View {
                         SettingsLabel(title: L("À propos"), icon: "info.circle.fill", color: .gray)
                     }
                 } footer: {
-                    Text(L("Faxel télécharge uniquement les contenus publics, ou ceux auxquels vous avez légitimement accès. Respectez le droit d'auteur et les règles des plateformes."))
+                    Text(L("Cinevo télécharge uniquement les contenus publics, ou ceux auxquels vous avez légitimement accès. Respectez le droit d'auteur et les règles des plateformes."))
                 }
             }
             .dockClearance()
@@ -442,7 +442,7 @@ struct SettingsView: View {
             .onChange(of: homePage) { link in
                 browser.load(link)
                 model.showBrowser = true
-                model.show(L("Connectez-vous à votre compte si besoin : Faxel réutilisera cette connexion pour télécharger."),
+                model.show(L("Connectez-vous à votre compte si besoin : Cinevo réutilisera cette connexion pour télécharger."),
                            .info)
             }
             .importer(isPresented: $importing)
@@ -487,11 +487,11 @@ struct HelpItem: Identifiable {
 struct HelpView: View {
     private let items: [HelpItem] = [
         HelpItem(question: "Comment ajouter ma musique avec 3uTools ?",
-                 answer: "Branchez l'iPhone, ouvrez 3uTools › Apps, choisissez Faxel puis « Documents » (partage de fichiers), et glissez vos fichiers MP3, M4A, FLAC, WAV, MP4, MOV… Rouvrez Faxel : ils apparaissent dans la Bibliothèque. iTunes et le Finder du Mac fonctionnent de la même façon."),
+                 answer: "Branchez l'iPhone, ouvrez 3uTools › Apps, choisissez Cinevo puis « Documents » (partage de fichiers), et glissez vos fichiers MP3, M4A, FLAC, WAV, MP4, MOV… Rouvrez Cinevo : ils apparaissent dans la Bibliothèque. iTunes et le Finder du Mac fonctionnent de la même façon."),
         HelpItem(question: "Comment ajouter des fichiers depuis l'iPhone ?",
-                 answer: "Dans l'app Fichiers, copiez-les dans « Sur mon iPhone › Faxel », ou touchez « Importer » dans Faxel. Depuis une autre app, utilisez « Partager › Ouvrir avec Faxel »."),
+                 answer: "Dans l'app Fichiers, copiez-les dans « Sur mon iPhone › Cinevo », ou touchez « Importer » dans Cinevo. Depuis une autre app, utilisez « Partager › Ouvrir avec Cinevo »."),
         HelpItem(question: "Comment télécharger une vidéo ou une musique ?",
-                 answer: "Dans TikTok, YouTube, Instagram, Facebook…, touchez « Partager » puis « Copier le lien ». Dans Faxel, onglet Télécharger, touchez « Coller », choisissez Vidéo ou Audio. Vous pouvez aussi chercher un titre dans l'onglet Rechercher › YouTube."),
+                 answer: "Dans TikTok, YouTube, Instagram, Facebook…, touchez « Partager » puis « Copier le lien ». Dans Cinevo, onglet Télécharger, touchez « Coller », choisissez Vidéo ou Audio. Vous pouvez aussi chercher un titre dans l'onglet Rechercher › YouTube."),
         HelpItem(question: "Comment afficher des sous-titres ?",
                  answer: "Placez le fichier .srt ou .vtt à côté de la vidéo avec le même nom (Film.mp4 et Film.srt) : il est chargé tout seul. Sinon, dans le lecteur, touchez la bulle de sous-titres puis « Charger un fichier ». Les sous-titres intégrés à la vidéo apparaissent aussi dans ce menu."),
         HelpItem(question: "Comment regarder en paysage ?",
@@ -551,7 +551,7 @@ struct AboutView: View {
                         .foregroundColor(.secondary)
                     Text(L("Votre musique et vos vidéos, partout, hors ligne."))
                         .font(.system(size: 16))
-                    Text(L("par Faxel"))
+                    Text(L("par Cinevo"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                 }

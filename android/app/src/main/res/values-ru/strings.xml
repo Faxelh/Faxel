@@ -30,7 +30,7 @@
     <string name="v_rotate">Повернуть</string>
     <string name="v_rotation_locked">Поворот закреплён</string>
     <string name="v_screenshot">Снимок экрана</string>
-    <string name="v_shot_saved">Снимок сохранён в Изображения › Faxel</string>
+    <string name="v_shot_saved">Снимок сохранён в Изображения › Cinevo</string>
     <string name="v_sleep">Таймер сна</string>
     <string name="v_sleep_end">Конец видео</string>
     <string name="v_sleep_off">Выкл.</string>
@@ -124,18 +124,18 @@
     <string name="new_playlist">Новый плейлист</string>
     <string name="no">Нет</string>
     <string name="no_downloads">Нет загрузок</string>
-    <string name="no_downloads_hint">Вставьте ссылку или поделитесь видео с Faxel из другого приложения.</string>
+    <string name="no_downloads_hint">Вставьте ссылку или поделитесь видео с Cinevo из другого приложения.</string>
     <string name="no_photos">Нет фото</string>
     <string name="no_playlists">Нет плейлистов</string>
     <string name="no_results">Ничего не найдено</string>
     <string name="no_videos">Нет видео</string>
-    <string name="no_videos_hint">Здесь появляются скачанные видео и скопированные в папку Faxel.</string>
+    <string name="no_videos_hint">Здесь появляются скачанные видео и скопированные в папку Cinevo.</string>
     <string name="nothing_here">Пока пусто</string>
     <string name="notif_channel_done">Завершённые загрузки</string>
     <string name="notif_channel_progress">Текущие загрузки</string>
     <string name="notif_done">Загрузка завершена</string>
     <string name="notif_many">Загрузок в процессе: %1$d</string>
-    <string name="notif_working">Faxel скачивает…</string>
+    <string name="notif_working">Cinevo скачивает…</string>
     <string name="one_tap_share">Скачивать сразу при отправке</string>
     <string name="one_tap_share_hint">Ссылка скачивается без анализа</string>
     <string name="open">Открыть</string>
@@ -163,11 +163,11 @@
     <string name="skip_duplicates">Пропускать дубликаты</string>
     <string name="storage">Хранилище</string>
     <string name="storage_allow">Разрешить доступ к файлам</string>
-    <string name="storage_folder">Папка Faxel</string>
+    <string name="storage_folder">Папка Cinevo</string>
     <string name="storage_private_hint">Личная папка: не видна другим приложениям.</string>
-    <string name="storage_restart">Перезапустите Faxel, чтобы использовать папку «Faxel».</string>
-    <string name="storage_text">Faxel может хранить видео и музыку в папке «Faxel», видимой везде: файловый менеджер, компьютер (USB), Галерея и музыкальные приложения.</string>
-    <string name="storage_title">Папка «Faxel»</string>
+    <string name="storage_restart">Перезапустите Cinevo, чтобы использовать папку «Cinevo».</string>
+    <string name="storage_text">Cinevo может хранить видео и музыку в папке «Cinevo», видимой везде: файловый менеджер, компьютер (USB), Галерея и музыкальные приложения.</string>
+    <string name="storage_title">Папка «Cinevo»</string>
     <string name="tab_browser">Браузер</string>
     <string name="tab_download">Загрузка</string>
     <string name="tab_library">Медиатека</string>
@@ -178,7 +178,7 @@
     <string name="yes">Да</string>
     <string name="appname_title">Название и значок приложения</string>
     <string name="appname_pick_icon">Выбрать значок главного экрана</string>
-    <string name="appname_reset_icon">Восстановить значок Faxel</string>
+    <string name="appname_reset_icon">Восстановить значок Cinevo</string>
     <string name="appname_hint">Отображаемое имя</string>
     <string name="appname_save">Сохранить</string>
     <string name="appname_home">Добавить на главный экран</string>
@@ -242,6 +242,6 @@
     <string name="home_download_hint">Загрузка видео и музыки</string>
     <string name="home_library_hint">Поиск и организация файлов</string>
     <string name="home_browser_hint">Просмотр и загрузка прямо в приложении</string>
-    <string name="home_settings_hint">Настроить Faxel</string>
+    <string name="home_settings_hint">Настроить Cinevo</string>
     <string name="close">Закрыть</string>
 </resources>

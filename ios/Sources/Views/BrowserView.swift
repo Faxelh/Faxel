@@ -758,7 +758,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         let enabled = UserDefaults.standard.object(forKey: "useCookies") as? Bool ?? true
         guard enabled else { return }
         webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { cookies in
-            var lines = ["# Netscape HTTP Cookie File", "# Exporté par Faxel", ""]
+            var lines = ["# Netscape HTTP Cookie File", "# Exporté par Cinevo", ""]
             for cookie in cookies {
                 let domain = cookie.domain
                 let flag = domain.hasPrefix(".") ? "TRUE" : "FALSE"

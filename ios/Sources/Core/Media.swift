@@ -11,7 +11,7 @@ enum PhotoSaver {
         }
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
             guard status == .authorized || status == .limited else {
-                DispatchQueue.main.async { completion(false, "Autorisation Photos : \(status). Vérifiez Réglages > Apps > Faxel > Photos.") }
+                DispatchQueue.main.async { completion(false, "Autorisation Photos : \(status). Vérifiez Réglages > Apps > Cinevo > Photos.") }
                 return
             }
             performChange(videos: video.map { [$0] } ?? [], images: images, completion: completion)
@@ -28,7 +28,7 @@ extension PhotoSaver {
         }
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
             guard status == .authorized || status == .limited else {
-                DispatchQueue.main.async { completion(false, "Autorisation Photos : \(status). Vérifiez Réglages > Apps > Faxel > Photos.") }
+                DispatchQueue.main.async { completion(false, "Autorisation Photos : \(status). Vérifiez Réglages > Apps > Cinevo > Photos.") }
                 return
             }
             performChange(videos: videos, images: images, completion: completion)
@@ -77,7 +77,7 @@ extension PhotoSaver {
                     }
                     let itemName = files.first?.lastPathComponent ?? "fichier"
                     let details = error.code == 3302
-                        ? "Photos a refusé « \(itemName) » (erreur 3302). Le fichier original reste dans la bibliothèque Faxel. Vérifiez l’espace disponible et l’accès de Faxel dans Réglages > Confidentialité et sécurité > Photos."
+                        ? "Photos a refusé « \(itemName) » (erreur 3302). Le fichier original reste dans la bibliothèque Cinevo. Vérifiez l’espace disponible et l’accès de Cinevo dans Réglages > Confidentialité et sécurité > Photos."
                         : "Impossible d’ajouter « \(itemName) » à Photos (\(error.code)) : \(error.localizedDescription)"
                     completion(false, details)
                 }
@@ -98,7 +98,7 @@ extension PhotoSaver {
         let preset = [AVAssetExportPreset1280x720, AVAssetExportPresetMediumQuality, AVAssetExportPresetHighestQuality]
             .first(where: { presets.contains($0) })
         guard let preset, let export = AVAssetExportSession(asset: asset, presetName: preset) else {
-            completion(nil, "Photos refuse ce format vidéo et Faxel n'a pas pu le convertir.")
+            completion(nil, "Photos refuse ce format vidéo et Cinevo n'a pas pu le convertir.")
             return
         }
         let type: AVFileType = export.supportedFileTypes.contains(.mp4) ? .mp4 : .mov

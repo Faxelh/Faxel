@@ -426,7 +426,7 @@ struct JobCard: View {
             }
             if job.isFailed {
                 Button {
-                    UIPasteboard.general.string = "Faxel · \(job.platformName) · \(job.mediaType) \(job.quality)\n\(job.url)\n\(job.message)"
+                    UIPasteboard.general.string = "Cinevo · \(job.platformName) · \(job.mediaType) \(job.quality)\n\(job.url)\n\(job.message)"
                     model.show(L("Rapport copié."), .ok)
                 } label: {
                     Label(L("Copier le rapport d'erreur"), systemImage: "doc.on.doc")
@@ -440,7 +440,7 @@ struct JobCard: View {
                     browser.load(loginURL)
                     model.showBrowser = true
                 }
-                Text(L("Connecte-toi dans le navigateur, touche « OK », puis réessaie : Faxel réutilise ta connexion."))
+                Text(L("Connecte-toi dans le navigateur, touche « OK », puis réessaie : Cinevo réutilise ta connexion."))
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
             }

@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-10T09:02:36Z",
+    "titre": "Nouveau nom : Cinevo",
+    "items": [
+      {
+        "texte": "L'application s'appelle maintenant Cinevo : nom sous l'icône, textes de l'app et messages d'autorisation. Tes fichiers, réglages et mises à jour ne changent pas"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T08:15:42Z",
     "titre": "Moins d'échecs « format non disponible » et navigateur plus dégagé",
     "items": [

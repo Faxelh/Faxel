@@ -33,7 +33,7 @@ def explain(error, platform=None):
     # --- Cas internes à Faxel -------------------------------------------------
     if has("faxel:live"):
         return (
-            "Contenu en direct (live) : Faxel ne télécharge pas les directs en cours ou "
+            "Contenu en direct (live) : Cinevo ne télécharge pas les directs en cours ou "
             "à venir. Réessayez quand la rediffusion sera disponible.",
             "live",
         )
@@ -53,7 +53,7 @@ def explain(error, platform=None):
         )
     if has("faxel:container"):
         return (
-            "Ce site livre la vidéo dans un format (MPEG-TS/HLS) que Faxel ne sait pas encore "
+            "Ce site livre la vidéo dans un format (MPEG-TS/HLS) que Cinevo ne sait pas encore "
             "convertir sur téléphone.",
             "format",
         )
@@ -84,7 +84,7 @@ def explain(error, platform=None):
            "n challenge", "signature solving failed", "jsc"):
         return (
             "YouTube n’a pas pu être déchiffré avec le moteur JavaScript du téléphone. "
-            "Réessayez ; si ça persiste, mettez Faxel à jour.",
+            "Réessayez ; si ça persiste, mettez Cinevo à jour.",
             "js_runtime",
         )
     if has("sign in to confirm", "not a bot"):
@@ -121,7 +121,7 @@ def explain(error, platform=None):
 
     # --- Plateforme qui bloque ----------------------------------------------
     if has("http error 429", "too many requests", "rate-limit", "rate limit"):
-        return ("La plateforme limite les requêtes (429). Faxel réessaiera dans un instant.", "rate_limit")
+        return ("La plateforme limite les requêtes (429). Cinevo réessaiera dans un instant.", "rate_limit")
     if has("http error 403", "forbidden"):
         return (
             "L’hébergeur a refusé l’accès (403). Désactivez un éventuel VPN, puis réessayez.",
@@ -141,7 +141,7 @@ def explain(error, platform=None):
         site = "Facebook" if (platform == "facebook" or "facebook" in lower) else "La plateforme"
         return (
             f"{site} a renvoyé une page que yt-dlp n’a pas su lire pour ce contenu. "
-            "Faxel réessaie automatiquement ; si ça persiste, mettez yt-dlp à jour.",
+            "Cinevo réessaie automatiquement ; si ça persiste, mettez yt-dlp à jour.",
             "parse",
         )
 
@@ -183,7 +183,7 @@ def explain(error, platform=None):
             "keyerror"):
         return (
             "La plateforme a renvoyé une réponse inattendue. Réessayez dans un instant ; "
-            "si ça continue, mettez à jour Faxel.",
+            "si ça continue, mettez à jour Cinevo.",
             "crash",
         )
 
