@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-10T21:20:35Z",
+    "titre": "Android : lecteur au niveau de l'iPhone",
+    "items": [
+      {
+        "texte": "Lecteur : l'image de l'endroit visé s'affiche pendant qu'on déplace la barre.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "Lecteur › Chapitres : l'app repère les changements de scène, les marque sur la barre et permet de sauter d'un chapitre à l'autre.",
+        "plateforme": "Android"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T21:05:45Z",
     "titre": "Android : volume et icônes",
     "items": [

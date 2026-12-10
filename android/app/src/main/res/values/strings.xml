@@ -298,4 +298,10 @@
     <string name="icon_foret">Forêt</string>
     <string name="icon_graphite">Graphite</string>
     <string name="icon_clair">Clair</string>
+    <string name="stop">Arrêter</string>
+    <string name="v_chapters">Chapitres</string>
+    <string name="v_chapters_scan">Analyser la vidéo</string>
+    <string name="v_chapters_none">Aucun chapitre pour l\'instant. Touchez « Analyser la vidéo » : les changements de scène deviennent des chapitres.</string>
+    <string name="v_chapters_running">Analyse en cours : %1$d %%</string>
+    <string name="v_chapter_line">Chapitre %1$d — %2$s</string>
 </resources>

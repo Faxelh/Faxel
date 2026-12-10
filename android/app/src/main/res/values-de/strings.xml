@@ -296,4 +296,10 @@
     <string name="icon_foret">Wald</string>
     <string name="icon_graphite">Graphit</string>
     <string name="icon_clair">Hell</string>
+    <string name="stop">Stoppen</string>
+    <string name="v_chapters">Kapitel</string>
+    <string name="v_chapters_scan">Video analysieren</string>
+    <string name="v_chapters_none">Noch keine Kapitel. Tippe auf „Video analysieren“: Szenenwechsel werden zu Kapiteln.</string>
+    <string name="v_chapters_running">Analyse läuft: %1$d %%</string>
+    <string name="v_chapter_line">Kapitel %1$d — %2$s</string>
 </resources>

@@ -296,4 +296,10 @@
     <string name="icon_foret">Forest</string>
     <string name="icon_graphite">Graphite</string>
     <string name="icon_clair">Light</string>
+    <string name="stop">Stop</string>
+    <string name="v_chapters">Chapters</string>
+    <string name="v_chapters_scan">Scan the video</string>
+    <string name="v_chapters_none">No chapters yet. Tap “Scan the video”: scene changes become chapters.</string>
+    <string name="v_chapters_running">Scanning: %1$d %%</string>
+    <string name="v_chapter_line">Chapter %1$d — %2$s</string>
 </resources>

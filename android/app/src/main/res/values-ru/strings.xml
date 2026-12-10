@@ -296,4 +296,10 @@
     <string name="icon_foret">Лес</string>
     <string name="icon_graphite">Графит</string>
     <string name="icon_clair">Светлый</string>
+    <string name="stop">Остановить</string>
+    <string name="v_chapters">Главы</string>
+    <string name="v_chapters_scan">Проанализировать видео</string>
+    <string name="v_chapters_none">Глав пока нет. Нажмите «Проанализировать видео»: смены сцен станут главами.</string>
+    <string name="v_chapters_running">Анализ: %1$d %%</string>
+    <string name="v_chapter_line">Глава %1$d — %2$s</string>
 </resources>

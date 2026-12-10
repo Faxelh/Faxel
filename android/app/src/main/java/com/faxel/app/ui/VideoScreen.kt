@@ -36,6 +36,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -82,6 +88,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import com.faxel.app.playback.SceneScan
+import com.faxel.app.playback.FramePreview
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -170,6 +181,69 @@ fun VideoScreen(onClose: () -> Unit) {
     var panY by remember { mutableFloatStateOf(0f) }
     // Mode nuit : assombrit l'image au-delà du minimum de l'appareil.
     var nightLevel by remember { mutableFloatStateOf(Prefs.videoNight()) }
+    // Aperçu de l'image pendant le défilement, et chapitres trouvés sur la vidéo.
+    var preview by remember(player) { mutableStateOf<ImageBitmap?>(null) }
+    var chaptersOpen by remember { mutableStateOf(false) }
+    val scanScope = rememberCoroutineScope()
+
+    // Chapitres déjà calculés pour cette vidéo.
+    LaunchedEffect(VideoState.current?.absolutePath) {
+        val path = VideoState.current?.absolutePath
+        SceneScan.useCache(context.cacheDir)
+        if (path != null) SceneScan.load(path)
+        FramePreview.close()
+        preview = null
+    }
+
+    // Aperçu de l'image visée pendant le défilement (une image toutes les 2 secondes).
+    LaunchedEffect(dragging, VideoState.current?.absolutePath) {
+        val fraction = dragging
+        val path = VideoState.current?.absolutePath
+        if (fraction == null || path == null || duration <= 0L) {
+            preview = null
+            return@LaunchedEffect
+        }
+        val bitmap = FramePreview.frame(path, (fraction * duration).toLong())
+        preview = bitmap?.asImageBitmap()
+    }
+
+    if (chaptersOpen) {
+        val path = VideoState.current?.absolutePath
+        AlertDialog(
+            onDismissRequest = { chaptersOpen = false },
+            confirmButton = {
+                TextButton({ chaptersOpen = false }) { Text(stringResource(R.string.close)) }
+            },
+            dismissButton = {
+                if (path != null && !SceneScan.running) {
+                    TextButton({ scanScope.launch { SceneScan.scan(path, duration) } }) {
+                        Text(stringResource(R.string.v_chapters_scan))
+                    }
+                } else if (SceneScan.running) {
+                    TextButton({ SceneScan.stop() }) { Text(stringResource(R.string.stop)) }
+                }
+            },
+            title = { Text(stringResource(R.string.v_chapters)) },
+            text = {
+                Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    if (SceneScan.running) {
+                        Text(stringResource(R.string.v_chapters_running, (SceneScan.progress * 100).toInt()), color = Muted)
+                    } else if (SceneScan.chapters.size <= 1) {
+                        Text(stringResource(R.string.v_chapters_none), color = Muted)
+                    }
+                    SceneScan.chapters.forEachIndexed { number, at ->
+                        Text(
+                            stringResource(R.string.v_chapter_line, number + 1, formatMs(at)),
+                            color = Color.White,
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable { VideoState.seekTo(at); chaptersOpen = false; show() }
+                                .padding(vertical = 10.dp),
+                        )
+                    }
+                }
+            },
+        )
+    }
 
     BackHandler(enabled = !pip) {
         when {
@@ -546,6 +620,7 @@ fun VideoScreen(onClose: () -> Unit) {
                                 nightLevel = it
                                 Prefs.setVideoNight(it)
                             },
+                            onChapters = { chaptersOpen = true },
                             zoomed = zoom > 1.01f,
                             onResetZoom = {
                                 zoom = 1f
@@ -581,6 +656,37 @@ fun VideoScreen(onClose: () -> Unit) {
                         .navigationBarsPadding().padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
                     val shown = dragging?.let { (it * duration).toLong() } ?: position
+                    // Aperçu de l'image visée pendant le défilement.
+                    preview?.let { image ->
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Image(
+                                    bitmap = image,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.width(168.dp).height(96.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .border(1.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(10.dp)),
+                                )
+                                Text(formatMs(shown), color = Color.White, fontSize = 12.sp,
+                                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp))
+                            }
+                        }
+                    }
+                    // Repères de chapitre sur la barre.
+                    if (SceneScan.chapters.size > 1 && duration > 0) {
+                        Box(Modifier.fillMaxWidth().height(4.dp).padding(horizontal = 52.dp)) {
+                            SceneScan.chapters.drop(1).forEach { at ->
+                                val part = (at.toFloat() / duration).coerceIn(0f, 1f)
+                                Box(
+                                    Modifier.fillMaxWidth(part).height(4.dp),
+                                    contentAlignment = Alignment.CenterEnd,
+                                ) {
+                                    Box(Modifier.width(2.dp).height(4.dp).background(Color.White.copy(alpha = 0.8f)))
+                                }
+                            }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(formatMs(shown), color = Color.White, fontSize = 12.sp)
                         Slider(
@@ -946,6 +1052,7 @@ private fun MoreMenu(
     onWatermark: () -> Unit,
     night: Float,
     onNight: (Float) -> Unit,
+    onChapters: () -> Unit,
     zoomed: Boolean,
     onResetZoom: () -> Unit,
 ) {
@@ -1031,6 +1138,7 @@ private fun MoreMenu(
                     )
                 }
                 HorizontalDivider()
+                DropdownMenuItem(text = { Text(stringResource(R.string.v_chapters) + "…") }, onClick = { onClose(); onChapters() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_screenshot)) }, onClick = { onClose(); onShot() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.wm_title) + "…") }, onClick = { onClose(); onWatermark() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
