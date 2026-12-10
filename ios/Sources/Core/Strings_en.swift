@@ -860,4 +860,12 @@ let EN: [String: String] = [
     "Recherche du logo…": "Looking for the logo…",
     "Zone placée sur le logo touché. Vérifiez-la et ajustez-la si besoin.": "Area placed on the logo you tapped. Check it and adjust it if needed.",
     "Logo non reconnu ici : une zone est placée à cet endroit, ajustez-la.": "Logo not recognised here: an area is placed at this spot, adjust it.",
+    "Plateformes": "Platforms",
+    "Positions": "Positions",
+    "Chaîne TV / bandeau": "TV channel / banner",
+    "Banque d'images (centre)": "Stock footage (centre)",
+    "Bandeau du haut": "Top banner",
+    "Bandeau du bas": "Bottom banner",
+    "Centre": "Centre",
+    "Les quatre coins": "All four corners",
 ]

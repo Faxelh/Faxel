@@ -856,4 +856,12 @@ let DE: [String: String] = [
     "Recherche du logo…": "Logo wird gesucht…",
     "Zone placée sur le logo touché. Vérifiez-la et ajustez-la si besoin.": "Bereich auf dem angetippten Logo platziert. Prüfe ihn und passe ihn bei Bedarf an.",
     "Logo non reconnu ici : une zone est placée à cet endroit, ajustez-la.": "Logo hier nicht erkannt: Ein Bereich wurde an dieser Stelle platziert, passe ihn an.",
+    "Plateformes": "Plattformen",
+    "Positions": "Positionen",
+    "Chaîne TV / bandeau": "TV-Sender / Banner",
+    "Banque d'images (centre)": "Stockmaterial (Mitte)",
+    "Bandeau du haut": "Oberes Banner",
+    "Bandeau du bas": "Unteres Banner",
+    "Centre": "Mitte",
+    "Les quatre coins": "Alle vier Ecken",
 ]

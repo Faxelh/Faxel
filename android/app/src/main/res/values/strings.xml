@@ -268,4 +268,12 @@
     <string name="home_browser_hint">Naviguer et télécharger directement</string>
     <string name="home_settings_hint">Personnaliser Cinevo</string>
     <string name="close">Fermer</string>
+    <string name="wm_platforms">Plateformes</string>
+    <string name="wm_positions">Positions</string>
+    <string name="wm_tv">Chaîne TV / bandeau</string>
+    <string name="wm_stock">Banque d\'images (centre)</string>
+    <string name="wm_band_top">Bandeau du haut</string>
+    <string name="wm_band_bottom">Bandeau du bas</string>
+    <string name="wm_center">Centre</string>
+    <string name="wm_four_corners">Les quatre coins</string>
 </resources>

@@ -856,4 +856,12 @@ let RU: [String: String] = [
     "Recherche du logo…": "Поиск логотипа…",
     "Zone placée sur le logo touché. Vérifiez-la et ajustez-la si besoin.": "Область помещена на выбранный логотип. Проверьте её и при необходимости поправьте.",
     "Logo non reconnu ici : une zone est placée à cet endroit, ajustez-la.": "Логотип здесь не распознан: область помещена в это место, поправьте её.",
+    "Plateformes": "Платформы",
+    "Positions": "Позиции",
+    "Chaîne TV / bandeau": "Телеканал / плашка",
+    "Banque d'images (centre)": "Фотобанк (по центру)",
+    "Bandeau du haut": "Верхняя плашка",
+    "Bandeau du bas": "Нижняя плашка",
+    "Centre": "Центр",
+    "Les quatre coins": "Все четыре угла",
 ]

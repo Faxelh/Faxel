@@ -266,4 +266,12 @@
     <string name="home_browser_hint">Просмотр и загрузка прямо в приложении</string>
     <string name="home_settings_hint">Настроить Cinevo</string>
     <string name="close">Закрыть</string>
+    <string name="wm_platforms">Платформы</string>
+    <string name="wm_positions">Позиции</string>
+    <string name="wm_tv">Телеканал / плашка</string>
+    <string name="wm_stock">Фотобанк (по центру)</string>
+    <string name="wm_band_top">Верхняя плашка</string>
+    <string name="wm_band_bottom">Нижняя плашка</string>
+    <string name="wm_center">Центр</string>
+    <string name="wm_four_corners">Все четыре угла</string>
 </resources>

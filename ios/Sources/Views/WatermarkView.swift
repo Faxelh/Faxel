@@ -63,6 +63,78 @@ struct WatermarkZone: Identifiable, Equatable {
     }
 }
 
+// MARK: - Zones types par plateforme
+
+/// Endroits où chaque plateforme pose son logo ou son pseudo.
+/// Ce sont des points de départ : les zones restent modifiables.
+struct WatermarkPreset: Identifiable {
+    let id: String
+    let name: String
+    let rects: [CGRect]
+
+    static var all: [WatermarkPreset] {
+        [
+            WatermarkPreset(id: "tiktok", name: "TikTok", rects: [
+                CGRect(x: 0.03, y: 0.04, width: 0.42, height: 0.11),
+                CGRect(x: 0.55, y: 0.83, width: 0.42, height: 0.11),
+            ]),
+            WatermarkPreset(id: "instagram", name: "Instagram", rects: [
+                CGRect(x: 0.02, y: 0.03, width: 0.46, height: 0.08),
+                CGRect(x: 0.02, y: 0.80, width: 0.52, height: 0.08),
+            ]),
+            WatermarkPreset(id: "facebook", name: "Facebook", rects: [
+                CGRect(x: 0.60, y: 0.02, width: 0.38, height: 0.09),
+                CGRect(x: 0.02, y: 0.86, width: 0.48, height: 0.09),
+            ]),
+            WatermarkPreset(id: "shorts", name: "YouTube Shorts", rects: [
+                CGRect(x: 0.02, y: 0.80, width: 0.52, height: 0.08),
+            ]),
+            WatermarkPreset(id: "snapchat", name: "Snapchat", rects: [
+                CGRect(x: 0.72, y: 0.03, width: 0.26, height: 0.12),
+            ]),
+            WatermarkPreset(id: "capcut", name: "CapCut", rects: [
+                CGRect(x: 0.28, y: 0.86, width: 0.44, height: 0.10),
+            ]),
+            WatermarkPreset(id: "kwai", name: "Kwai / Likee", rects: [
+                CGRect(x: 0.58, y: 0.84, width: 0.40, height: 0.11),
+                CGRect(x: 0.03, y: 0.03, width: 0.34, height: 0.10),
+            ]),
+            WatermarkPreset(id: "triller", name: "Triller / Zoomerang", rects: [
+                CGRect(x: 0.60, y: 0.03, width: 0.37, height: 0.10),
+            ]),
+            WatermarkPreset(id: "pinterest", name: "Pinterest", rects: [
+                CGRect(x: 0.02, y: 0.02, width: 0.36, height: 0.09),
+            ]),
+            WatermarkPreset(id: "news", name: L("Chaîne TV / bandeau"), rects: [
+                CGRect(x: 0.72, y: 0.04, width: 0.26, height: 0.12),
+                CGRect(x: 0.0, y: 0.80, width: 1.0, height: 0.20),
+            ]),
+            WatermarkPreset(id: "stock", name: L("Banque d'images (centre)"), rects: [
+                CGRect(x: 0.18, y: 0.40, width: 0.64, height: 0.20),
+            ]),
+        ]
+    }
+
+    /// Positions simples, utiles quand aucune plateforme ne correspond.
+    static var corners: [WatermarkPreset] {
+        [
+            WatermarkPreset(id: "tl", name: L("Haut gauche"), rects: [CGRect(x: 0.02, y: 0.03, width: 0.3, height: 0.12)]),
+            WatermarkPreset(id: "tr", name: L("Haut droit"), rects: [CGRect(x: 0.68, y: 0.03, width: 0.3, height: 0.12)]),
+            WatermarkPreset(id: "bl", name: L("Bas gauche"), rects: [CGRect(x: 0.02, y: 0.85, width: 0.3, height: 0.12)]),
+            WatermarkPreset(id: "br", name: L("Bas droit"), rects: [CGRect(x: 0.68, y: 0.85, width: 0.3, height: 0.12)]),
+            WatermarkPreset(id: "top", name: L("Bandeau du haut"), rects: [CGRect(x: 0.0, y: 0.0, width: 1.0, height: 0.14)]),
+            WatermarkPreset(id: "bottom", name: L("Bandeau du bas"), rects: [CGRect(x: 0.0, y: 0.86, width: 1.0, height: 0.14)]),
+            WatermarkPreset(id: "center", name: L("Centre"), rects: [CGRect(x: 0.2, y: 0.42, width: 0.6, height: 0.16)]),
+            WatermarkPreset(id: "four", name: L("Les quatre coins"), rects: [
+                CGRect(x: 0.02, y: 0.03, width: 0.3, height: 0.11),
+                CGRect(x: 0.68, y: 0.03, width: 0.3, height: 0.11),
+                CGRect(x: 0.02, y: 0.86, width: 0.3, height: 0.11),
+                CGRect(x: 0.68, y: 0.86, width: 0.3, height: 0.11),
+            ]),
+        ]
+    }
+}
+
 // MARK: - Traitement de l'image (aperçu et export)
 
 /// Le même traitement sert à l'aperçu et à l'export : ce qu'on voit est ce qu'on obtient.
@@ -959,16 +1031,16 @@ struct WatermarkView: View {
 
             HStack(spacing: 10) {
                 Menu {
-                    Button(L("TikTok (2 coins)")) {
-                        add([
-                            WatermarkZone(rect: CGRect(x: 0.03, y: 0.04, width: 0.42, height: 0.11)),
-                            WatermarkZone(rect: CGRect(x: 0.55, y: 0.83, width: 0.42, height: 0.11))
-                        ])
+                    Menu(L("Plateformes")) {
+                        ForEach(WatermarkPreset.all) { preset in
+                            Button(preset.name) { add(preset.rects.map { WatermarkZone(rect: $0) }) }
+                        }
                     }
-                    Button(L("Haut gauche")) { add([WatermarkZone(rect: CGRect(x: 0.02, y: 0.03, width: 0.3, height: 0.12))]) }
-                    Button(L("Haut droit")) { add([WatermarkZone(rect: CGRect(x: 0.68, y: 0.03, width: 0.3, height: 0.12))]) }
-                    Button(L("Bas gauche")) { add([WatermarkZone(rect: CGRect(x: 0.02, y: 0.85, width: 0.3, height: 0.12))]) }
-                    Button(L("Bas droit")) { add([WatermarkZone(rect: CGRect(x: 0.68, y: 0.85, width: 0.3, height: 0.12))]) }
+                    Menu(L("Positions")) {
+                        ForEach(WatermarkPreset.corners) { preset in
+                            Button(preset.name) { add(preset.rects.map { WatermarkZone(rect: $0) }) }
+                        }
+                    }
                 } label: {
                     Label(L("Zones rapides"), systemImage: "square.dashed")
                         .frame(maxWidth: .infinity)

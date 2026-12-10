@@ -191,7 +191,7 @@ object Browser {
         if (!box) continue;
         var current = 0;
         var inline = box.style.getPropertyValue('translate');
-        if (inline) { var m = /-?[0-9.]+px\s*$/.exec(inline); if (m) current = -parseFloat(m[0]); }
+        if (inline) { var last = String(inline).trim().split(' ').pop(); var n = parseFloat(last); if (!isNaN(n)) current = -n; }
         var br = box.getBoundingClientRect();
         var natural = br.bottom + current;      // position du bas sans notre décalage
         var overflow = natural - vh;

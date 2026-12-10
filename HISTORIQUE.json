@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-10T13:54:43Z",
+    "titre": "Filigrane : toutes les plateformes, et correction du build iPhone",
+    "items": [
+      {
+        "texte": "Zones types pour chaque plateforme : TikTok, Instagram, Facebook, YouTube Shorts, Snapchat, CapCut, Kwai / Likee, Triller / Zoomerang, Pinterest, bandeau de chaîne TV et filigrane central des banques d'images."
+      },
+      {
+        "texte": "Nouvelles positions rapides : bandeau du haut, bandeau du bas, centre et les quatre coins d'un coup."
+      },
+      {
+        "texte": "Correction d'une erreur qui empêchait l'application iPhone de se compiler (un caractère interdit dans le script du navigateur).",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T13:42:40Z",
     "titre": "Navigateur : reels mieux cadrés",
     "items": [

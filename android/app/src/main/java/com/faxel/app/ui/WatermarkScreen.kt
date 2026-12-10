@@ -366,6 +366,44 @@ private class WatermarkProgram(
     }
 }
 
+// MARK: Zones types par plateforme
+
+/** Endroits où chaque plateforme pose son logo ou son pseudo : un point de départ, les zones restent modifiables. */
+private class WmPreset(val name: String, val rects: List<RectF>)
+
+@Composable
+private fun platformPresets(): List<WmPreset> = listOf(
+    WmPreset("TikTok", listOf(RectF(0.03f, 0.04f, 0.45f, 0.15f), RectF(0.55f, 0.83f, 0.97f, 0.94f))),
+    WmPreset("Instagram", listOf(RectF(0.02f, 0.03f, 0.48f, 0.11f), RectF(0.02f, 0.80f, 0.54f, 0.88f))),
+    WmPreset("Facebook", listOf(RectF(0.60f, 0.02f, 0.98f, 0.11f), RectF(0.02f, 0.86f, 0.50f, 0.95f))),
+    WmPreset("YouTube Shorts", listOf(RectF(0.02f, 0.80f, 0.54f, 0.88f))),
+    WmPreset("Snapchat", listOf(RectF(0.72f, 0.03f, 0.98f, 0.15f))),
+    WmPreset("CapCut", listOf(RectF(0.28f, 0.86f, 0.72f, 0.96f))),
+    WmPreset("Kwai / Likee", listOf(RectF(0.58f, 0.84f, 0.98f, 0.95f), RectF(0.03f, 0.03f, 0.37f, 0.13f))),
+    WmPreset("Triller / Zoomerang", listOf(RectF(0.60f, 0.03f, 0.97f, 0.13f))),
+    WmPreset("Pinterest", listOf(RectF(0.02f, 0.02f, 0.38f, 0.11f))),
+    WmPreset(stringResource(R.string.wm_tv), listOf(RectF(0.72f, 0.04f, 0.98f, 0.16f), RectF(0f, 0.80f, 1f, 1f))),
+    WmPreset(stringResource(R.string.wm_stock), listOf(RectF(0.18f, 0.40f, 0.82f, 0.60f))),
+)
+
+@Composable
+private fun positionPresets(): List<WmPreset> = listOf(
+    WmPreset(stringResource(R.string.wm_top_left), listOf(RectF(0.02f, 0.03f, 0.32f, 0.15f))),
+    WmPreset(stringResource(R.string.wm_top_right), listOf(RectF(0.68f, 0.03f, 0.98f, 0.15f))),
+    WmPreset(stringResource(R.string.wm_bottom_left), listOf(RectF(0.02f, 0.85f, 0.32f, 0.97f))),
+    WmPreset(stringResource(R.string.wm_bottom_right), listOf(RectF(0.68f, 0.85f, 0.98f, 0.97f))),
+    WmPreset(stringResource(R.string.wm_band_top), listOf(RectF(0f, 0f, 1f, 0.14f))),
+    WmPreset(stringResource(R.string.wm_band_bottom), listOf(RectF(0f, 0.86f, 1f, 1f))),
+    WmPreset(stringResource(R.string.wm_center), listOf(RectF(0.2f, 0.42f, 0.8f, 0.58f))),
+    WmPreset(
+        stringResource(R.string.wm_four_corners),
+        listOf(
+            RectF(0.02f, 0.03f, 0.32f, 0.14f), RectF(0.68f, 0.03f, 0.98f, 0.14f),
+            RectF(0.02f, 0.86f, 0.32f, 0.97f), RectF(0.68f, 0.86f, 0.98f, 0.97f),
+        ),
+    ),
+)
+
 // MARK: Export
 
 /** « Ma vidéo (sans filigrane).mp4 » à côté de l'original. */
@@ -766,20 +804,29 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                     Text(it, color = Muted, fontSize = 13.sp)
                 }
                 Spacer(Modifier.height(10.dp))
+                val platforms = platformPresets()
+                val positions = positionPresets()
+                Text(stringResource(R.string.wm_platforms), color = Muted, fontSize = 12.sp)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(stringResource(R.string.wm_tiktok), false) {
-                        addZones(listOf(WmZone(rect = RectF(0.03f, 0.04f, 0.45f, 0.15f)), WmZone(rect = RectF(0.55f, 0.83f, 0.97f, 0.94f))))
-                    }
-                    Chip(stringResource(R.string.wm_top_left), false) { addZones(listOf(WmZone(rect = RectF(0.02f, 0.03f, 0.32f, 0.15f)))) }
-                    Chip(stringResource(R.string.wm_top_right), false) { addZones(listOf(WmZone(rect = RectF(0.68f, 0.03f, 0.98f, 0.15f)))) }
-                    Chip(stringResource(R.string.wm_bottom_left), false) { addZones(listOf(WmZone(rect = RectF(0.02f, 0.85f, 0.32f, 0.97f)))) }
-                    Chip(stringResource(R.string.wm_bottom_right), false) { addZones(listOf(WmZone(rect = RectF(0.68f, 0.85f, 0.98f, 0.97f)))) }
-                    if (zones.isNotEmpty()) Chip(stringResource(R.string.wm_clear), false) {
-                        zones = emptyList()
-                        selectedId = null
-                        note = null
+                    platforms.forEach { preset ->
+                        Chip(preset.name, false) { addZones(preset.rects.map { WmZone(rect = RectF(it)) }) }
                     }
                 }
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.wm_positions), color = Muted, fontSize = 12.sp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    positions.forEach { preset ->
+                        Chip(preset.name, false) { addZones(preset.rects.map { WmZone(rect = RectF(it)) }) }
+                    }
+                    if (zones.isNotEmpty()) {
+                        Chip(stringResource(R.string.wm_clear), false) {
+                            zones = emptyList()
+                            selectedId = null
+                            note = null
+                        }
+                    }
+                }
+                Spacer(Modifier.height(4.dp))
 
                 if (selected != null) {
                     Spacer(Modifier.height(12.dp))
