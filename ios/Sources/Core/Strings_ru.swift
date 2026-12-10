@@ -928,4 +928,10 @@ let RU: [String: String] = [
     "{percent} %": "{percent} %",
     "Écoute d'un extrait pour trouver la langue…": "Прослушивание отрывка для определения языка…",
     "Écoute d'un extrait…": "Прослушивание отрывка…",
+    "Ajouté à la file : le téléchargement partira au retour du Wi-Fi.": "Добавлено в очередь: загрузка начнётся при возврате Wi-Fi.",
+    "Données mobiles : la file est mise en pause (réglage Wi-Fi seulement).": "Мобильные данные: очередь на паузе (настройка «только Wi-Fi»).",
+    "File d'attente en pause.": "Очередь на паузе.",
+    "Téléchargements repris.": "Загрузки возобновлены.",
+    "Télécharger seulement en Wi-Fi": "Загружать только по Wi-Fi",
+    "Wi-Fi retrouvé : les téléchargements repartent.": "Wi-Fi вернулся: загрузки продолжаются.",
 ]

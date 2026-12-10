@@ -932,4 +932,10 @@ let EN: [String: String] = [
     "{percent} %": "{percent}%",
     "Écoute d'un extrait pour trouver la langue…": "Listening to a clip to find the language…",
     "Écoute d'un extrait…": "Listening to a clip…",
+    "Ajouté à la file : le téléchargement partira au retour du Wi-Fi.": "Added to the queue: the download will start when Wi-Fi is back.",
+    "Données mobiles : la file est mise en pause (réglage Wi-Fi seulement).": "Mobile data: the queue is paused (Wi-Fi only setting).",
+    "File d'attente en pause.": "Queue paused.",
+    "Téléchargements repris.": "Downloads resumed.",
+    "Télécharger seulement en Wi-Fi": "Download on Wi-Fi only",
+    "Wi-Fi retrouvé : les téléchargements repartent.": "Wi-Fi is back: downloads are starting again.",
 ]

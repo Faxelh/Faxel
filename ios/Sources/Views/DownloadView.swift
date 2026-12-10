@@ -5,6 +5,7 @@ import SwiftUI
 /// lancer ; puis suivre la file des téléchargements.
 struct DownloadView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var jobs: JobStore
     @FocusState private var editing: Bool
 
     var body: some View {
@@ -133,6 +134,16 @@ struct DownloadView: View {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button(L("OK")) { editing = false }
+                }
+                if !jobs.jobs.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            model.setQueuePaused(!model.queuePaused)
+                        } label: {
+                            Label(model.queuePaused ? L("Tout reprendre") : L("Tout mettre en pause"),
+                                  systemImage: model.queuePaused ? "play.circle" : "pause.circle")
+                        }
+                    }
                 }
             }
         }

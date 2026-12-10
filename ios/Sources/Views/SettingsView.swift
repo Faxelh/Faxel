@@ -43,6 +43,7 @@ struct SettingsView: View {
     @State private var confirmRestore = false
     @State private var showCleanup = false
     @AppStorage("backgroundAudio") private var backgroundAudio = true
+    @AppStorage("downloadWifiOnly") private var downloadWifiOnly = false
     @State private var importing = false
     @State private var showWifi = false
 
@@ -259,6 +260,9 @@ struct SettingsView: View {
                         }
                     } label: {
                         SettingsLabel(title: L("Simultanés"), icon: "square.stack.3d.down.right.fill", color: .brand)
+                    }
+                    Toggle(isOn: $downloadWifiOnly) {
+                        SettingsLabel(title: L("Télécharger seulement en Wi-Fi"), icon: "wifi.circle.fill", color: .blue)
                     }
                     if DeviceCodecs.av1Supported {
                         Toggle(isOn: $allowAV1) {

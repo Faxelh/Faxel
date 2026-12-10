@@ -1,5 +1,6 @@
 import AVFoundation
 import LocalAuthentication
+import Network
 import SwiftUI
 import UIKit
 
@@ -139,6 +140,7 @@ final class AppModel: ObservableObject {
                 info["javascript"] = jsonBool(result["javascript"]) ? "1" : "0"
                 self.engineInfo = info
                 self.engineReady = true
+                self.watchNetwork()
                 self.applyEngineSettings()
                 self.refreshLibrary()
                 self.startPolling()
@@ -634,6 +636,60 @@ final class AppModel: ObservableObject {
         enqueue(info.entries.map { ["url": $0.url, "title": $0.title] })
     }
 
+    // MARK: - File d'attente : pause et Wi-Fi
+
+    /// Toute la file est en pause (bouton, ou passage en données mobiles).
+    @Published private(set) var queuePaused = false
+    /// La pause vient du réseau : on reprendra tout seul au retour du Wi-Fi.
+    private var pausedByNetwork = false
+    private var networkMonitor: NWPathMonitor?
+    private var onWiFi = true
+
+    var wifiOnly: Bool {
+        UserDefaults.standard.object(forKey: "downloadWifiOnly") as? Bool ?? false
+    }
+
+    func setQueuePaused(_ paused: Bool) {
+        guard engineReady else { return }
+        queuePaused = paused
+        pausedByNetwork = false
+        engine.run(paused ? "pause_all" : "resume_all", [:]) { [weak self] _ in
+            self?.poll()
+        }
+        show(paused ? L("File d'attente en pause.") : L("Téléchargements repris."), .info)
+    }
+
+    /// Surveille la connexion : en « Wi-Fi seulement », la file s'arrête sur les données
+    /// mobiles et repart d'elle-même dès le retour du Wi-Fi.
+    func watchNetwork() {
+        guard networkMonitor == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            let wifi = path.usesInterfaceType(.wifi) || path.usesInterfaceType(.wiredEthernet)
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.onWiFi = wifi
+                guard self.wifiOnly, self.engineReady else { return }
+                if !wifi, !self.queuePaused {
+                    self.queuePaused = true
+                    self.pausedByNetwork = true
+                    self.engine.run("pause_all", [:]) { _ in }
+                    self.show(L("Données mobiles : la file est mise en pause (réglage Wi-Fi seulement)."), .warn)
+                } else if wifi, self.queuePaused, self.pausedByNetwork {
+                    self.queuePaused = false
+                    self.pausedByNetwork = false
+                    self.engine.run("resume_all", [:]) { _ in }
+                    self.show(L("Wi-Fi retrouvé : les téléchargements repartent."), .ok)
+                }
+            }
+        }
+        monitor.start(queue: DispatchQueue.global(qos: .utility))
+        networkMonitor = monitor
+    }
+
+    /// Vrai si un nouveau téléchargement doit attendre le Wi-Fi.
+    var holdsForWiFi: Bool { wifiOnly && !onWiFi }
+
     private func enqueue(_ items: [[String: Any]]) {
         guard engineReady else {
             show(L("Le moteur démarre, réessayez dans un instant."), .warn)
@@ -641,6 +697,9 @@ final class AppModel: ObservableObject {
         }
         let args: [String: Any] = ["items": items, "media_type": media,
                                    "quality": media == "audio" ? "Meilleure" : quality]
+        if holdsForWiFi {
+            show(L("Ajouté à la file : le téléchargement partira au retour du Wi-Fi."), .warn)
+        }
         reserveBackgroundDownload()
         engine.run("import", args) { [weak self] result in
             guard let self = self else { return }

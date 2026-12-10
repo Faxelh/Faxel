@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-10T15:26:29Z",
+    "titre": "Téléchargements : Wi-Fi seulement et pause de la file",
+    "items": [
+      {
+        "texte": "Télécharger seulement en Wi-Fi : la file s'arrête toute seule dès que l'iPhone passe en données mobiles, et repart dès le retour du Wi-Fi. Réglage dans Réglages › Téléchargements.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Tout mettre en pause : un bouton en haut de l'écran Télécharger arrête ou relance toute la file d'un coup.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T15:18:44Z",
     "titre": "Sous-titres et doublage : plus précis, plus solides",
     "items": [

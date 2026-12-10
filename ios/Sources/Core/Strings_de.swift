@@ -928,4 +928,10 @@ let DE: [String: String] = [
     "{percent} %": "{percent} %",
     "Écoute d'un extrait pour trouver la langue…": "Ein Ausschnitt wird angehört, um die Sprache zu finden…",
     "Écoute d'un extrait…": "Ausschnitt wird angehört…",
+    "Ajouté à la file : le téléchargement partira au retour du Wi-Fi.": "Zur Warteschlange hinzugefügt: Der Download startet, sobald WLAN wieder da ist.",
+    "Données mobiles : la file est mise en pause (réglage Wi-Fi seulement).": "Mobile Daten: Die Warteschlange pausiert (Einstellung „nur WLAN“).",
+    "File d'attente en pause.": "Warteschlange pausiert.",
+    "Téléchargements repris.": "Downloads fortgesetzt.",
+    "Télécharger seulement en Wi-Fi": "Nur über WLAN laden",
+    "Wi-Fi retrouvé : les téléchargements repartent.": "WLAN ist zurück: Die Downloads laufen weiter.",
 ]
