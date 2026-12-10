@@ -203,6 +203,65 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     })();
     """
 
+    /// Reels Facebook / Instagram : quand le site ajoute un bandeau en haut (« Ouvrir l'app », barre Reels),
+    /// il décale tout le reel vers le bas et le nom du compte, la légende et les boutons passent sous
+    /// la barre d'outils. On remonte le reel de la hauteur qui dépasse pour que tout reste visible.
+    static let reelFit = """
+    (function () {
+      if (window.__faxelReelFit) return; window.__faxelReelFit = true;
+      var host = location.hostname || '';
+      if (host.indexOf('facebook.com') < 0 && host.indexOf('instagram.com') < 0 && host.indexOf('fb.watch') < 0) return;
+      var shifted = [];
+      function release() {
+        for (var i = 0; i < shifted.length; i++) { try { shifted[i].style.removeProperty('translate'); } catch (e) {} }
+        shifted = [];
+      }
+      function fit() {
+        try {
+          var vh = window.innerHeight || document.documentElement.clientHeight;
+          if (!vh) return;
+          var videos = document.querySelectorAll('video');
+          var seen = [];
+          for (var i = 0; i < videos.length; i++) {
+            var v = videos[i];
+            var r = v.getBoundingClientRect();
+            if (r.width < 60 || r.height < 40 || r.bottom <= 0 || r.top >= vh) continue;
+            // Le conteneur du reel : le plus grand parent dont la hauteur est proche de celle de l'écran.
+            var box = null, el = v.parentElement, depth = 0;
+            while (el && el !== document.body && depth < 14) {
+              var h = el.getBoundingClientRect().height;
+              if (h > vh * 1.45) break;
+              if (h >= vh * 0.85) box = el;
+              el = el.parentElement; depth++;
+            }
+            if (!box) continue;
+            var current = 0;
+            var inline = box.style.getPropertyValue('translate');
+            if (inline) { var m = /-?[0-9.]+px\s*$/.exec(inline); if (m) current = -parseFloat(m[0]); }
+            var br = box.getBoundingClientRect();
+            var natural = br.bottom + current;      // position du bas sans notre décalage
+            var overflow = natural - vh;
+            if (overflow > 6 && overflow < 280) {
+              if (Math.abs(overflow - current) > 2) box.style.setProperty('translate', '0 ' + (-overflow) + 'px', 'important');
+              if (seen.indexOf(box) < 0) seen.push(box);
+            }
+          }
+          for (var j = 0; j < shifted.length; j++) {
+            if (seen.indexOf(shifted[j]) < 0) { try { shifted[j].style.removeProperty('translate'); } catch (e) {} }
+          }
+          shifted = seen;
+        } catch (e) {}
+      }
+      var timer = null;
+      function later() { if (timer) return; timer = setTimeout(function () { timer = null; fit(); }, 120); }
+      window.addEventListener('scroll', later, true);
+      window.addEventListener('resize', later);
+      new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
+      setInterval(fit, 700);
+      fit();
+    })();
+    """
+
     /// Retient les vidéos des fils (TikTok…) au fur et à mesure qu'ils se chargent,
     /// pour retrouver le lien exact de la vidéo affichée.
     static let feedHook = """
@@ -355,6 +414,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             configuration.userContentController.addUserScript(script)
             let frameFix = WKUserScript(source: BrowserModel.videoFrameFix, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
             configuration.userContentController.addUserScript(frameFix)
+            let reelFit = WKUserScript(source: BrowserModel.reelFit, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
+            configuration.userContentController.addUserScript(reelFit)
             let hook = WKUserScript(source: BrowserModel.feedHook, injectionTime: .atDocumentStart, forMainFrameOnly: true)
             configuration.userContentController.addUserScript(hook)
             let watch = WKUserScript(source: BrowserModel.mediaWatch, injectionTime: .atDocumentStart, forMainFrameOnly: true)
@@ -366,6 +427,7 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         }
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.allowsBackForwardNavigationGestures = true
+        view.scrollView.contentInsetAdjustmentBehavior = .never
         view.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 "
             + "(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1"
         view.navigationDelegate = self
