@@ -62,7 +62,27 @@ struct FaxelApp: App {
     }
 }
 
+/// Écran posé sur l'app quand elle quitte l'avant-plan : son contenu n'apparaît
+/// pas dans le sélecteur d'applications ni sur une capture faite par une autre app.
+struct PrivacyScreen: View {
+    var body: some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial)
+            VStack(spacing: 10) {
+                Image(systemName: "lock.shield.fill")
+                    .font(.system(size: 46, weight: .semibold))
+                Text(AppName.current)
+                    .font(.system(size: 17, weight: .bold))
+            }
+            .foregroundColor(.brand)
+        }
+        .ignoresSafeArea()
+    }
+}
+
 struct RootView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage("appLock") private var appLock = false
     @Environment(\.colorScheme) private var colorScheme
     private var darkDock: Bool { colorScheme == .dark }
     @AppStorage("faxelBottomSpace") private var storedBottomSpace: Double = 60
@@ -139,6 +159,11 @@ struct RootView: View {
         .overlay {
             if model.appLocked {
                 LockView()
+                    .transition(.opacity)
+            }
+            // Aperçu masqué dans le sélecteur d'applications quand le verrouillage est actif.
+            if appLock && scenePhase != .active && !model.appLocked {
+                PrivacyScreen()
                     .transition(.opacity)
             }
         }

@@ -1,5 +1,75 @@
 [
   {
+    "date": "2026-12-10T20:08:39Z",
+    "titre": "Sous-titres IA sur les longs films, et rotation gardée",
+    "items": [
+      {
+        "texte": "Génération reprise là où elle s'est arrêtée : sur un film de deux heures, le travail est enregistré après chaque morceau. Si vous quittez, si l'app se ferme ou si vous arrêtez vous-même, rien n'est perdu et la fois suivante repart au bon endroit.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Bouton « Arrêter et garder ce qui est fait » : les sous-titres déjà transcrits sont écrits et chargés tout de suite.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "L'écran reste allumé pendant la transcription et le travail continue un moment même en arrière-plan.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Ponctuation ajoutée quand la reconnaissance n'en met pas : point après un silence, virgule après une courte pause, majuscule en début de phrase.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Changement d'interlocuteur : une réplique qui suit un long silence commence par un tiret, comme au cinéma.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Avancement en pourcentage du film au lieu d'un numéro de morceau.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Rotation : en revenant du Centre de contrôle, d'une autre app ou du sélecteur, la vidéo retrouve l'orientation qu'elle avait au lieu de repasser en portrait.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T16:58:01Z",
+    "titre": "Lecteur vidéo : zoom et mode nuit",
+    "items": [
+      {
+        "texte": "Zoom : écartez deux doigts pour agrandir l'image jusqu'à quatre fois, puis glissez pour vous déplacer dedans. Utile pour les vidéos avec des bandes noires ou pour voir un détail. Rapprochez les doigts pour revenir au normal.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Mode nuit : un curseur dans les options du lecteur assombrit l'image au-delà de la luminosité minimale de l'iPhone, pour regarder dans le noir sans être ébloui.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T16:47:49Z",
+    "titre": "Navigateur et confidentialité",
+    "items": [
+      {
+        "texte": "Bloqueur de publicités et de traqueurs : les requêtes vers une cinquantaine de régies et d'outils de pistage ne partent plus du tout, comme avec un bloqueur de Safari. Les pages se chargent plus vite et consomment moins de données. Depuis le menu des onglets.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Navigation privée : ni historique, ni cookies, ni cache gardés. Les onglets ouverts repartent sur un espace neuf.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Effacer les données de navigation : cookies, caches, stockage des sites et historique, d'un seul geste.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Aperçu masqué : quand le verrouillage par Face ID est actif, le contenu de l'app est remplacé par un écran de garde dès qu'on la quitte. Il n'apparaît plus dans le sélecteur d'applications.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T15:26:29Z",
     "titre": "Téléchargements : Wi-Fi seulement et pause de la file",
     "items": [

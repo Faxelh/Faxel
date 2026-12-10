@@ -21,6 +21,16 @@ enum Orientation {
         scene?.interfaceOrientation.isLandscape ?? false
     }
 
+    /// L'orientation exacte affichée en ce moment (pour la retrouver au retour dans l'app).
+    static var current: UIInterfaceOrientationMask {
+        switch scene?.interfaceOrientation {
+        case .landscapeLeft: return .landscapeLeft
+        case .landscapeRight: return .landscapeRight
+        case .portraitUpsideDown: return .portraitUpsideDown
+        default: return .portrait
+        }
+    }
+
     /// Orientations permises (ex. .allButUpsideDown dans le lecteur).
     static func allow(_ mask: UIInterfaceOrientationMask) {
         AppDelegate.orientationMask = mask

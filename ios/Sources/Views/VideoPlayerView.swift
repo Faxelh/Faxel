@@ -24,6 +24,7 @@ struct VideoPlayerView: View {
     @AppStorage("autoLandscape") private var autoLandscape = true
     @AppStorage("autoSubtitles") private var autoSubtitles = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
+    @AppStorage("videoNightLevel") private var nightLevel: Double = 0
 
     @State private var controlsVisible = true
     @State private var hideWork: DispatchWorkItem?
@@ -31,6 +32,9 @@ struct VideoPlayerView: View {
     @State private var scrubValue: Double = 0
     @State private var touchLocked = false
     @State private var rotationLocked = false
+    @Environment(\.scenePhase) private var scenePhase
+    /// Orientation affichée avant de quitter l'app, pour la retrouver au retour.
+    @State private var orientationBefore: UIInterfaceOrientationMask?
     @State private var seekFlash: (forward: Bool, amount: Int)?
     @State private var seekFlashWork: DispatchWorkItem?
     @State private var hud: (icon: String, value: Double, left: Bool)?
@@ -45,6 +49,11 @@ struct VideoPlayerView: View {
     @State private var dragStart: CGFloat = 0
     @State private var dragKind = 0
     @State private var pinchHandled = false
+    /// Agrandissement de l'image (1 = normal) et déplacement quand elle est agrandie.
+    @State private var zoom: CGFloat = 1
+    @State private var zoomStart: CGFloat = 1
+    @State private var pan: CGSize = .zero
+    @State private var panStart: CGSize = .zero
     @State private var importingSubtitle = false
     @State private var noticeText: String?
     @State private var subtitleGenerationError: String?
@@ -62,7 +71,17 @@ struct VideoPlayerView: View {
             ZStack {
                 Color.black.ignoresSafeArea()
                 VideoSurface(video: video, fill: video.fill)
+                    .scaleEffect(zoom)
+                    .offset(pan)
                     .ignoresSafeArea()
+                    .animation(.easeOut(duration: 0.15), value: zoom)
+                // Mode nuit : assombrit l'image au-delà du minimum de l'iPhone.
+                if nightLevel > 0.01 {
+                    Color.black
+                        .opacity(min(0.85, nightLevel))
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
                 HiddenVolumeView()
                     .frame(width: 2, height: 2)
                     .allowsHitTesting(false)
@@ -144,6 +163,25 @@ struct VideoPlayerView: View {
         .preferredColorScheme(.dark)
         .onAppear(perform: start)
         .onChange(of: video.current?.id) { _ in prepareScan() }
+        .onChange(of: scenePhase) { phase in
+            switch phase {
+            case .active:
+                // Au retour (Centre de contrôle, autre app, sélecteur), l'écran peut être
+                // revenu en portrait : on remet la vidéo comme elle était.
+                Orientation.allow(.allButUpsideDown)
+                if let before = orientationBefore {
+                    orientationBefore = nil
+                    let wasLandscape = before == .landscapeLeft || before == .landscapeRight
+                    if wasLandscape != Orientation.isLandscape {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            Orientation.rotate(to: before)
+                        }
+                    }
+                }
+            default:
+                if orientationBefore == nil { orientationBefore = Orientation.current }
+            }
+        }
         .onChange(of: session.id) { _ in start() }
         .onDisappear(perform: finish)
         .onChange(of: video.notice) { text in
@@ -260,8 +298,24 @@ struct VideoPlayerView: View {
         prepareScan()
     }
 
+    /// Garde l'image agrandie dans l'écran : on ne peut pas la pousser hors du cadre.
+    private func clampPan() {
+        guard zoom > 1.01 else {
+            pan = .zero
+            return
+        }
+        let size = UIScreen.main.bounds.size
+        let maxX = size.width * (zoom - 1) / 2
+        let maxY = size.height * (zoom - 1) / 2
+        pan = CGSize(width: min(maxX, max(-maxX, pan.width)),
+                     height: min(maxY, max(-maxY, pan.height)))
+    }
+
     /// Prépare l'aperçu d'images et récupère les chapitres déjà trouvés pour cette vidéo.
     private func prepareScan() {
+        zoom = 1
+        zoomStart = 1
+        pan = .zero
         guard let url = video.current?.fileURL else { return }
         preview.prepare(url)
         scenes.load(url)
@@ -360,7 +414,9 @@ struct VideoPlayerView: View {
         showControls(autoHide: false)
         showNotice(L("Génération des sous-titres sur cet iPhone…"))
         AISubtitleGenerator.generate(from: track.fileURL, localeIdentifier: videoSpeechLanguage, progress: { index, count in
-            noticeText = L("Génération des sous-titres… {i}/{n}", ["i": "\(index + 1)", "n": "\(count)"])
+            // Pourcentage plutôt que « 12/190 » : plus parlant sur un film de deux heures.
+            let percent = Int(Double(index + 1) / Double(max(count, 1)) * 100)
+            noticeText = L("Sous-titres : {percent} % du film", ["percent": "\(percent)"])
         }) { result in
             generatingSubtitles = false
             switch result {
@@ -422,6 +478,16 @@ struct VideoPlayerView: View {
                 DragGesture(minimumDistance: 14)
                     .onChanged { value in
                         guard !touchLocked else { return }
+                        // Image agrandie : le glissement la déplace au lieu de changer le son ou l'avance.
+                        if zoom > 1.01 {
+                            if dragKind != 4 {
+                                dragKind = 4
+                                panStart = pan
+                            }
+                            pan = CGSize(width: panStart.width + value.translation.width,
+                                         height: panStart.height + value.translation.height)
+                            return
+                        }
                         if dragKind == 0 {
                             let vertical = abs(value.translation.height) > abs(value.translation.width)
                             guard vertical else {
@@ -458,6 +524,11 @@ struct VideoPlayerView: View {
                         }
                     }
                     .onEnded { _ in
+                        if dragKind == 4 {
+                            clampPan()
+                            dragKind = 0
+                            return
+                        }
                         if dragKind == 2 { DeviceControls.endVolumeGesture() }
                         if dragKind == 3, let target = scrubPreview {
                             video.seek(to: target)
@@ -472,18 +543,32 @@ struct VideoPlayerView: View {
             .simultaneousGesture(
                 MagnificationGesture()
                     .onChanged { scale in
-                        guard !touchLocked, !pinchHandled else { return }
-                        if scale > 1.15 && !video.fill {
-                            pinchHandled = true
-                            withAnimation { video.fill = true }
-                            showNotice(L("Plein écran"))
-                        } else if scale < 0.87 && video.fill {
-                            pinchHandled = true
-                            withAnimation { video.fill = false }
-                            showNotice(L("Image entière"))
+                        guard !touchLocked else { return }
+                        // Écarter les doigts agrandit l'image ; les rapprocher sous 1 revient au normal.
+                        let wanted = min(4, max(1, zoomStart * scale))
+                        if zoom == 1 && zoomStart == 1 && scale < 0.87 && video.fill {
+                            if !pinchHandled {
+                                pinchHandled = true
+                                withAnimation { video.fill = false }
+                                showNotice(L("Image entière"))
+                            }
+                            return
                         }
+                        zoom = wanted
+                        if wanted <= 1.01 { pan = .zero }
                     }
-                    .onEnded { _ in pinchHandled = false }
+                    .onEnded { _ in
+                        pinchHandled = false
+                        zoomStart = zoom
+                        if zoom <= 1.01 {
+                            zoom = 1
+                            zoomStart = 1
+                            pan = .zero
+                        } else {
+                            showNotice(L("Agrandissement ×{value}", ["value": String(format: "%.1f", Double(zoom))]))
+                        }
+                        clampPan()
+                    }
             )
     }
 
@@ -1033,6 +1118,19 @@ struct VideoPlayerView: View {
                         Text(L("Les deux langues s'affichent l'une sous l'autre : pratique pour apprendre, ou pour vérifier une traduction."))
                     }
                 }
+                Section(L("Mode nuit")) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Label(L("Assombrir l'image"), systemImage: "moon.fill")
+                            Spacer()
+                            Text(nightLevel < 0.02 ? L("Désactivé") : L("{percent} %", ["percent": "\(Int(nightLevel * 100))"]))
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(value: $nightLevel, in: 0...0.8, step: 0.05)
+                    }
+                } footer: {
+                    Text(L("Va plus loin que la luminosité minimale de l'iPhone, pour regarder dans le noir sans être ébloui."))
+                }
                 Section(L("Apparence")) {
                     Picker(L("Taille du texte"), selection: $subtitleSize) {
                         ForEach([0, 1, 2, 3, 4], id: \.self) { size in Text(sizeName(size)).tag(size) }
@@ -1085,6 +1183,14 @@ struct VideoPlayerView: View {
                               systemImage: "waveform.badge.magnifyingglass")
                     }
                     .disabled(detectingLanguage || generatingSubtitles)
+                    if generatingSubtitles {
+                        Button(role: .destructive) {
+                            AISubtitleGenerator.stop()
+                            showNotice(L("Arrêt demandé : les sous-titres déjà transcrits seront gardés."))
+                        } label: {
+                            Label(L("Arrêter et garder ce qui est fait"), systemImage: "stop.circle")
+                        }
+                    }
                     Button { generateSubtitles() } label: {
                         Label(generatingSubtitles ? L("Génération des sous-titres…") : L("Générer les sous-titres"), systemImage: "waveform.and.mic")
                     }

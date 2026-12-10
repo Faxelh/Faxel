@@ -1,13 +1,56 @@
 import AVFoundation
 import Speech
+import UIKit
 
 /// Transcription locale du système, exécutée sur l'appareil quand iOS la prend en charge.
 enum AISubtitleGenerator {
-    private struct CuePart {
+    private struct CuePart: Codable {
         let start: Double
         let duration: Double
         let text: String
     }
+
+    /// Travail déjà fait sur une vidéo : on peut reprendre là où on s'était arrêté.
+    private struct Saved: Codable {
+        var nextIndex: Int
+        var parts: [CuePart]
+    }
+
+    private static func storeURL(for url: URL) -> URL {
+        var hash: UInt64 = 1469598103934665603
+        for byte in Array(url.path.utf8) { hash = (hash ^ UInt64(byte)) &* 1099511628211 }
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Faxel/subtitles", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appendingPathComponent("\(hash).json")
+    }
+
+    private static func loadSaved(_ url: URL) -> Saved {
+        guard let data = try? Data(contentsOf: storeURL(for: url)),
+              let saved = try? JSONDecoder().decode(Saved.self, from: data) else {
+            return Saved(nextIndex: 0, parts: [])
+        }
+        return saved
+    }
+
+    private static func save(_ saved: Saved, for url: URL) {
+        guard let data = try? JSONEncoder().encode(saved) else { return }
+        try? data.write(to: storeURL(for: url), options: .atomic)
+    }
+
+    /// Oublie le travail en cours sur cette vidéo (pour tout refaire depuis le début).
+    static func forget(_ url: URL) {
+        try? FileManager.default.removeItem(at: storeURL(for: url))
+    }
+
+    /// Arrête la génération en cours ; ce qui est déjà transcrit est gardé.
+    static func stop() {
+        cancelled = true
+    }
+
+    private static var cancelled = false
+    /// Vrai pendant une génération (pour ne pas en lancer deux).
+    static var isRunning: Bool { running }
     private struct AudioChunk {
         let url: URL
         let offset: Double
@@ -38,9 +81,26 @@ enum AISubtitleGenerator {
                          completion: @escaping (Result<URL, Error>) -> Void) {
         guard !running else { return }
         running = true
+        cancelled = false
+        // L'écran peut rester allumé et l'app continue un moment en arrière-plan :
+        // une transcription de film dure longtemps, elle ne doit pas s'arrêter toute seule.
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
+        var task = UIBackgroundTaskIdentifier.invalid
+        DispatchQueue.main.async {
+            task = UIApplication.shared.beginBackgroundTask(withName: "faxel-subtitles") {
+                AISubtitleGenerator.stop()
+            }
+        }
         let finish: (Result<URL, Error>) -> Void = { result in
             DispatchQueue.main.async {
                 running = false
+                UIApplication.shared.isIdleTimerDisabled = false
+                if task != .invalid {
+                    UIApplication.shared.endBackgroundTask(task)
+                    task = .invalid
+                }
                 completion(result)
             }
         }
@@ -63,8 +123,12 @@ enum AISubtitleGenerator {
                 }
                 let step = segmentLength - overlap
                 let count = max(1, Int(((duration - overlap) / step).rounded(.up)))
-                process(asset: asset, recognizer: recognizer, total: duration, count: count, index: 0,
-                        parts: [], lastError: nil, retried: false, progress: progress, finish: finish)
+                // Reprise : on repart du segment où la dernière tentative s'était arrêtée.
+                let saved = loadSaved(videoURL)
+                let start = saved.nextIndex < count ? saved.nextIndex : 0
+                process(asset: asset, source: videoURL, recognizer: recognizer, total: duration, count: count,
+                        index: start, parts: start > 0 ? saved.parts : [], lastError: nil, retried: false,
+                        progress: progress, finish: finish)
             }
         }
     }
@@ -75,15 +139,24 @@ enum AISubtitleGenerator {
     /// Les segments se chevauchent : un mot coupé en deux à la jointure est quand même reconnu.
     private static let overlap = 3.0
 
-    private static func process(asset: AVAsset, recognizer: SFSpeechRecognizer, total: Double, count: Int, index: Int,
-                                parts: [CuePart], lastError: Error?, retried: Bool, progress: ((Int, Int) -> Void)?,
+    private static func process(asset: AVAsset, source: URL, recognizer: SFSpeechRecognizer, total: Double,
+                                count: Int, index: Int, parts: [CuePart], lastError: Error?, retried: Bool,
+                                progress: ((Int, Int) -> Void)?,
                                 finish: @escaping (Result<URL, Error>) -> Void) {
+        // Arrêt demandé : on garde ce qui est déjà transcrit et on écrit les sous-titres.
+        if cancelled, !parts.isEmpty {
+            save(Saved(nextIndex: index, parts: parts), for: source)
+            writeSubtitles(parts, chunks: [], completion: finish)
+            return
+        }
         guard index < count else {
             if parts.isEmpty {
                 // « Aucune parole détectée » (code 1110 de Speech) : message clair plutôt que l'erreur système.
                 let code = (lastError as NSError?)?.code
                 finish(.failure(lastError == nil || code == 1110 ? Failure.noSpeech : lastError!))
             } else {
+                // Terminé : on efface la reprise, le fichier de sous-titres suffit.
+                forget(source)
                 writeSubtitles(parts, chunks: [], completion: finish)
             }
             return
@@ -95,9 +168,13 @@ enum AISubtitleGenerator {
         let keepFrom = index == 0 ? 0 : start + overlap / 2
         func next(_ more: [CuePart], _ error: Error?) {
             let kept = more.filter { $0.start >= keepFrom && !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }
+            let all = parts + kept
+            // On note l'avancement après chaque segment : rien n'est perdu si on coupe.
+            save(Saved(nextIndex: index + 1, parts: all), for: source)
             queue.async {
-                process(asset: asset, recognizer: recognizer, total: total, count: count, index: index + 1,
-                        parts: parts + kept, lastError: error ?? lastError, retried: false, progress: progress, finish: finish)
+                process(asset: asset, source: source, recognizer: recognizer, total: total, count: count,
+                        index: index + 1, parts: all, lastError: error ?? lastError, retried: false,
+                        progress: progress, finish: finish)
             }
         }
         /// Un segment qui échoue (sauf s'il est muet) est retenté une fois avant d'être abandonné.
@@ -105,8 +182,9 @@ enum AISubtitleGenerator {
             let code = (error as NSError?)?.code
             if !retried, error != nil, code != 1110 {
                 queue.asyncAfter(deadline: .now() + 0.6) {
-                    process(asset: asset, recognizer: recognizer, total: total, count: count, index: index,
-                            parts: parts, lastError: lastError, retried: true, progress: progress, finish: finish)
+                    process(asset: asset, source: source, recognizer: recognizer, total: total, count: count,
+                            index: index, parts: parts, lastError: lastError, retried: true,
+                            progress: progress, finish: finish)
                 }
             } else {
                 next([], error)
@@ -180,13 +258,21 @@ enum AISubtitleGenerator {
     }
 
     private static func writeSubtitles(_ parts: [CuePart], chunks: [AudioChunk], completion: @escaping (Result<URL, Error>) -> Void) {
-        let ordered = parts.sorted { $0.start < $1.start }
+        let ordered = punctuate(parts.sorted { $0.start < $1.start })
         let groups = subtitleGroups(ordered)
         var blocks: [String] = []
         for (index, group) in groups.enumerated() {
             let first = group[0]
             let last = group[group.count - 1]
-            let text = wrap(group.map(\.text).joined(separator: " "))
+            var line = group.map(\.text).joined(separator: " ")
+            // Un long silence avant cette réplique : très souvent, c'est quelqu'un d'autre
+            // qui parle. On met un tiret, comme dans les sous-titres de cinéma.
+            if index > 0 {
+                let previous = groups[index - 1]
+                let last = previous[previous.count - 1]
+                if first.start - (last.start + last.duration) > 1.2 { line = "- " + line }
+            }
+            let text = wrap(line)
             guard !text.isEmpty else { continue }
             // Au moins 1 seconde à l'écran, et jamais par-dessus le sous-titre suivant.
             var end = max(last.start + max(last.duration, 0.3), first.start + 1.0)
@@ -206,6 +292,36 @@ enum AISubtitleGenerator {
             cleanup(chunks)
             DispatchQueue.main.async { completion(.failure(error)) }
         }
+    }
+
+    /// Ajoute la ponctuation quand la reconnaissance n'en met pas (c'est le cas hors ligne
+    /// dans plusieurs langues) : point après un vrai silence, virgule après une courte pause,
+    /// et majuscule en début de phrase.
+    private static func punctuate(_ parts: [CuePart]) -> [CuePart] {
+        let already = parts.contains { $0.text.rangeOfCharacter(from: CharacterSet(charactersIn: ".!?,")) != nil }
+        if already { return parts }
+        var out: [CuePart] = []
+        var startsSentence = true
+        for (index, part) in parts.enumerated() {
+            var text = part.text
+            if startsSentence, let first = text.first {
+                text = first.uppercased() + text.dropFirst()
+            }
+            startsSentence = false
+            if index + 1 < parts.count {
+                let gap = parts[index + 1].start - (part.start + part.duration)
+                if gap > 0.75 {
+                    text += "."
+                    startsSentence = true
+                } else if gap > 0.35 {
+                    text += ","
+                }
+            } else {
+                text += "."
+            }
+            out.append(CuePart(start: part.start, duration: part.duration, text: text))
+        }
+        return out
     }
 
     /// Coupe à la fin des phrases, aux silences, et avant que la ligne ne devienne trop longue.

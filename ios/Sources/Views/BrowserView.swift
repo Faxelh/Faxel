@@ -87,6 +87,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
     @Published private(set) var canGoForward = false
     @Published private(set) var loading = false
     @Published private(set) var progress: Double = 0
+    /// Navigation privée : rien n'est gardé (ni historique, ni cookies, ni cache).
+    @Published private(set) var privateMode = false
     @Published private(set) var history: [BrowserEntry] = BrowserModel.loadEntries("browserHistory")
     @Published private(set) var bookmarks: [BrowserEntry] = BrowserModel.loadEntries("browserBookmarks")
     /// Une vidéo vient de démarrer : on propose de la télécharger (comme Amerigo).
@@ -409,7 +411,8 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
             configuration = WKWebViewConfiguration()
             configuration.allowsInlineMediaPlayback = true
             configuration.allowsPictureInPictureMediaPlayback = true
-            configuration.websiteDataStore = .default()
+            configuration.websiteDataStore = privateMode ? .nonPersistent() : .default()
+            WebShield.apply(to: configuration)
             let script = WKUserScript(source: BrowserModel.touchFix, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
             configuration.userContentController.addUserScript(script)
             let frameFix = WKUserScript(source: BrowserModel.videoFrameFix, injectionTime: .atDocumentEnd, forMainFrameOnly: true)
@@ -654,6 +657,40 @@ final class BrowserModel: NSObject, ObservableObject, WKNavigationDelegate, WKUI
         saveEntries()
     }
 
+    /// Passe en navigation privée (ou en revient) : les onglets repartent à neuf.
+    func setPrivateMode(_ on: Bool) {
+        guard privateMode != on else { return }
+        privateMode = on
+        let addresses = tabs.map { $0.webView.url?.absoluteString ?? "" }
+        for tab in tabs { tab.webView.stopLoading() }
+        tabs = []
+        for address in addresses {
+            let tab = BrowserTab(webView: makeWebView())
+            tabs.append(tab)
+            if !address.isEmpty, let url = URL(string: address) { tab.webView.load(URLRequest(url: url)) }
+        }
+        if tabs.isEmpty { newTab() }
+        currentIndex = min(currentIndex, max(0, tabs.count - 1))
+        bind()
+    }
+
+    /// Remet le bouclier à jour sur les pages ouvertes (après avoir changé le réglage).
+    func refreshShield() {
+        for tab in tabs {
+            WebShield.apply(to: tab.webView.configuration) {
+                tab.webView.reload()
+            }
+        }
+    }
+
+    /// Efface cookies, caches et stockage laissés par les sites, plus l'historique.
+    func clearSiteData(completion: @escaping () -> Void) {
+        WebShield.clearSiteData { [weak self] in
+            self?.clearHistory()
+            completion()
+        }
+    }
+
     /// Les sites les plus visités (par domaine).
     var mostVisited: [BrowserEntry] {
         var byHost: [String: BrowserEntry] = [:]
@@ -873,6 +910,7 @@ struct WebViewContainer: UIViewRepresentable {
 /// Navigateur intégré (façon Amerigo) : onglets, signets, historique, sites les
 /// plus visités ; le bouton envoie la vidéo affichée à Faxel.
 struct BrowserView: View {
+    @AppStorage("blockAds") private var blockAds = true
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var browser: BrowserModel
     @Environment(\.dismiss) private var dismiss
@@ -1245,6 +1283,25 @@ struct BrowserView: View {
                     browser.close(browser.currentTab.id)
                 } label: {
                     Label(L("Fermer cet onglet"), systemImage: "xmark")
+                }
+                Divider()
+                Button {
+                    browser.setPrivateMode(!browser.privateMode)
+                } label: {
+                    Label(browser.privateMode ? L("Quitter la navigation privée") : L("Navigation privée"),
+                          systemImage: browser.privateMode ? "eye" : "eye.slash")
+                }
+                Button {
+                    blockAds.toggle()
+                    browser.refreshShield()
+                } label: {
+                    Label(blockAds ? L("Ne plus bloquer les pubs") : L("Bloquer les pubs et les traqueurs"),
+                          systemImage: blockAds ? "shield.slash" : "shield.lefthalf.filled")
+                }
+                Button(role: .destructive) {
+                    browser.clearSiteData {}
+                } label: {
+                    Label(L("Effacer les données de navigation"), systemImage: "trash")
                 }
             }
         }
