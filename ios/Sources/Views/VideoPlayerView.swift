@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 
 private enum PlayerPanel: String, Identifiable {
     case subtitles, options, episodes, translation, speed, ai, dubbing
-    case watermark
+    case watermark, chapters, clip
     var id: String { rawValue }
 }
 
@@ -36,6 +36,8 @@ struct VideoPlayerView: View {
     @State private var hud: (icon: String, value: Double, left: Bool)?
     @State private var scrubStart: Double = 0
     @State private var scrubPreview: Double?
+    @StateObject private var preview = FramePreview()
+    @ObservedObject private var scenes = SceneScan.shared
     @State private var snapshotImage: UIImage?
     @State private var dragStart: CGFloat = 0
     @State private var dragKind = 0
@@ -137,6 +139,7 @@ struct VideoPlayerView: View {
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
         .onAppear(perform: start)
+        .onChange(of: video.current?.id) { _ in prepareScan() }
         .onChange(of: session.id) { _ in start() }
         .onDisappear(perform: finish)
         .onChange(of: video.notice) { text in
@@ -191,6 +194,13 @@ struct VideoPlayerView: View {
                     }
                 case .watermark:
                     if let track = video.current { WatermarkView(track: track).environmentObject(model) }
+                case .chapters:
+                    chaptersPage
+                case .clip:
+                    if let track = video.current {
+                        ClipView(track: track, start: video.currentTime)
+                            .environmentObject(model)
+                    }
                 }
             }
             .presentationDetents([.medium, .large])
@@ -239,6 +249,14 @@ struct VideoPlayerView: View {
         }
         autoRotate()
         scheduleHide()
+        prepareScan()
+    }
+
+    /// Prépare l'aperçu d'images et récupère les chapitres déjà trouvés pour cette vidéo.
+    private func prepareScan() {
+        guard let url = video.current?.fileURL else { return }
+        preview.prepare(url)
+        scenes.load(url)
     }
 
     private func finish() {
@@ -399,7 +417,9 @@ struct VideoPlayerView: View {
                         if dragKind == 3 {
                             let span = min(max(video.duration, 1), 180)
                             let offset = Double(value.translation.width / max(size.width, 1)) * span
-                            scrubPreview = min(max(0, scrubStart + offset), max(video.duration, 0))
+                            let target = min(max(0, scrubStart + offset), max(video.duration, 0))
+                            scrubPreview = target
+                            preview.request(target)
                             return
                         }
                         let delta = -value.translation.height / max(220, size.height * 0.6)
@@ -416,6 +436,7 @@ struct VideoPlayerView: View {
                         if dragKind == 2 { DeviceControls.endVolumeGesture() }
                         if dragKind == 3, let target = scrubPreview {
                             video.seek(to: target)
+                            preview.clear()
                             scheduleHide()
                         }
                         scrubPreview = nil
@@ -484,9 +505,98 @@ struct VideoPlayerView: View {
         .background(Capsule().fill(Color.black.opacity(0.6)))
     }
 
+    /// Petits traits sur la barre : le début de chaque chapitre.
+    private var chapterMarks: some View {
+        GeometryReader { proxy in
+            let total = max(video.duration, 1)
+            ZStack(alignment: .leading) {
+                ForEach(scenes.chapters.dropFirst()) { chapter in
+                    Capsule()
+                        .fill(Color.white.opacity(0.85))
+                        .frame(width: 2, height: 10)
+                        .offset(x: proxy.size.width * CGFloat(min(1, chapter.start / total)))
+                }
+            }
+            .frame(height: proxy.size.height, alignment: .center)
+        }
+        .allowsHitTesting(false)
+    }
+
+    /// Les chapitres trouvés dans la vidéo, pour sauter d'une scène à l'autre.
+    private var chaptersPage: some View {
+        let url = video.current?.fileURL
+        return NavigationStack {
+            List {
+                Section {
+                    if scenes.scanning {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ProgressView(value: scenes.progress)
+                            HStack {
+                                Text(L("Repérage des scènes… {percent} %", ["percent": "\(Int(scenes.progress * 100))"]))
+                                    .font(.footnote).foregroundStyle(.secondary)
+                                Spacer()
+                                Button(L("Arrêter")) { scenes.cancel() }
+                                    .font(.footnote.weight(.semibold))
+                            }
+                        }
+                    } else if scenes.chapters.isEmpty {
+                        Button {
+                            if let url = url { scenes.scan(url, duration: video.duration) }
+                        } label: {
+                            Label(L("Trouver les chapitres"), systemImage: "wand.and.stars")
+                        }
+                        .disabled(url == nil || video.duration <= 60)
+                    } else {
+                        Button {
+                            if let url = url {
+                                scenes.forget(url)
+                                scenes.scan(url, duration: video.duration)
+                            }
+                        } label: {
+                            Label(L("Refaire la recherche"), systemImage: "arrow.clockwise")
+                        }
+                    }
+                } footer: {
+                    Text(L("Cinevo repère les changements de scène dans la vidéo et en fait des chapitres. Tout est calculé sur l'iPhone."))
+                }
+                if !scenes.chapters.isEmpty {
+                    Section(L("Chapitres")) {
+                        ForEach(Array(scenes.chapters.enumerated()), id: \.element.id) { offset, chapter in
+                            Button {
+                                video.seek(to: chapter.start)
+                                playerPanel = nil
+                            } label: {
+                                HStack {
+                                    Text(L("Scène {n}", ["n": "\(offset + 1)"]))
+                                        .fontWeight(.semibold)
+                                    Spacer()
+                                    Text(Fmt.clock(chapter.start))
+                                        .font(.system(size: 14).monospacedDigit())
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(L("Chapitres"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
+        }
+    }
+
     private func scrubBubble(_ target: Double) -> some View {
         let delta = target - scrubStart
         return VStack(spacing: 4) {
+            if let image = preview.image {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: 190, maxHeight: 120)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Color.white.opacity(0.35), lineWidth: 1))
+                    .padding(.bottom, 2)
+            }
             Text(Fmt.clock(target))
                 .font(.system(size: 30, weight: .bold).monospacedDigit())
             Text((delta >= 0 ? "+" : "−") + Fmt.clock(abs(delta)))
@@ -1168,6 +1278,13 @@ struct VideoPlayerView: View {
                             video.pause()
                             playerPanel = .watermark
                         } label: { Label(L("Retirer un filigrane…"), systemImage: "wand.and.stars") }
+                        Button {
+                            video.pause()
+                            playerPanel = .clip
+                        } label: { Label(L("Couper un extrait…"), systemImage: "scissors") }
+                        Button {
+                            playerPanel = .chapters
+                        } label: { Label(L("Chapitres"), systemImage: "list.bullet.indent") }
                         if canRepair {
                             Button {
                                 confirmRepair = true
@@ -1407,20 +1524,28 @@ struct VideoPlayerView: View {
                     get: { scrubbing ? scrubValue : min(video.currentTime, max(video.duration, 1)) },
                     set: { value in
                         scrubValue = value
-                        if scrubbing { video.seek(to: value) }
+                        if scrubbing {
+                            video.seek(to: value)
+                            scrubPreview = value
+                            preview.request(value)
+                        }
                     }
                 ), in: 0...max(video.duration, 1), onEditingChanged: { editing in
                     if editing {
                         scrubValue = video.currentTime
                         scrubbing = true
+                        scrubStart = video.currentTime
                         hideWork?.cancel()
                     } else {
                         video.seek(to: scrubValue)
                         scrubbing = false
+                        scrubPreview = nil
+                        preview.clear()
                         scheduleHide()
                     }
                 })
                 .tint(.brand)
+                .overlay(alignment: .leading) { chapterMarks }
                 Text("-" + Fmt.clock(max(0, video.duration - (scrubbing ? scrubValue : video.currentTime))))
                     .frame(minWidth: 50, alignment: .trailing)
             }

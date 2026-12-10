@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-10T14:55:28Z",
+    "titre": "Lecteur vidéo : aperçu en défilant, chapitres et extraits",
+    "items": [
+      {
+        "texte": "Aperçu de l'image : en glissant sur la vidéo ou en déplaçant la barre, l'image de l'endroit visé s'affiche avant de lâcher, comme sur les grandes applications vidéo.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Chapitres automatiques : Cinevo repère les changements de scène de la vidéo et en fait des chapitres. Des repères apparaissent sur la barre et un écran permet de sauter d'une scène à l'autre. Tout est calculé sur l'iPhone et gardé pour la prochaine fois.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Couper un extrait : on choisit le début et la fin sur une bande d'images, puis Cinevo crée une copie de ce passage, à ajouter à l'app Photos ou à partager. La vidéo d'origine n'est pas touchée.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Mémoire : les vignettes et les images d'aperçu ont maintenant une limite de mémoire et sont libérées quand l'iPhone en manque, ce qui évite les fermetures brutales sur les grandes bibliothèques.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T13:54:43Z",
     "titre": "Filigrane : toutes les plateformes, et correction du build iPhone",
     "items": [

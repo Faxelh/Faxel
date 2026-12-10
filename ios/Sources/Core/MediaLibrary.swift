@@ -506,9 +506,21 @@ final class ImageCache {
 
     private init() {
         cache.countLimit = 400
+        // Limite aussi la mémoire occupée : une vignette compte pour sa taille réelle.
+        cache.totalCostLimit = 80 * 1024 * 1024
         folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Faxel/thumbs", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            self?.cache.removeAllObjects()
+        }
+    }
+
+    /// Place occupée par une image en mémoire (pour la limite ci-dessus).
+    private func cost(_ image: UIImage) -> Int {
+        guard let cg = image.cgImage else { return 1 }
+        return max(1, cg.bytesPerRow * cg.height)
     }
 
     private func key(_ url: URL) -> String {
@@ -533,7 +545,7 @@ final class ImageCache {
         let finish: (UIImage?) -> Void = { [weak self] image in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                if let image = image { self.cache.setObject(image, forKey: name as NSString) }
+                if let image = image { self.cache.setObject(image, forKey: name as NSString, cost: self.cost(image)) }
                 let callbacks = self.waiting.removeValue(forKey: name) ?? []
                 for callback in callbacks { callback(image) }
             }
