@@ -66,6 +66,7 @@ fun SettingsScreen() {
     val lang = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-')
     val engine = Engine.settings
     var rescanned by remember { mutableStateOf<Int?>(null) }
+    var iconDialog by remember { mutableStateOf(false) }
     val profilePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             runCatching { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) }
@@ -79,6 +80,8 @@ fun SettingsScreen() {
             Prefs.playerBackground.value = "photo"
         }
     }
+
+    if (iconDialog) AppIconDialog { iconDialog = false }
 
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(Modifier.fillMaxSize().widthIn(max = 720.dp), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -114,6 +117,10 @@ fun SettingsScreen() {
                     }
                 }
             }
+            item {
+                Row2(stringResource(R.string.settings_app_icon), "") { iconDialog = true }
+            }
+
             item { Group(stringResource(R.string.player_appearance)) }
             item { Toggle(stringResource(R.string.player_animations), "", Prefs.playerAnimations.value) { Prefs.playerAnimations.value = it } }
 

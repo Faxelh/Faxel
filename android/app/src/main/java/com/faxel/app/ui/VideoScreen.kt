@@ -22,6 +22,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -90,6 +94,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -112,6 +117,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.faxel.app.MainActivity
 import com.faxel.app.R
+import com.faxel.app.data.Prefs
 import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleTranslator
 import com.faxel.app.playback.VideoState
@@ -156,8 +162,14 @@ fun VideoScreen(onClose: () -> Unit) {
     var notice by remember { mutableStateOf<String?>(null) }
     var watermarkFile by remember { mutableStateOf<File?>(null) }
     var surface by remember { mutableStateOf<View?>(null) }
-    var videoVolume by remember(player) { mutableFloatStateOf(VideoState.volumeLevel) }
+    var videoVolume by remember(player) { mutableFloatStateOf(VideoState.gestureStartVolume()) }
     val episodeListState = rememberLazyListState()
+    // Agrandissement de l'image (1 = normal) et déplacement quand elle est agrandie.
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var panX by remember { mutableFloatStateOf(0f) }
+    var panY by remember { mutableFloatStateOf(0f) }
+    // Mode nuit : assombrit l'image au-delà du minimum de l'appareil.
+    var nightLevel by remember { mutableFloatStateOf(Prefs.videoNight()) }
 
     BackHandler(enabled = !pip) {
         when {
@@ -252,16 +264,53 @@ fun VideoScreen(onClose: () -> Unit) {
                     else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
                 }
             },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                scaleX = zoom
+                scaleY = zoom
+                translationX = panX
+                translationY = panY
+            },
         )
+
+        // Mode nuit : voile noir par-dessus l'image, sans gêner les gestes.
+        if (nightLevel > 0.01f) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = minOf(0.85f, nightLevel))))
+        }
 
         if (!pip) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val widthPx = constraints.maxWidth.toFloat()
                 val heightPx = constraints.maxHeight.toFloat()
+                val maxPan = { z: Float -> Pair(widthPx * (z - 1f) / 2f, heightPx * (z - 1f) / 2f) }
                 Box(
                     Modifier
                         .fillMaxSize()
+                        .pointerInput(locked) {
+                            // Pincer pour agrandir l'image. À un seul doigt, on ne consomme rien :
+                            // la luminosité, le volume et l'avance continuent de fonctionner.
+                            if (locked) return@pointerInput
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val pressed = event.changes.count { it.pressed }
+                                    if (pressed == 0) break
+                                    if (pressed >= 2) {
+                                        zoom = (zoom * event.calculateZoom()).coerceIn(1f, 4f)
+                                        val move = event.calculatePan()
+                                        val (limitX, limitY) = maxPan(zoom)
+                                        panX = (panX + move.x).coerceIn(-limitX, limitX)
+                                        panY = (panY + move.y).coerceIn(-limitY, limitY)
+                                        if (zoom <= 1.01f) {
+                                            zoom = 1f
+                                            panX = 0f
+                                            panY = 0f
+                                        }
+                                        event.changes.forEach { it.consume() }
+                                    }
+                                }
+                            }
+                        }
                         .pointerInput(locked) {
                             detectTapGestures(
                                 onTap = {
@@ -314,9 +363,12 @@ fun VideoScreen(onClose: () -> Unit) {
                                 total += amount
                                 if (kind == 0) {
                                     if (abs(total.x) < 18 && abs(total.y) < 18) return@detectDragGestures
-                                    if (abs(total.y) > abs(total.x)) {
+                                    if (zoom > 1.01f) {
+                                        // Image agrandie : le glissement la déplace.
+                                        kind = 4
+                                    } else if (abs(total.y) > abs(total.x)) {
                                         kind = if (startX < widthPx / 2) 1 else 2
-                                        startLevel = if (kind == 1) currentBrightness(activity) else videoVolume
+                                        startLevel = if (kind == 1) currentBrightness(activity) else VideoState.gestureStartVolume()
                                     } else {
                                         kind = 3
                                         gestureStart = VideoState.player?.currentPosition ?: 0L
@@ -324,6 +376,11 @@ fun VideoScreen(onClose: () -> Unit) {
                                     }
                                 }
                                 when (kind) {
+                                    4 -> {
+                                        val (limitX, limitY) = maxPan(zoom)
+                                        panX = (panX + amount.x).coerceIn(-limitX, limitX)
+                                        panY = (panY + amount.y).coerceIn(-limitY, limitY)
+                                    }
                                     1, 2 -> {
                                         val maxLevel = if (kind == 1) 1f else 2f
                                         val level = (startLevel - total.y / (heightPx * 0.6f) * maxLevel).coerceIn(0f, maxLevel)
@@ -473,7 +530,7 @@ fun VideoScreen(onClose: () -> Unit) {
                     Box {
                         IconButton(onClick = { menu = "more"; show() }) { Icon(Icons.Rounded.MoreVert, null, tint = Color.White) }
                         MoreMenu(
-                            open = menu == "more" || menu == "speed" || menu == "sleep",
+                            open = menu == "more" || menu == "speed" || menu == "sleep" || menu == "night",
                             page = menu ?: "more",
                             onPage = { menu = it },
                             onClose = { menu = null },
@@ -483,6 +540,17 @@ fun VideoScreen(onClose: () -> Unit) {
                             onWatermark = {
                                 VideoState.pause()
                                 watermarkFile = VideoState.current
+                            },
+                            night = nightLevel,
+                            onNight = {
+                                nightLevel = it
+                                Prefs.setVideoNight(it)
+                            },
+                            zoomed = zoom > 1.01f,
+                            onResetZoom = {
+                                zoom = 1f
+                                panX = 0f
+                                panY = 0f
                             },
                         )
                     }
@@ -876,6 +944,10 @@ private fun MoreMenu(
     onClose: () -> Unit,
     onShot: () -> Unit,
     onWatermark: () -> Unit,
+    night: Float,
+    onNight: (Float) -> Unit,
+    zoomed: Boolean,
+    onResetZoom: () -> Unit,
 ) {
     DropdownMenu(
         expanded = open,
@@ -901,6 +973,21 @@ private fun MoreMenu(
                         onClick = { VideoState.setSpeed(value); onClose() },
                     )
                 }
+                DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
+            }
+            "night" -> {
+                Column(Modifier.width(260.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(stringResource(R.string.v_night) + " : " + (night * 100).toInt() + " %",
+                        color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Slider(
+                        value = night,
+                        onValueChange = onNight,
+                        valueRange = 0f..0.85f,
+                        colors = SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent),
+                    )
+                }
+                HorizontalDivider()
+                DropdownMenuItem(text = { Text(stringResource(R.string.v_night_off)) }, onClick = { onNight(0f); onClose() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
             }
             "sleep" -> {
@@ -933,6 +1020,16 @@ private fun MoreMenu(
                     text = { Text(stringResource(R.string.v_sleep) + " : " + sleepText) },
                     onClick = { onPage("sleep") },
                 )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.v_night) + " : " + (night * 100).toInt() + " %") },
+                    onClick = { onPage("night") },
+                )
+                if (zoomed) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.v_zoom_reset)) },
+                        onClick = { onResetZoom(); onClose() },
+                    )
+                }
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_screenshot)) }, onClick = { onClose(); onShot() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.wm_title) + "…") }, onClick = { onClose(); onWatermark() })

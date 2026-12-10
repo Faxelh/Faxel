@@ -274,4 +274,26 @@
     <string name="wm_band_bottom">Нижняя плашка</string>
     <string name="wm_center">Центр</string>
     <string name="wm_four_corners">Все четыре угла</string>
+    <string name="v_night">Ночной режим</string>
+    <string name="v_night_off">Выключить ночной режим</string>
+    <string name="v_zoom_reset">Вернуть обычный размер</string>
+    <string name="settings_app_icon">Значок приложения</string>
+    <string name="icon_hint">Android не может переименовать значок установленного приложения: значок меняется на главном экране, иногда через несколько секунд.</string>
+    <string name="icon_original">Оригинал</string>
+    <string name="icon_bleu">Синий</string>
+    <string name="icon_degrade">Градиент</string>
+    <string name="icon_halo">Ореол</string>
+    <string name="icon_contour">Контур</string>
+    <string name="icon_cercle">Круг</string>
+    <string name="icon_anneau">Кольцо</string>
+    <string name="icon_neon">Неон</string>
+    <string name="icon_pellicule">Плёнка</string>
+    <string name="icon_ondes">Волны</string>
+    <string name="icon_duo">Дуо</string>
+    <string name="icon_corail">Коралл</string>
+    <string name="icon_rose">Розовый</string>
+    <string name="icon_or">Золото</string>
+    <string name="icon_foret">Лес</string>
+    <string name="icon_graphite">Графит</string>
+    <string name="icon_clair">Светлый</string>
 </resources>

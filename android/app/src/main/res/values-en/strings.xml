@@ -274,4 +274,26 @@
     <string name="wm_band_bottom">Bottom banner</string>
     <string name="wm_center">Centre</string>
     <string name="wm_four_corners">All four corners</string>
+    <string name="v_night">Night mode</string>
+    <string name="v_night_off">Turn off night mode</string>
+    <string name="v_zoom_reset">Back to normal size</string>
+    <string name="settings_app_icon">App icon</string>
+    <string name="icon_hint">Android cannot rename an installed app\'s icon: the icon changes on the Home screen, sometimes after a few seconds.</string>
+    <string name="icon_original">Original</string>
+    <string name="icon_bleu">Blue</string>
+    <string name="icon_degrade">Gradient</string>
+    <string name="icon_halo">Halo</string>
+    <string name="icon_contour">Outline</string>
+    <string name="icon_cercle">Circle</string>
+    <string name="icon_anneau">Ring</string>
+    <string name="icon_neon">Neon</string>
+    <string name="icon_pellicule">Film</string>
+    <string name="icon_ondes">Waves</string>
+    <string name="icon_duo">Duo</string>
+    <string name="icon_corail">Coral</string>
+    <string name="icon_rose">Pink</string>
+    <string name="icon_or">Gold</string>
+    <string name="icon_foret">Forest</string>
+    <string name="icon_graphite">Graphite</string>
+    <string name="icon_clair">Light</string>
 </resources>

@@ -60,6 +60,13 @@ object Prefs {
     val dimPlayerBackground = BoolPref("dimPlayerBackground", true)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
 
+    /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
+    fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
+
+    fun setVideoNight(value: Float) {
+        prefs.edit().putFloat("videoNight", value).apply()
+    }
+
     val bookmarks = mutableStateOf<List<WebLink>>(emptyList())
     val history = mutableStateOf<List<WebLink>>(emptyList())
 

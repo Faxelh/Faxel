@@ -1,6 +1,7 @@
 package com.faxel.app.playback
 
 import android.content.Context
+import android.media.AudioManager
 import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
 import android.util.Rational
@@ -218,17 +219,44 @@ object VideoState {
         applyVolumeLevel()
     }
 
-    /** Garder le curseur et le gain audio liés au vrai audio session du lecteur. */
+    /** Geste vertical à droite : on agit sur le volume du téléphone, comme les autres lecteurs.
+     *  Au-delà de 100 %, le volume du téléphone reste au maximum et on amplifie le son. */
     fun applyVolumeLevelFromGesture(level: Float) {
-        volumeLevel = level.coerceIn(0.25f, 2f)
+        volumeLevel = level.coerceIn(0f, 2f)
+        setDeviceVolume(volumeLevel.coerceAtMost(1f))
         applyVolumeLevel()
+    }
+
+    /** Le vrai volume du téléphone (flux multimédia), de 0 à 1. */
+    private fun setDeviceVolume(fraction: Float) {
+        if (!::appContext.isInitialized) return
+        val manager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        runCatching {
+            val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            val index = Math.round(fraction.coerceIn(0f, 1f) * max)
+            manager.setStreamVolume(AudioManager.STREAM_MUSIC, index, 0)
+        }
+    }
+
+    /** Niveau de départ du geste : le volume du téléphone, ou le niveau amplifié en cours. */
+    fun gestureStartVolume(): Float = if (volumeLevel > 1f) volumeLevel else deviceVolumeFraction()
+
+    /** Volume du téléphone au moment où l'on pose le doigt (0 à 1). */
+    fun deviceVolumeFraction(): Float {
+        if (!::appContext.isInitialized) return volumeLevel.coerceAtMost(1f)
+        val manager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            ?: return volumeLevel.coerceAtMost(1f)
+        val max = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        if (max <= 0) return volumeLevel.coerceAtMost(1f)
+        return manager.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
     }
 
     fun refreshVolume() = applyVolumeLevel()
 
     private fun applyVolumeLevel() {
-        // Pendant le doublage, la voix d'origine reste coupée.
-        player?.volume = if (VideoDubber.active) 0f else volumeLevel.coerceAtMost(1f)
+        // Le niveau du geste passe par le volume du téléphone : le lecteur reste à fond,
+        // sinon les deux réglages se multiplieraient et le son deviendrait inaudible.
+        player?.volume = if (VideoDubber.active) 0f else 1f
         val gainMb = if (volumeLevel > 1f) (2000f * log10(volumeLevel)).toInt() else 0
         runCatching {
             volumeEnhancer?.setTargetGain(gainMb)

@@ -276,4 +276,26 @@
     <string name="wm_band_bottom">Bandeau du bas</string>
     <string name="wm_center">Centre</string>
     <string name="wm_four_corners">Les quatre coins</string>
+    <string name="v_night">Mode nuit</string>
+    <string name="v_night_off">Éteindre le mode nuit</string>
+    <string name="v_zoom_reset">Revenir à la taille normale</string>
+    <string name="settings_app_icon">Icône de l\'application</string>
+    <string name="icon_hint">Android ne peut pas renommer l\'icône d\'une app installée : l\'icône change sur l\'écran d\'accueil, parfois après quelques secondes.</string>
+    <string name="icon_original">Original</string>
+    <string name="icon_bleu">Bleu</string>
+    <string name="icon_degrade">Dégradé</string>
+    <string name="icon_halo">Halo</string>
+    <string name="icon_contour">Contour</string>
+    <string name="icon_cercle">Cercle</string>
+    <string name="icon_anneau">Anneau</string>
+    <string name="icon_neon">Néon</string>
+    <string name="icon_pellicule">Pellicule</string>
+    <string name="icon_ondes">Ondes</string>
+    <string name="icon_duo">Duo</string>
+    <string name="icon_corail">Corail</string>
+    <string name="icon_rose">Rose</string>
+    <string name="icon_or">Or</string>
+    <string name="icon_foret">Forêt</string>
+    <string name="icon_graphite">Graphite</string>
+    <string name="icon_clair">Clair</string>
 </resources>

@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-10T21:05:45Z",
+    "titre": "Android : volume et icônes",
+    "items": [
+      {
+        "texte": "Lecteur : le geste vertical à droite agit maintenant sur le volume du téléphone, comme les autres lecteurs ; au-delà de 100 %, le son est amplifié.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "Réglages › Icône de l'application : 17 icônes au choix, les mêmes que sur iPhone.",
+        "plateforme": "Android"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T20:48:05Z",
     "titre": "Nouvelles icônes Cinevo",
     "items": [
