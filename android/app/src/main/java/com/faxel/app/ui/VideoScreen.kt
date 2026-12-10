@@ -236,7 +236,7 @@ fun VideoScreen(onClose: () -> Unit) {
                             stringResource(R.string.v_chapter_line, number + 1, formatMs(at)),
                             color = Color.White,
                             modifier = Modifier.fillMaxWidth()
-                                .clickable { VideoState.seekTo(at); chaptersOpen = false; show() }
+                                .clickable { VideoState.seekTo(at); chaptersOpen = false }
                                 .padding(vertical = 10.dp),
                         )
                     }
