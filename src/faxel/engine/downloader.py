@@ -186,8 +186,8 @@ def _video_result(info, real_url):
         "uploader": info.get("uploader") or info.get("channel") or "",
         "thumbnail": _thumbnail(info), "duration": info.get("duration"),
         "qualities": formats.qualities_from_formats(fmts),
-        "audio_ok": formats.choose(fmts, "audio") is not None,
-        "video_ok": formats.choose(fmts, "video") is not None,
+        "audio_ok": formats.choose(fmts, "audio") is not None or formats.choose(fmts, "audio", relaxed=True) is not None,
+        "video_ok": formats.choose(fmts, "video") is not None or formats.choose(fmts, "video", relaxed=True) is not None,
         "platform": detected_platform,
         "view_count": info.get("view_count"),
     }
@@ -810,6 +810,11 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
 
     plan = formats.choose(info.get("formats") or [info], media_type, quality)
     if plan is None:
+        # Aucun format « iPhone » : on tente un fichier complet tel quel (WebM…) plutôt que d'échouer.
+        plan = formats.choose(info.get("formats") or [info], media_type, quality, relaxed=True)
+        if plan is not None:
+            log.info("Format hors liste utilisé : %s", (plan.get("video") or plan.get("audio") or {}).get("format_id"))
+    if plan is None:
         raise FaxelError("faxel:noformat")
     if want_better and media_type == "video" and plan.get("video"):
         wanted = formats.height_from_quality(quality) or 1080
@@ -858,6 +863,11 @@ def _download_once(job, emit, stop, history, real_url, settings, work_dir, clien
                     raise FaxelError("faxel:container")
             target = os.path.join(folder, stem + ".mp4")
             mp4mux.merge(files["video"], files["audio"], target, cancel=stop)
+        elif mode == "single" and plan.get("raw") and not mp4mux.is_mp4(files["video"]):
+            # Fichier gardé dans son format d'origine (WebM, MKV…) : lisible par Faxel sur Android et sur iPhone récent.
+            ext = os.path.splitext(files["video"])[1] or ".mp4"
+            target = os.path.join(folder, stem + ext)
+            shutil.move(files["video"], target)
         elif mode == "single":
             target = _finalize_single(files["video"], os.path.join(folder, stem + ".mp4"), stop, emit)
         elif mode == "audio":

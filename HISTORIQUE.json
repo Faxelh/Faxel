@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-10T08:15:42Z",
+    "titre": "Moins d'échecs « format non disponible » et navigateur plus dégagé",
+    "items": [
+      {
+        "texte": "Analyse et téléchargement : quand une vidéo n'a aucun format lisible habituellement (WebM/VP9 seulement), Faxel prend maintenant un fichier complet tel quel au lieu d'échouer avec « format demandé non disponible »; la qualité demandée est approchée au mieux"
+      },
+      {
+        "texte": "Navigateur : le bouton Télécharger devient une pastille flottante sur le bord gauche, la page (reel, vidéo) garde toute sa hauteur avec le nom du compte et la légende",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T07:03:03Z",
     "titre": "Téléchargements de liens directs, clavier et actualisation",
     "items": [

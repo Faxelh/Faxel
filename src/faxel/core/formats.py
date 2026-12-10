@@ -172,13 +172,15 @@ def is_watermarked(fmt):
     return False
 
 
-def choose(formats, media_type, quality=BEST):
+def choose(formats, media_type, quality=BEST, relaxed=False):
     """
     Plan de téléchargement :
       {"mode": "merge"|"single"|"audio"|"extract_audio", "video": fmt|None, "audio": fmt|None}
     ou None si aucun format compatible.
     """
     formats = [f for f in (formats or []) if isinstance(f, dict)]
+    if relaxed:
+        return _choose_relaxed(formats, media_type, quality)
     audios = sorted(audio_candidates(formats), key=_audio_key, reverse=True)
     videos = video_candidates(formats)
     # TikTok (et autres) : la version sans filigrane passe toujours avant celle avec le logo.
@@ -215,9 +217,32 @@ def choose(formats, media_type, quality=BEST):
     return None
 
 
+def _choose_relaxed(formats, media_type, quality):
+    """Dernier recours quand aucun format « iPhone » n'existe (VP9/WebM seulement, par exemple) :
+    on prend un fichier https complet tel quel, sans le convertir. La qualité demandée est
+    approchée au mieux au lieu d'échouer avec « format non disponible »."""
+    ok = [f for f in formats if not f.get("has_drm") and _protocol_score(f) >= 2]
+    if media_type == "audio":
+        audios = sorted([f for f in ok if has_audio(f) and not has_video(f)], key=_audio_key, reverse=True)
+        if audios:
+            return {"mode": "audio", "video": None, "audio": audios[0], "raw": True}
+        return None
+    combined = [f for f in ok if has_video(f) and has_audio(f)]
+    if not combined:
+        return None
+    max_height = None if quality in (None, "", BEST) else height_from_quality(quality)
+    combined = _limit(combined, max_height)
+    best = max(combined, key=lambda f: (_height(f), _number(f.get("tbr") or f.get("vbr"))))
+    return {"mode": "single", "video": best, "audio": None, "raw": True}
+
+
 def qualities_from_formats(formats):
     """Qualités réellement téléchargeables sur le téléphone pour CETTE vidéo."""
     heights = {_height(f) for f in video_candidates(formats) if _height(f)}
+    if not heights:
+        # Aucun format « iPhone » : les qualités du dernier recours (fichiers complets https).
+        heights = {_height(f) for f in formats or [] if isinstance(f, dict) and not f.get("has_drm")
+                   and _protocol_score(f) >= 2 and has_video(f) and has_audio(f) and _height(f)}
     if not heights:
         return [BEST]
     labels = [BEST]

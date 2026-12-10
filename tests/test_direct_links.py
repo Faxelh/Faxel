@@ -16,3 +16,14 @@ def test_nom_du_lien_direct():
     assert title == "clip" and ext == ".webm"
     title, ext = downloader._direct_name("https://h.org/stream", "audio/mpeg")
     assert ext == ".mp3"
+
+
+def test_format_hors_liste_repris_au_lieu_d_echouer():
+    from faxel.core import formats
+    webm = [{"format_id": "43", "ext": "webm", "vcodec": "vp9", "acodec": "opus", "height": 720,
+             "protocol": "https", "tbr": 900}]
+    assert formats.choose(webm, "video", "1080p") is None          # strict : rien de lisible
+    plan = formats.choose(webm, "video", "1080p", relaxed=True)    # relâché : on le prend
+    assert plan and plan["mode"] == "single" and plan["video"]["format_id"] == "43"
+    assert formats.choose([{"ext": "webm", "vcodec": "vp9", "acodec": "none", "height": 720,
+                            "protocol": "https"}], "video", relaxed=True) is None   # sans son : non

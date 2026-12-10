@@ -846,8 +846,12 @@ struct BrowserView: View {
                 }
             }
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: browser.mediaPrompt)
+            .overlay(alignment: .leading) {
+                // Le bouton flotte sur le bord gauche : la page (reel, vidéo) garde toute sa hauteur,
+                // nom du compte et légende compris.
+                if !editing { floatingDownload }
+            }
             if !editing {
-                downloadBar
                 toolbar
             }
         }
@@ -1067,6 +1071,37 @@ struct BrowserView: View {
     }
 
     // MARK: Téléchargement et barre d'outils
+
+    private var floatingDownload: some View {
+        let active = jobStore.jobs.filter { $0.active }.count
+        return Button {
+            downloadPage()
+        } label: {
+            ZStack {
+                Circle().fill(Color.brand)
+                    .shadow(color: .black.opacity(0.35), radius: 8, y: 3)
+                Image(systemName: "arrow.down.to.line")
+                    .font(.system(size: 19, weight: .bold))
+                    .foregroundColor(.white)
+            }
+            .frame(width: 50, height: 50)
+            .overlay(alignment: .topTrailing) {
+                if active > 0 {
+                    Text("\(active)")
+                        .font(.system(size: 11, weight: .bold).monospacedDigit())
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 18, minHeight: 18)
+                        .background(Color.red, in: Capsule())
+                        .offset(x: 4, y: -4)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 10)
+        .opacity(0.92)
+        .accessibilityLabel(L("Télécharger cette vidéo"))
+    }
 
     private var downloadBar: some View {
         let active = jobStore.jobs.filter { $0.active }.count
