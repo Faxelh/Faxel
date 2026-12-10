@@ -25,14 +25,342 @@ extension View {
     func watermarkEditor(_ model: AppModel) -> some View { modifier(WatermarkPresenter(model: model)) }
 }
 
-/// Une zone à flouter, en proportions de l'image (0…1, origine en haut à gauche).
-struct WatermarkZone: Identifiable, Equatable {
-    let id = UUID()
-    var rect: CGRect
+// MARK: - Modèle
+
+/// Comment la zone est traitée.
+enum WatermarkMode: String, CaseIterable, Identifiable {
+    case erase, blur, pixelate
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .erase: return L("Effacer")
+        case .blur: return L("Flou")
+        case .pixelate: return L("Pixels")
+        }
+    }
 }
 
-/// Crée une copie de la vidéo où les zones choisies (logo, filigrane, texte) sont floutées
-/// ou pixellisées sur toute la durée. L'original n'est pas modifié.
+/// Une zone à traiter, en proportions de l'image (0…1, origine en haut à gauche),
+/// éventuellement limitée à une plage de temps (le logo TikTok change de coin pendant la vidéo).
+struct WatermarkZone: Identifiable, Equatable {
+    let id: UUID
+    var rect: CGRect
+    var start: Double?
+    var end: Double?
+
+    init(id: UUID = UUID(), rect: CGRect, start: Double? = nil, end: Double? = nil) {
+        self.id = id
+        self.rect = rect
+        self.start = start
+        self.end = end
+    }
+
+    /// Vrai si la zone s'applique à cet instant de la vidéo.
+    func isActive(at time: Double) -> Bool {
+        (start ?? -1) <= time && time <= (end ?? Double.greatestFiniteMagnitude)
+    }
+}
+
+// MARK: - Traitement de l'image (aperçu et export)
+
+/// Le même traitement sert à l'aperçu et à l'export : ce qu'on voit est ce qu'on obtient.
+enum WatermarkFilter {
+    static func apply(to image: CIImage, zones: [WatermarkZone], mode: WatermarkMode,
+                      strength: Double, at time: Double) -> CIImage {
+        let extent = image.extent
+        guard extent.width > 4, extent.height > 4 else { return image }
+        let side = Double(max(extent.width, extent.height))
+        var output = image
+        for zone in zones where zone.isActive(at: time) {
+            let margin = CGFloat(side * 0.008)
+            let box = pixelArea(zone.rect, extent: extent)
+                .insetBy(dx: -margin, dy: -margin)
+                .intersection(extent)
+            guard box.width > 4, box.height > 4 else { continue }
+            // Bord adouci : la zone se fond dans l'image au lieu de laisser un rectangle net.
+            let feather = max(2, min(min(box.width, box.height) * 0.15, CGFloat(side * 0.02)))
+            let core = box.insetBy(dx: -feather, dy: -feather)
+            let outer = core.insetBy(dx: -feather * 2, dy: -feather * 2).intersection(extent)
+            let patch: CIImage
+            switch mode {
+            case .erase: patch = erasePatch(output, box: box, extent: extent, side: side, strength: strength)
+            case .blur: patch = blurPatch(output, side: side, strength: strength)
+            case .pixelate: patch = pixelatePatch(output, box: box, side: side, strength: strength)
+            }
+            let soft = CIImage(color: .white)
+                .cropped(to: core)
+                .applyingGaussianBlur(sigma: Double(feather) * 0.5)
+                .cropped(to: outer)
+            let filter = CIFilter.blendWithMask()
+            filter.inputImage = patch.cropped(to: outer)
+            filter.backgroundImage = output
+            filter.maskImage = soft
+            output = (filter.outputImage ?? output).cropped(to: extent)
+        }
+        return output.cropped(to: extent)
+    }
+
+    private static func pixelArea(_ rect: CGRect, extent: CGRect) -> CGRect {
+        CGRect(
+            x: extent.minX + rect.minX * extent.width,
+            y: extent.minY + (1 - rect.maxY) * extent.height,
+            width: rect.width * extent.width,
+            height: rect.height * extent.height
+        )
+    }
+
+    /// « Effacer » : recopie la bande voisine (au-dessus, en dessous ou à côté) sur le logo,
+    /// puis l'adoucit. Le logo disparaît vraiment, au lieu de rester en ombre floue.
+    private static func erasePatch(_ image: CIImage, box: CGRect, extent: CGRect,
+                                   side: Double, strength: Double) -> CIImage {
+        let gap = CGFloat(side * 0.004)
+        var dx: CGFloat = 0
+        var dy: CGFloat = 0
+        if box.height > box.width * 1.6 {
+            // Zone haute et étroite : on copie ce qui est à côté.
+            dx = box.midX > extent.midX ? -(box.width + gap) : (box.width + gap)
+        } else {
+            // L'origine est en bas : une zone en haut copie ce qui est dessous, et inversement.
+            dy = box.midY > extent.midY ? -(box.height + gap) : (box.height + gap)
+        }
+        let moved = image.clampedToExtent().transformed(by: CGAffineTransform(translationX: -dx, y: -dy))
+        let sigma = (1.2 + strength * 3.5) * side / 720
+        return moved.applyingGaussianBlur(sigma: sigma)
+    }
+
+    private static func blurPatch(_ image: CIImage, side: Double, strength: Double) -> CIImage {
+        let sigma = (6 + strength * 34) * side / 720
+        return image.clampedToExtent().applyingGaussianBlur(sigma: sigma)
+    }
+
+    private static func pixelatePatch(_ image: CIImage, box: CGRect, side: Double, strength: Double) -> CIImage {
+        let filter = CIFilter.pixellate()
+        filter.inputImage = image.clampedToExtent()
+        filter.center = CGPoint(x: box.midX, y: box.midY)
+        filter.scale = Float(max(6, (4 + strength * 26) * side / 720))
+        return filter.outputImage ?? image
+    }
+}
+
+// MARK: - Détection automatique
+
+struct WatermarkDetection {
+    var zones: [WatermarkZone]
+    var tooStatic: Bool
+}
+
+/// Cherche les logos et textes fixes : des bords nets qui ne bougent pas pendant que le reste de l'image change.
+/// La vidéo est analysée par tranches de quelques secondes, ce qui permet de suivre un logo qui change de coin.
+enum WatermarkDetector {
+    private static let analysisWidth = 128
+
+    static func detect(url: URL, duration: Double) -> WatermarkDetection {
+        guard duration > 0.5 else { return WatermarkDetection(zones: [], tooStatic: false) }
+        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 320, height: 320)
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
+
+        let windows = max(1, min(5, Int(duration / 3)))
+        let perWindow = 8
+        var found: [WatermarkZone] = []
+        var size: (Int, Int)?
+        var previous: [(rect: CGRect, index: Int)] = []
+        var staticWindows = 0
+        var analysed = 0
+
+        for w in 0..<windows {
+            let t0 = duration * Double(w) / Double(windows)
+            let t1 = duration * Double(w + 1) / Double(windows)
+            var frames: [[UInt8]] = []
+            for k in 0..<perWindow {
+                let t = min(t0 + (t1 - t0) * (Double(k) + 0.5) / Double(perWindow), max(0, duration - 0.05))
+                guard let image = try? generator.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) else { continue }
+                if size == nil {
+                    let ratio = Double(image.height) / Double(max(image.width, 1))
+                    size = (analysisWidth, max(8, Int((Double(analysisWidth) * ratio).rounded())))
+                }
+                if let s = size, let gray = grayPixels(image, width: s.0, height: s.1) {
+                    frames.append(gray)
+                }
+            }
+            guard let s = size, frames.count >= 4 else {
+                previous = []
+                continue
+            }
+            analysed += 1
+            let result = analyse(frames: frames, width: s.0, height: s.1)
+            if result.tooStatic { staticWindows += 1 }
+            var current: [(rect: CGRect, index: Int)] = []
+            for rect in result.rects {
+                if let match = previous.first(where: { overlap($0.rect, rect) > 0.5 }) {
+                    // Même logo qu'à la tranche précédente : on prolonge la zone.
+                    found[match.index].end = t1
+                    current.append((rect: rect, index: match.index))
+                } else {
+                    found.append(WatermarkZone(rect: rect, start: t0, end: t1))
+                    current.append((rect: rect, index: found.count - 1))
+                }
+            }
+            previous = current
+        }
+
+        let margin = 0.3
+        let zones: [WatermarkZone] = found.prefix(8).map { zone in
+            var result = zone
+            let s = zone.start ?? 0
+            let e = zone.end ?? duration
+            if s <= 0.01 && e >= duration - 0.01 {
+                result.start = nil
+                result.end = nil
+            } else {
+                result.start = max(0, s - margin)
+                result.end = min(duration, e + margin)
+            }
+            return result
+        }
+        return WatermarkDetection(zones: zones, tooStatic: analysed > 0 && staticWindows == analysed && zones.isEmpty)
+    }
+
+    private static func grayPixels(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {
+        var data = [UInt8](repeating: 0, count: width * height)
+        let drawn: Bool = data.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(
+                data: buffer.baseAddress,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        return drawn ? data : nil
+    }
+
+    /// Zones candidates d'une tranche de vidéo (en proportions de l'image).
+    private static func analyse(frames: [[UInt8]], width w: Int, height h: Int) -> (rects: [CGRect], tooStatic: Bool) {
+        let n = w * h
+        let count = Float(frames.count)
+        var mean = [Float](repeating: 0, count: n)
+        for frame in frames {
+            for i in 0..<n { mean[i] += Float(frame[i]) }
+        }
+        for i in 0..<n { mean[i] /= count }
+
+        // Pixels qui ne bougent presque pas pendant la tranche.
+        var stable = [Bool](repeating: false, count: n)
+        var stableCount = 0
+        for i in 0..<n {
+            var variance: Float = 0
+            for frame in frames {
+                let d = Float(frame[i]) - mean[i]
+                variance += d * d
+            }
+            if (variance / count).squareRoot() < 5 {
+                stable[i] = true
+                stableCount += 1
+            }
+        }
+        // Presque tout est fixe (plan fixe, écran statique) : impossible de distinguer un logo.
+        if Double(stableCount) > 0.6 * Double(n) { return ([], true) }
+
+        // Bords nets et fixes, près des côtés de l'image (là où se mettent les logos).
+        var candidate = [Bool](repeating: false, count: n)
+        if w > 3, h > 3 {
+            for y in 1..<(h - 1) {
+                for x in 1..<(w - 1) {
+                    let i = y * w + x
+                    guard stable[i] else { continue }
+                    let gradient = abs(mean[i + 1] - mean[i - 1]) + abs(mean[i + w] - mean[i - w])
+                    guard gradient > 16 else { continue }
+                    let nx = Double(x) / Double(w)
+                    let ny = Double(y) / Double(h)
+                    if nx < 0.34 || nx > 0.66 || ny < 0.2 || ny > 0.8 { candidate[i] = true }
+                }
+            }
+        }
+
+        // On épaissit pour relier les lettres d'un même texte, puis on isole les groupes.
+        var grown = candidate
+        for _ in 0..<3 { grown = dilate(grown, width: w, height: h) }
+
+        var seen = [Bool](repeating: false, count: n)
+        var boxes: [(rect: CGRect, weight: Int)] = []
+        let neighbours = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        for start in 0..<n where grown[start] && !seen[start] {
+            var stack = [start]
+            seen[start] = true
+            var minX = w, maxX = 0, minY = h, maxY = 0, weight = 0
+            while let i = stack.popLast() {
+                let x = i % w
+                let y = i / w
+                minX = min(minX, x); maxX = max(maxX, x)
+                minY = min(minY, y); maxY = max(maxY, y)
+                if candidate[i] { weight += 1 }
+                for (dx, dy) in neighbours {
+                    let nx = x + dx
+                    let ny = y + dy
+                    guard nx >= 0, nx < w, ny >= 0, ny < h else { continue }
+                    let j = ny * w + nx
+                    if grown[j] && !seen[j] {
+                        seen[j] = true
+                        stack.append(j)
+                    }
+                }
+            }
+            let boxWidth = Double(maxX - minX + 1) / Double(w)
+            let boxHeight = Double(maxY - minY + 1) / Double(h)
+            // Trop petit : bruit. Trop grand : c'est du contenu (ou une bande noire), pas un logo.
+            guard weight >= max(8, n / 1500), boxWidth <= 0.6, boxHeight <= 0.3 else { continue }
+            let rect = CGRect(
+                x: Double(minX) / Double(w),
+                y: Double(minY) / Double(h),
+                width: boxWidth,
+                height: boxHeight
+            ).intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+            boxes.append((rect: rect, weight: weight))
+        }
+        boxes.sort { $0.weight > $1.weight }
+        return (boxes.prefix(3).map { $0.rect }, false)
+    }
+
+    private static func dilate(_ mask: [Bool], width w: Int, height h: Int) -> [Bool] {
+        var out = mask
+        for y in 0..<h {
+            for x in 0..<w where mask[y * w + x] {
+                for dy in -1...1 {
+                    for dx in -1...1 {
+                        let nx = x + dx
+                        let ny = y + dy
+                        if nx >= 0, nx < w, ny >= 0, ny < h { out[ny * w + nx] = true }
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    /// Part de recouvrement entre deux zones (0 = séparées, 1 = identiques).
+    private static func overlap(_ a: CGRect, _ b: CGRect) -> Double {
+        let common = a.intersection(b)
+        guard !common.isNull, common.width > 0, common.height > 0 else { return 0 }
+        let inter = Double(common.width * common.height)
+        let union = Double(a.width * a.height) + Double(b.width * b.height) - inter
+        return union > 0 ? inter / union : 0
+    }
+}
+
+// MARK: - Export
+
+/// Crée une copie de la vidéo où les zones choisies (logo, filigrane, texte) sont effacées,
+/// floutées ou pixellisées. L'original n'est pas modifié.
 final class WatermarkExporter: ObservableObject {
     @Published private(set) var running = false
     @Published private(set) var progress: Double = 0
@@ -42,7 +370,7 @@ final class WatermarkExporter: ObservableObject {
     private var session: AVAssetExportSession?
     private var timer: Timer?
 
-    func export(source: URL, zones: [CGRect], pixelate: Bool, strength: Double) {
+    func export(source: URL, zones: [WatermarkZone], mode: WatermarkMode, strength: Double) {
         guard !running, !zones.isEmpty else { return }
         running = true
         progress = 0
@@ -51,38 +379,14 @@ final class WatermarkExporter: ObservableObject {
         let asset = AVURLAsset(url: source)
         let composition = AVMutableVideoComposition(asset: asset) { request in
             let image = request.sourceImage
-            let extent = image.extent
-            var output = image
-            for zone in zones {
-                let area = CGRect(
-                    x: extent.minX + zone.minX * extent.width,
-                    y: extent.minY + (1 - zone.maxY) * extent.height,
-                    width: zone.width * extent.width,
-                    height: zone.height * extent.height
-                ).integral.intersection(extent)
-                guard area.width > 2, area.height > 2 else { continue }
-                let patch: CIImage?
-                if pixelate {
-                    let filter = CIFilter.pixellate()
-                    filter.inputImage = image.clampedToExtent()
-                    filter.center = CGPoint(x: area.midX, y: area.midY)
-                    let side = Double(max(extent.width, extent.height))
-                    let scale: Double = max(6, (4 + strength * 26) * side / 720)
-                    filter.scale = Float(scale)
-                    patch = filter.outputImage
-                } else {
-                    let filter = CIFilter.gaussianBlur()
-                    filter.inputImage = image.clampedToExtent()
-                    let side = Double(max(extent.width, extent.height))
-                    let radius: Double = (6 + strength * 34) * side / 720
-                    filter.radius = Float(radius)
-                    patch = filter.outputImage
-                }
-                if let patch = patch {
-                    output = patch.cropped(to: area).composited(over: output)
-                }
-            }
-            request.finish(with: output.cropped(to: extent), context: nil)
+            let output = WatermarkFilter.apply(
+                to: image,
+                zones: zones,
+                mode: mode,
+                strength: strength,
+                at: request.compositionTime.seconds
+            )
+            request.finish(with: output.cropped(to: image.extent), context: nil)
         }
         guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else {
             running = false
@@ -139,48 +443,55 @@ final class WatermarkExporter: ObservableObject {
     }
 }
 
+// MARK: - Écran
+
 struct WatermarkView: View {
     let track: Track
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @StateObject private var exporter = WatermarkExporter()
 
-    @State private var frame: UIImage?
+    private static let context = CIContext()
+    private static let maxZones = 8
+
+    @State private var original: CGImage?
+    @State private var originalImage: UIImage?
+    @State private var preview: UIImage?
+    @State private var renderToken = UUID()
     @State private var duration: Double = 0
     @State private var time: Double = 0
+    @State private var frameTime: Double = 0
     @State private var zones: [WatermarkZone] = []
+    @State private var selectedID: UUID?
     @State private var drawing: CGRect?
-    @State private var pixelate = false
+    @State private var dragOrigin: CGRect?
+    @State private var mode: WatermarkMode = .erase
     @State private var strength: Double = 0.5
+    @State private var showOriginal = false
+    @State private var detecting = false
+    @State private var note: String?
+
+    private var selectedZone: WatermarkZone? {
+        zones.first { $0.id == selectedID }
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(L("Dessinez un rectangle sur le logo ou le texte à cacher. Vous pouvez ajouter plusieurs zones (le logo TikTok change de coin pendant la vidéo)."))
+                    Text(L("Touchez la vidéo et glissez pour entourer le logo ou le texte. Touchez une zone pour la déplacer, tirez ses coins pour la redimensionner."))
                         .font(.footnote)
                         .foregroundColor(.secondary)
-                    preview
-                    if duration > 1 {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Slider(value: $time, in: 0...duration, onEditingChanged: { editing in
-                                if !editing { loadFrame() }
-                            })
-                            Text(L("Image à {time} (déplacez pour voir où est le logo)", ["time": Fmt.clock(time)]))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
+                    previewArea
+                    if duration > 1 { timeline }
+                    tools
+                    if let note = note {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
                     }
-                    presets
-                    Picker("", selection: $pixelate) {
-                        Text(L("Flou")).tag(false)
-                        Text(L("Pixels")).tag(true)
-                    }
-                    .pickerStyle(.segmented)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("Intensité")).font(.subheadline.weight(.semibold))
-                        Slider(value: $strength, in: 0...1)
-                    }
+                    if let zone = selectedZone { zoneEditor(zone) }
+                    modeSection
                     exportSection
                 }
                 .padding()
@@ -200,6 +511,9 @@ struct WatermarkView: View {
         .onChange(of: exporter.result) { result in
             if result != nil { model.rescan(force: true) }
         }
+        .onChange(of: zones) { _ in renderPreview() }
+        .onChange(of: mode) { _ in renderPreview() }
+        .onChange(of: strength) { _ in renderPreview() }
         .onAppear {
             let asset = AVURLAsset(url: track.fileURL)
             duration = max(0, asset.duration.seconds.isFinite ? asset.duration.seconds : (track.duration ?? 0))
@@ -210,13 +524,14 @@ struct WatermarkView: View {
 
     // MARK: - Aperçu et zones
 
-    private var preview: some View {
-        let ratio = frame.map { $0.size.width / max($0.size.height, 1) } ?? 16 / 9
+    private var previewArea: some View {
+        let image = showOriginal ? originalImage : (preview ?? originalImage)
+        let ratio = image.map { $0.size.width / max($0.size.height, 1) } ?? 16 / 9
         return GeometryReader { geometry in
             let size = geometry.size
             ZStack(alignment: .topLeading) {
-                if let frame = frame {
-                    Image(uiImage: frame)
+                if let image = image {
+                    Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
                         .frame(width: size.width, height: size.height)
@@ -225,50 +540,137 @@ struct WatermarkView: View {
                     Color.black
                     ProgressView().frame(width: size.width, height: size.height)
                 }
+                Color.clear
+                    .frame(width: size.width, height: size.height)
+                    .contentShape(Rectangle())
+                    .gesture(drawGesture(size: size))
+                    .onTapGesture { selectedID = nil }
                 ForEach(zones) { zone in
-                    zoneView(zone.rect, size: size, color: .brand)
-                        .overlay(alignment: .topTrailing) {
-                            Button {
-                                zones.removeAll { $0.id == zone.id }
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 20))
-                                    .foregroundStyle(.white, .red)
-                            }
-                            .offset(x: 10, y: -10)
-                        }
-                        .offset(x: zone.rect.minX * size.width, y: zone.rect.minY * size.height)
+                    zoneOverlay(zone, size: size)
                 }
                 if let drawing = drawing {
-                    zoneView(drawing, size: size, color: .yellow)
-                        .offset(x: drawing.minX * size.width, y: drawing.minY * size.height)
+                    outline(drawing, size: size, color: .yellow)
                         .allowsHitTesting(false)
                 }
+                if let selected = selectedZone {
+                    handles(selected, size: size)
+                }
             }
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 4)
-                    .onChanged { value in
-                        drawing = normalized(value.startLocation, value.location, size: size)
-                    }
-                    .onEnded { value in
-                        let rect = normalized(value.startLocation, value.location, size: size)
-                        drawing = nil
-                        if rect.width > 0.02, rect.height > 0.02, zones.count < 6 {
-                            zones.append(WatermarkZone(rect: rect))
-                        }
-                    }
-            )
         }
         .aspectRatio(ratio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(alignment: .bottomTrailing) {
+            if !zones.isEmpty { compareButton }
+        }
     }
 
-    private func zoneView(_ rect: CGRect, size: CGSize, color: Color) -> some View {
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(.ultraThinMaterial)
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(color, lineWidth: 2))
+    private var compareButton: some View {
+        Text(L("Maintenir pour voir l'original"))
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.ultraThinMaterial, in: Capsule())
+            .padding(8)
+            .onLongPressGesture(minimumDuration: 0.01, maximumDistance: 60, pressing: { pressing in
+                showOriginal = pressing
+            }, perform: {})
+    }
+
+    private func outline(_ rect: CGRect, size: CGSize, color: Color) -> some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .stroke(color, lineWidth: 2)
             .frame(width: rect.width * size.width, height: rect.height * size.height)
+            .offset(x: rect.minX * size.width, y: rect.minY * size.height)
+    }
+
+    private func zoneOverlay(_ zone: WatermarkZone, size: CGSize) -> some View {
+        let selected = zone.id == selectedID
+        let active = zone.isActive(at: frameTime)
+        let rect = zone.rect
+        return RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .stroke(selected ? Color.brand : Color.white,
+                    style: StrokeStyle(lineWidth: selected ? 2 : 1.2, dash: selected ? [] : [5, 3]))
+            .background(Color.white.opacity(0.001))
+            .frame(width: max(rect.width * size.width, 8), height: max(rect.height * size.height, 8))
+            .opacity(active ? 1 : 0.4)
+            .contentShape(Rectangle())
+            .offset(x: rect.minX * size.width, y: rect.minY * size.height)
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        if dragOrigin == nil {
+                            dragOrigin = zone.rect
+                            selectedID = zone.id
+                        }
+                        guard let origin = dragOrigin else { return }
+                        let dx = value.translation.width / max(size.width, 1)
+                        let dy = value.translation.height / max(size.height, 1)
+                        let x = min(max(origin.minX + dx, 0), 1 - origin.width)
+                        let y = min(max(origin.minY + dy, 0), 1 - origin.height)
+                        update(zone.id) { $0.rect = CGRect(x: x, y: y, width: origin.width, height: origin.height) }
+                    }
+                    .onEnded { _ in dragOrigin = nil }
+            )
+    }
+
+    private func handles(_ zone: WatermarkZone, size: CGSize) -> some View {
+        let r = zone.rect
+        let corners: [(Int, CGPoint)] = [
+            (0, CGPoint(x: r.minX, y: r.minY)),
+            (1, CGPoint(x: r.maxX, y: r.minY)),
+            (2, CGPoint(x: r.minX, y: r.maxY)),
+            (3, CGPoint(x: r.maxX, y: r.maxY))
+        ]
+        return ForEach(corners, id: \.0) { corner in
+            Circle()
+                .fill(Color.white)
+                .overlay(Circle().stroke(Color.brand, lineWidth: 2))
+                .frame(width: 20, height: 20)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                .position(x: corner.1.x * size.width, y: corner.1.y * size.height)
+                .gesture(resizeGesture(zone: zone, corner: corner.0, size: size))
+        }
+    }
+
+    private func resizeGesture(zone: WatermarkZone, corner: Int, size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                if dragOrigin == nil { dragOrigin = zone.rect }
+                guard let o = dragOrigin else { return }
+                let dx = value.translation.width / max(size.width, 1)
+                let dy = value.translation.height / max(size.height, 1)
+                var minX = o.minX
+                var maxX = o.maxX
+                var minY = o.minY
+                var maxY = o.maxY
+                if corner == 0 || corner == 2 {
+                    minX = min(max(o.minX + dx, 0), maxX - 0.03)
+                } else {
+                    maxX = max(min(o.maxX + dx, 1), minX + 0.03)
+                }
+                if corner == 0 || corner == 1 {
+                    minY = min(max(o.minY + dy, 0), maxY - 0.03)
+                } else {
+                    maxY = max(min(o.maxY + dy, 1), minY + 0.03)
+                }
+                update(zone.id) { $0.rect = CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY) }
+            }
+            .onEnded { _ in dragOrigin = nil }
+    }
+
+    private func drawGesture(size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 6)
+            .onChanged { value in
+                drawing = normalized(value.startLocation, value.location, size: size)
+            }
+            .onEnded { value in
+                let rect = normalized(value.startLocation, value.location, size: size)
+                drawing = nil
+                guard rect.width > 0.02, rect.height > 0.02 else { return }
+                add([WatermarkZone(rect: rect)])
+            }
     }
 
     private func normalized(_ a: CGPoint, _ b: CGPoint, size: CGSize) -> CGRect {
@@ -279,33 +681,228 @@ struct WatermarkView: View {
         return CGRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0)
     }
 
-    private var presets: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                presetButton(L("TikTok (2 coins)")) {
-                    zones.append(WatermarkZone(rect: CGRect(x: 0.03, y: 0.04, width: 0.42, height: 0.11)))
-                    zones.append(WatermarkZone(rect: CGRect(x: 0.55, y: 0.83, width: 0.42, height: 0.11)))
+    private func update(_ id: UUID, _ change: (inout WatermarkZone) -> Void) {
+        guard let index = zones.firstIndex(where: { $0.id == id }) else { return }
+        change(&zones[index])
+    }
+
+    private func add(_ new: [WatermarkZone]) {
+        let room = WatermarkView.maxZones - zones.count
+        guard room > 0 else {
+            note = L("Maximum 8 zones.")
+            return
+        }
+        let added = Array(new.prefix(room))
+        zones.append(contentsOf: added)
+        selectedID = added.last?.id
+    }
+
+    // MARK: - Temps
+
+    private var timeline: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Slider(value: $time, in: 0...duration, onEditingChanged: { editing in
+                if !editing { loadFrame() }
+            })
+            if !zones.isEmpty { rangesBar }
+            Text(L("Image à {time} (déplacez pour voir où est le logo)", ["time": Fmt.clock(time)]))
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+    }
+
+    /// Montre sur la durée de la vidéo quand chaque zone s'applique.
+    private var rangesBar: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.1))
+                ForEach(zones) { zone in
+                    let total = max(duration, 0.1)
+                    let from = (zone.start ?? 0) / total
+                    let to = (zone.end ?? duration) / total
+                    Capsule()
+                        .fill(zone.id == selectedID ? Color.brand : Color.white.opacity(0.45))
+                        .frame(width: max(4, proxy.size.width * CGFloat(to - from)))
+                        .offset(x: proxy.size.width * CGFloat(from))
                 }
-                presetButton(L("Haut gauche")) { zones.append(WatermarkZone(rect: CGRect(x: 0.02, y: 0.03, width: 0.3, height: 0.12))) }
-                presetButton(L("Haut droit")) { zones.append(WatermarkZone(rect: CGRect(x: 0.68, y: 0.03, width: 0.3, height: 0.12))) }
-                presetButton(L("Bas gauche")) { zones.append(WatermarkZone(rect: CGRect(x: 0.02, y: 0.85, width: 0.3, height: 0.12))) }
-                presetButton(L("Bas droit")) { zones.append(WatermarkZone(rect: CGRect(x: 0.68, y: 0.85, width: 0.3, height: 0.12))) }
+            }
+        }
+        .frame(height: 6)
+    }
+
+    // MARK: - Outils
+
+    private var tools: some View {
+        VStack(spacing: 10) {
+            Button {
+                runDetection()
+            } label: {
+                HStack(spacing: 8) {
+                    if detecting {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "sparkles")
+                    }
+                    Text(detecting ? L("Analyse de la vidéo…") : L("Détecter automatiquement"))
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(detecting || duration <= 0)
+
+            HStack(spacing: 10) {
+                Menu {
+                    Button(L("TikTok (2 coins)")) {
+                        add([
+                            WatermarkZone(rect: CGRect(x: 0.03, y: 0.04, width: 0.42, height: 0.11)),
+                            WatermarkZone(rect: CGRect(x: 0.55, y: 0.83, width: 0.42, height: 0.11))
+                        ])
+                    }
+                    Button(L("Haut gauche")) { add([WatermarkZone(rect: CGRect(x: 0.02, y: 0.03, width: 0.3, height: 0.12))]) }
+                    Button(L("Haut droit")) { add([WatermarkZone(rect: CGRect(x: 0.68, y: 0.03, width: 0.3, height: 0.12))]) }
+                    Button(L("Bas gauche")) { add([WatermarkZone(rect: CGRect(x: 0.02, y: 0.85, width: 0.3, height: 0.12))]) }
+                    Button(L("Bas droit")) { add([WatermarkZone(rect: CGRect(x: 0.68, y: 0.85, width: 0.3, height: 0.12))]) }
+                } label: {
+                    Label(L("Zones rapides"), systemImage: "square.dashed")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
                 if !zones.isEmpty {
-                    presetButton(L("Tout effacer")) { zones.removeAll() }
+                    Button(role: .destructive) {
+                        zones.removeAll()
+                        selectedID = nil
+                        note = nil
+                    } label: {
+                        Label(L("Tout effacer"), systemImage: "trash")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
         }
     }
 
-    private func presetButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(Capsule().fill(Color.white.opacity(0.12)))
+    private func runDetection() {
+        guard !detecting else { return }
+        detecting = true
+        note = nil
+        let url = track.fileURL
+        let length = duration
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = WatermarkDetector.detect(url: url, duration: length)
+            DispatchQueue.main.async {
+                detecting = false
+                if result.zones.isEmpty {
+                    note = result.tooStatic
+                        ? L("Vidéo trop statique pour détecter un logo automatiquement. Dessinez la zone à la main.")
+                        : L("Aucun logo fixe trouvé. Dessinez la zone à la main.")
+                    return
+                }
+                let room = max(0, WatermarkView.maxZones - zones.count)
+                let added = Array(result.zones.prefix(room))
+                zones.append(contentsOf: added)
+                selectedID = added.first?.id
+                note = L("{count} zone(s) proposée(s). Vérifiez-les et ajustez-les si besoin.", ["count": "\(added.count)"])
+                if let first = added.first, let start = first.start, duration > 0 {
+                    time = min(duration, start + 0.2)
+                    loadFrame()
+                }
+            }
         }
-        .buttonStyle(.plain)
+    }
+
+    // MARK: - Réglage de la zone choisie
+
+    private func zoneEditor(_ zone: WatermarkZone) -> some View {
+        let number = (zones.firstIndex(where: { $0.id == zone.id }) ?? 0) + 1
+        let whole = zone.start == nil && zone.end == nil
+        let total = max(duration, 1)
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(L("Zone {n}", ["n": "\(number)"]))
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Button(L("Dupliquer")) { duplicate(zone) }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                Button(role: .destructive) {
+                    zones.removeAll { $0.id == zone.id }
+                    selectedID = nil
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            if duration > 1 {
+                Toggle(L("Toute la vidéo"), isOn: Binding(
+                    get: { whole },
+                    set: { on in
+                        update(zone.id) { item in
+                            if on {
+                                item.start = nil
+                                item.end = nil
+                            } else {
+                                item.start = max(0, min(time, duration - 0.5))
+                                item.end = min(duration, (item.start ?? 0) + max(1, duration * 0.25))
+                            }
+                        }
+                    }
+                ))
+                if !whole {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Début : {time}", ["time": Fmt.clock(zone.start ?? 0)]))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Slider(value: Binding(
+                            get: { zone.start ?? 0 },
+                            set: { value in
+                                update(zone.id) { $0.start = min(value, ($0.end ?? total) - 0.1) }
+                            }
+                        ), in: 0...total)
+                        Text(L("Fin : {time}", ["time": Fmt.clock(zone.end ?? total)]))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Slider(value: Binding(
+                            get: { zone.end ?? total },
+                            set: { value in
+                                update(zone.id) { $0.end = max(value, ($0.start ?? 0) + 0.1) }
+                            }
+                        ), in: 0...total)
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.08)))
+    }
+
+    private func duplicate(_ zone: WatermarkZone) {
+        var copy = WatermarkZone(rect: zone.rect, start: zone.start, end: zone.end)
+        copy.rect.origin.x = min(max(0, zone.rect.minX + 0.04), 1 - zone.rect.width)
+        copy.rect.origin.y = min(max(0, zone.rect.minY + 0.04), 1 - zone.rect.height)
+        add([copy])
+    }
+
+    // MARK: - Mode
+
+    private var modeSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("", selection: $mode) {
+                ForEach(WatermarkMode.allCases) { item in
+                    Text(item.title).tag(item)
+                }
+            }
+            .pickerStyle(.segmented)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("Intensité")).font(.subheadline.weight(.semibold))
+                Slider(value: $strength, in: 0...1)
+            }
+            Text(L("Effacer recopie les pixels voisins pour faire disparaître le logo. Flou et Pixels le masquent."))
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
     }
 
     // MARK: - Export
@@ -322,8 +919,25 @@ struct WatermarkView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Label(L("Copie créée : {name}", ["name": result.lastPathComponent]), systemImage: "checkmark.circle.fill")
                     .foregroundColor(.green)
-                ShareLink(item: result) {
-                    Label(L("Partager"), systemImage: "square.and.arrow.up")
+                HStack(spacing: 10) {
+                    ShareLink(item: result) {
+                        Label(L("Partager"), systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    Button {
+                        PhotoSaver.save(video: result, images: []) { ok, reason in
+                            if ok {
+                                model.show(L("Ajouté à l'app Photos."), .ok)
+                            } else {
+                                model.show(reason ?? L("Impossible d'ajouter à l'app Photos."), .warn)
+                            }
+                        }
+                    } label: {
+                        Label(L("Ajouter à l'app Photos"), systemImage: "photo.on.rectangle")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
                 }
                 Button(L("Terminé")) { dismiss() }
                     .buttonStyle(.borderedProminent)
@@ -334,7 +948,7 @@ struct WatermarkView: View {
                     Label(failed, systemImage: "exclamationmark.triangle").foregroundColor(.orange)
                 }
                 Button {
-                    exporter.export(source: track.fileURL, zones: zones.map { $0.rect }, pixelate: pixelate, strength: strength)
+                    exporter.export(source: track.fileURL, zones: zones, mode: mode, strength: strength)
                 } label: {
                     Label(L("Créer la copie sans filigrane"), systemImage: "wand.and.stars")
                         .frame(maxWidth: .infinity)
@@ -348,6 +962,8 @@ struct WatermarkView: View {
         }
     }
 
+    // MARK: - Image
+
     private func loadFrame() {
         let url = track.fileURL
         let at = time
@@ -355,11 +971,39 @@ struct WatermarkView: View {
             let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
             generator.appliesPreferredTrackTransform = true
             generator.maximumSize = CGSize(width: 1280, height: 1280)
-            generator.requestedTimeToleranceBefore = CMTime(seconds: 0.5, preferredTimescale: 600)
-            generator.requestedTimeToleranceAfter = CMTime(seconds: 0.5, preferredTimescale: 600)
-            let image = try? generator.copyCGImage(at: CMTime(seconds: at, preferredTimescale: 600), actualTime: nil)
+            generator.requestedTimeToleranceBefore = CMTime(seconds: 0.3, preferredTimescale: 600)
+            generator.requestedTimeToleranceAfter = CMTime(seconds: 0.3, preferredTimescale: 600)
+            guard let image = try? generator.copyCGImage(at: CMTime(seconds: at, preferredTimescale: 600), actualTime: nil) else { return }
             DispatchQueue.main.async {
-                if let image = image { frame = UIImage(cgImage: image) }
+                original = image
+                originalImage = UIImage(cgImage: image)
+                frameTime = at
+                renderPreview()
+            }
+        }
+    }
+
+    /// Calcule l'aperçu du résultat avec le même traitement que l'export.
+    private func renderPreview() {
+        guard let source = original else { return }
+        let current = zones
+        let chosen = mode
+        let level = strength
+        let at = frameTime
+        let token = UUID()
+        renderToken = token
+        guard !current.isEmpty else {
+            preview = nil
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let input = CIImage(cgImage: source)
+            let output = WatermarkFilter.apply(to: input, zones: current, mode: chosen, strength: level, at: at)
+            guard let rendered = WatermarkView.context.createCGImage(output, from: input.extent) else { return }
+            DispatchQueue.main.async {
+                // Un calcul plus récent a pris la place de celui-ci : on l'ignore.
+                guard renderToken == token else { return }
+                preview = UIImage(cgImage: rendered)
             }
         }
     }

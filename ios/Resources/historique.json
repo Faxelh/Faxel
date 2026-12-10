@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-10T12:57:36Z",
+    "titre": "Retirer un filigrane : refonte complète",
+    "items": [
+      {
+        "texte": "Détection automatique des logos et textes fixes, y compris ceux qui changent de coin pendant la vidéo (zones limitées à une durée).",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Nouveau mode « Effacer » : le logo est recouvert avec les pixels voisins au lieu d'une tache floue. Flou et Pixels restent disponibles, avec des bords adoucis.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Zones modifiables : on les déplace, on tire leurs coins, on les duplique, et chacune peut avoir son début et sa fin.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Aperçu du résultat en direct sur l'image choisie, avec un appui long pour comparer à l'original.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "La copie peut être ajoutée directement à l'app Photos ou partagée.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T12:12:55Z",
     "titre": "Nom Cinevo dans SideStore",
     "items": [
