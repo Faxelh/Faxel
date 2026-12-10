@@ -26,6 +26,7 @@ targets:
       path: Generated/Info.plist
       properties:
         CFBundleDisplayName: "Cinevo"
+        CFBundleName: "Cinevo"
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}

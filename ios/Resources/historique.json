@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-10T12:12:55Z",
+    "titre": "Nom Cinevo dans SideStore",
+    "items": [
+      {
+        "texte": "Le nom interne de l'app (celui que SideStore affiche dans « Mes apps ») est maintenant Cinevo, et non plus Faxel.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T12:07:52Z",
     "titre": "Barre flottante en verre et choix de l'icône",
     "items": [

@@ -76,6 +76,7 @@ struct RootView: View {
     @State private var miniPlayerOffset: CGSize = .zero
     @State private var miniPlayerDragOrigin: CGSize = .zero
     @State private var scrubIndex: Int? = nil
+    @State private var dragX: CGFloat? = nil
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @AppStorage("faxelMiniCollapsed") private var miniCollapsed = false
 
@@ -221,27 +222,38 @@ struct RootView: View {
     private var faxelDock: some View {
         let entries = dockEntries
         let current = entries.firstIndex(where: { $0.selected })
-        let shown = scrubIndex ?? current
         return GeometryReader { geo in
-            let inner = geo.size.width - 10
-            let cell = inner / CGFloat(entries.count)
+            let cell = (geo.size.width - 10) / CGFloat(entries.count)
+            let capsuleX = dockCapsuleX(cell: cell, count: entries.count, current: current)
             ZStack(alignment: .topLeading) {
-                if let shown {
-                    // La pastille de sélection glisse d'un onglet à l'autre, y compris sous le doigt.
-                    Capsule()
-                        .fill(Color.brand.opacity(darkDock ? 0.30 : 0.18))
-                        .overlay(Capsule().stroke(Color.white.opacity(darkDock ? 0.16 : 0.55), lineWidth: 0.6))
-                        .frame(width: cell, height: 54)
-                        .offset(x: 5 + cell * CGFloat(shown), y: 5)
-                }
+                // Pastille de sélection : elle suit le doigt en continu, puis se pose sur l'onglet choisi.
+                Capsule()
+                    .fill(Color.brand.opacity(darkDock ? 0.26 : 0.16))
+                    .overlay(Capsule().stroke(Color.white.opacity(darkDock ? 0.16 : 0.55), lineWidth: 0.6))
+                    .frame(width: cell, height: 54)
+                    .offset(x: capsuleX, y: 5)
+                    .opacity(current == nil && dragX == nil ? 0 : 1)
+                // Icônes au repos.
                 HStack(spacing: 0) {
                     ForEach(entries) { entry in
-                        dockCell(entry, selected: entry.id == shown)
-                            .frame(width: cell, height: 54)
+                        dockCell(entry, tinted: false).frame(width: cell, height: 54)
                     }
                 }
                 .padding(.horizontal, 5)
                 .padding(.top, 5)
+                // Mêmes icônes colorées, visibles seulement sous la pastille (elles se colorent au passage).
+                HStack(spacing: 0) {
+                    ForEach(entries) { entry in
+                        dockCell(entry, tinted: true).frame(width: cell, height: 54)
+                    }
+                }
+                .padding(.horizontal, 5)
+                .padding(.top, 5)
+                .mask(alignment: .topLeading) {
+                    Capsule().frame(width: cell, height: 54).offset(x: capsuleX, y: 5)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
             }
             .frame(width: geo.size.width, height: 64, alignment: .topLeading)
             .contentShape(Capsule())
@@ -249,6 +261,7 @@ struct RootView: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
+                        withAnimation(.interactiveSpring(response: 0.16, dampingFraction: 0.9)) { dragX = value.location.x }
                         let index = dockIndex(x: value.location.x, cell: cell, count: entries.count)
                         if scrubIndex != index {
                             scrubIndex = index
@@ -257,8 +270,11 @@ struct RootView: View {
                     }
                     .onEnded { value in
                         let index = dockIndex(x: value.location.x, cell: cell, count: entries.count)
-                        scrubIndex = nil
-                        entries[index].action()
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.8)) {
+                            dragX = nil
+                            scrubIndex = nil
+                            entries[index].action()
+                        }
                     }
             )
         }
@@ -270,38 +286,47 @@ struct RootView: View {
         .padding(.horizontal, 18)
         .padding(.top, 4)
         .padding(.bottom, 4)
-        .animation(.spring(response: 0.32, dampingFraction: 0.8), value: shown)
+        .animation(.spring(response: 0.34, dampingFraction: 0.8), value: current)
         .onChange(of: model.tab) { _ in
             // Ferme le clavier quand on change d'onglet (un champ resté actif continuerait à recevoir le texte).
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
     }
 
+    /// Position de la pastille : sous le doigt pendant un glissement, sinon sur l'onglet actif.
+    private func dockCapsuleX(cell: CGFloat, count: Int, current: Int?) -> CGFloat {
+        let minX: CGFloat = 5
+        let maxX = 5 + cell * CGFloat(count - 1)
+        if let dragX {
+            return min(max(dragX - cell / 2, minX), maxX)
+        }
+        return minX + cell * CGFloat(current ?? 0)
+    }
+
     private func dockIndex(x: CGFloat, cell: CGFloat, count: Int) -> Int {
         min(max(Int(((x - 5) / max(cell, 1)).rounded(.down)), 0), count - 1)
     }
 
-    private func dockCell(_ entry: DockEntry, selected: Bool) -> some View {
+    private func dockCell(_ entry: DockEntry, tinted: Bool) -> some View {
         VStack(spacing: 3) {
             Group {
                 if let icon = entry.icon {
-                    Image(systemName: icon).font(.system(size: 21, weight: selected ? .semibold : .regular))
+                    Image(systemName: icon).font(.system(size: 21, weight: .medium))
                 } else {
                     profileAvatar
                         .frame(width: 24, height: 24).clipShape(Circle())
-                        .overlay(Circle().stroke(selected ? Color.brand : Color.primary.opacity(0.35), lineWidth: 1.5))
+                        .overlay(Circle().stroke(tinted ? Color.brand : Color.primary.opacity(0.35), lineWidth: 1.5))
                 }
             }
             .frame(height: 24)
             Text(entry.label)
-                .font(.system(size: 10, weight: selected ? .semibold : .medium))
+                .font(.system(size: 10, weight: .medium))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
-        .foregroundStyle(selected ? Color.brand : Color.primary.opacity(0.62))
-        .scaleEffect(selected && scrubIndex != nil ? 1.08 : 1)
+        .foregroundStyle(tinted ? Color.brand : Color.primary.opacity(0.62))
         .overlay(alignment: .topTrailing) {
-            if entry.badge > 0 {
+            if entry.badge > 0 && !tinted {
                 Text(entry.badge > 99 ? "99+" : "\(entry.badge)")
                     .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(.white)
@@ -313,7 +338,7 @@ struct RootView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(entry.label)
-        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(entry.selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { entry.action() }
     }
 
