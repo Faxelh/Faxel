@@ -81,6 +81,9 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     let dubber = VoiceDubber()
     private var dubberObserver: AnyCancellable?
     private var cues: [SubtitleCue] = []
+    /// Deuxième piste affichée sous la première (sous-titres bilingues).
+    private var secondCues: [SubtitleCue] = []
+    @Published private(set) var secondSubtitle: URL?
     /// Lignes du sous-titre affiché (utilisées par le doublage).
     var currentCues: [SubtitleCue] { cues }
     private var timeObserver: Any?
@@ -180,6 +183,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         dubber.stop(player: player)
         duration = MediaLibrary.shared.duration(track) ?? 0
         cues = []
+        secondCues = []
+        secondSubtitle = nil
         subtitleText = nil
         let savedDelays = UserDefaults.standard.dictionary(forKey: "subtitleDelays") as? [String: Double] ?? [:]
         subtitleDelay = savedDelays[track.path] ?? 0
@@ -502,8 +507,36 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             if subtitleText != nil { subtitleText = nil }
             return
         }
-        let text = SubtitleParser.text(at: currentTime - subtitleDelay, in: cues)
+        var text = SubtitleParser.text(at: currentTime - subtitleDelay, in: cues)
+        // Sous-titres bilingues : la deuxième langue s'affiche en dessous.
+        if !secondCues.isEmpty,
+           let other = SubtitleParser.text(at: currentTime - subtitleDelay, in: secondCues) {
+            text = text.map { $0 + "\n" + other } ?? other
+        }
         if text != subtitleText { subtitleText = text }
+    }
+
+    /// Choisit (ou retire) la deuxième langue affichée en même temps.
+    func selectSecondSubtitle(_ url: URL?) {
+        secondSubtitle = url
+        guard let url = url else {
+            secondCues = []
+            refreshSubtitle()
+            return
+        }
+        let expected = current?.path
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let parsed = SubtitleParser.load(url)
+            DispatchQueue.main.async {
+                guard let self = self, self.current?.path == expected, self.secondSubtitle == url else { return }
+                self.secondCues = parsed
+                if parsed.isEmpty {
+                    self.secondSubtitle = nil
+                    self.notice = L("Ce fichier de sous-titres est vide ou illisible.")
+                }
+                self.refreshSubtitle()
+            }
+        }
     }
 
     func selectExternal(_ url: URL) {
@@ -543,6 +576,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         selectedEmbedded = nil
         selectedExternal = nil
         cues = []
+        secondCues = []
+        secondSubtitle = nil
         subtitleText = nil
     }
 

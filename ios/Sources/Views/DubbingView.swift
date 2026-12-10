@@ -20,6 +20,7 @@ struct DubbingView: View {
 
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "en-US"
     @AppStorage("dubVoiceId") private var voiceId = ""
+    @AppStorage("dubOriginalVolume") private var originalVolume = 0.0
 
     @State private var useCurrentSubtitles = false
     @State private var working = false
@@ -86,8 +87,18 @@ struct DubbingView: View {
                             Text(label(for: voice)).tag(voice.identifier)
                         }
                     }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text(L("Voix d'origine"))
+                            Spacer()
+                            Text(originalVolume < 0.03 ? L("Coupée")
+                                 : L("{percent} %", ["percent": "\(Int(originalVolume * 100))"]))
+                                .foregroundStyle(.secondary)
+                        }
+                        Slider(value: $originalVolume, in: 0...0.5, step: 0.05)
+                    }
                 } footer: {
-                    Text(L("Pour une voix plus naturelle : Réglages iOS › Accessibilité › Contenu énoncé › Voix › Français."))
+                    Text(L("Pour une voix plus naturelle : Réglages iOS › Accessibilité › Contenu énoncé › Voix › Français. La voix d'origine peut être gardée très basse pour entendre la musique et les bruits du film."))
                 }
                 Section {
                     if working {

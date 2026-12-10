@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-10T15:18:44Z",
+    "titre": "Sous-titres et doublage : plus précis, plus solides",
+    "items": [
+      {
+        "texte": "Transcription plus précise : les segments de la vidéo se chevauchent, donc plus aucun mot n'est perdu à la jointure, la ponctuation est ajoutée, et les sous-titres sont coupés aux fins de phrases et aux silences, sur deux lignes de 42 caractères comme à la télévision.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Minutage plus juste : chaque sous-titre reste au moins une seconde à l'écran et ne déborde jamais sur le suivant.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Plus solide : un segment qui échoue est retenté une fois au lieu d'être perdu, et un passage muet n'arrête plus la génération.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Détecter la langue parlée : Cinevo écoute un extrait de 25 secondes pris au tiers de la vidéo, essaie neuf langues et choisit celle qui comprend le mieux. Plus besoin de deviner avant de générer.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Sous-titres bilingues : deux langues affichées l'une sous l'autre, par exemple l'anglais d'origine et la traduction française.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Doublage mieux synchronisé : la voix démarre un peu avant la réplique, enchaîne au lieu de se couper au milieu d'un mot, saute une réplique déjà presque passée et suit la vitesse de lecture de la vidéo.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Doublage : la voix d'origine peut être gardée très basse au lieu d'être coupée, pour continuer d'entendre la musique et les bruits du film.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T15:13:03Z",
     "titre": "Écran éteint, marque-pages, recherche de phrase et ménage",
     "items": [

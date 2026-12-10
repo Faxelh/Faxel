@@ -49,6 +49,7 @@ struct VideoPlayerView: View {
     @State private var noticeText: String?
     @State private var subtitleGenerationError: String?
     @State private var generatingSubtitles = false
+    @State private var detectingLanguage = false
     @State private var playerPanel: PlayerPanel?
     @State private var confirmRepair = false
     @State private var sleepChoice = 0
@@ -334,6 +335,23 @@ struct VideoPlayerView: View {
         }
         hideWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.5, execute: work)
+    }
+
+    /// Écoute un extrait pour trouver la langue parlée, puis règle le choix tout seul.
+    private func detectSpokenLanguage() {
+        guard let track = video.current, !detectingLanguage else { return }
+        detectingLanguage = true
+        showNotice(L("Écoute d'un extrait pour trouver la langue…"))
+        let candidates = ["fr-FR", "en-US", "es-ES", "de-DE", "pt-BR", "it-IT", "ru-RU", "ar-SA", "zh-CN"]
+        AISubtitleGenerator.detectLanguage(in: track.fileURL, candidates: candidates) { found in
+            detectingLanguage = false
+            if let found = found {
+                videoSpeechLanguage = found
+                showNotice(L("Langue trouvée : {language}", ["language": speechLanguageName]))
+            } else {
+                showNotice(L("Langue non reconnue. Choisissez-la à la main."))
+            }
+        }
     }
 
     private func generateSubtitles() {
@@ -999,6 +1017,22 @@ struct VideoPlayerView: View {
                         playerPanel = .ai
                     } label: { Label(L("Générer des sous-titres avec l'IA…"), systemImage: "sparkles") }
                 }
+                if video.externalSubtitles.count > 1 {
+                    Section {
+                        checkRow(L("Aucune"), selected: video.secondSubtitle == nil) {
+                            video.selectSecondSubtitle(nil)
+                        }
+                        ForEach(video.externalSubtitles.filter { $0 != video.selectedExternal }, id: \.self) { url in
+                            checkRow(SubtitleParser.displayName(url), selected: video.secondSubtitle == url) {
+                                video.selectSecondSubtitle(url)
+                            }
+                        }
+                    } header: {
+                        Text(L("Deuxième langue (sous-titres bilingues)"))
+                    } footer: {
+                        Text(L("Les deux langues s'affichent l'une sous l'autre : pratique pour apprendre, ou pour vérifier une traduction."))
+                    }
+                }
                 Section(L("Apparence")) {
                     Picker(L("Taille du texte"), selection: $subtitleSize) {
                         ForEach([0, 1, 2, 3, 4], id: \.self) { size in Text(sizeName(size)).tag(size) }
@@ -1046,6 +1080,11 @@ struct VideoPlayerView: View {
                         Text("العربية").tag("ar-SA")
                         Text("中文").tag("zh-CN")
                     }
+                    Button { detectSpokenLanguage() } label: {
+                        Label(detectingLanguage ? L("Écoute d'un extrait…") : L("Détecter la langue parlée"),
+                              systemImage: "waveform.badge.magnifyingglass")
+                    }
+                    .disabled(detectingLanguage || generatingSubtitles)
                     Button { generateSubtitles() } label: {
                         Label(generatingSubtitles ? L("Génération des sous-titres…") : L("Générer les sous-titres"), systemImage: "waveform.and.mic")
                     }
