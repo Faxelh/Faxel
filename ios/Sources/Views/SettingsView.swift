@@ -26,6 +26,7 @@ struct SettingsView: View {
     @AppStorage("autoNextVideo") private var autoNextVideo = true
     @AppStorage("faxelAccentHex") private var accentHex = Color.defaultAccentHex
     @AppStorage("faxelProfileName") private var profileName = "Faxel"
+    @FocusState private var nameFocused: Bool
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @AppStorage("faxelPlayerPhotoPath") private var playerPhotoPath = ""
     @AppStorage("faxelDimPlayerBackground") private var dimPlayerBackground = true
@@ -62,6 +63,15 @@ struct SettingsView: View {
                                 .font(.system(size: 18, weight: .semibold))
                                 .submitLabel(.done)
                                 .autocorrectionDisabled()
+                                .focused($nameFocused)
+                                .onSubmit { nameFocused = false }
+                                // Les onglets restent en mémoire : on quitte le champ quand on change d'onglet.
+                                .onChange(of: model.tab) { tab in
+                                    if tab != .settings { nameFocused = false }
+                                }
+                                .onChange(of: nameFocused) { focused in
+                                    if !focused && profileName.trimmingCharacters(in: .whitespaces).isEmpty { profileName = "Faxel" }
+                                }
                                 .onChange(of: profileName) { value in
                                     if value.count > 24 { profileName = String(value.prefix(24)) }
                                 }

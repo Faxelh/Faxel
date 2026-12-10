@@ -82,7 +82,7 @@ struct RootView: View {
     /// plus la hauteur du mini-lecteur quand il est affiché en barre.
     private var bottomSpace: CGFloat {
         let barVisible = player.current != nil && !miniCollapsed
-        return barVisible ? 92 : 20
+        return barVisible ? 124 : 60
     }
 
     private var activeCount: Int {
@@ -212,6 +212,10 @@ struct RootView: View {
         .padding(.bottom, 4)
         .background(LinearGradient(colors: [Color.clear, darkDock ? Color.black.opacity(0.35) : Color(uiColor: .systemBackground).opacity(0.85)], startPoint: .top, endPoint: .bottom))
         .animation(.spring(response: 0.34, dampingFraction: 0.78), value: model.tab)
+        .onChange(of: model.tab) { _ in
+            // Ferme le clavier quand on change d'onglet (un champ resté actif continuerait à recevoir le texte).
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
         .animation(.spring(response: 0.34, dampingFraction: 0.78), value: showCompression)
         .animation(.spring(response: 0.34, dampingFraction: 0.78), value: model.showBrowser)
     }

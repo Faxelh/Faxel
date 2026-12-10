@@ -265,6 +265,14 @@ struct CompressionView: View {
             .navigationTitle(L("Compresser une vidéo"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        refresh()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel(L("Actualiser"))
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("Fermer")) { dismiss() }
                 }
@@ -278,6 +286,9 @@ struct CompressionView: View {
         }
         .presentationDetents([.large])
         .onAppear { loadPhotos() }
+        .onChange(of: showDetail) { open in
+            if !open { refresh() }   // retour de l'écran de compression : liste à jour
+        }
     }
 
     // MARK: Vidéos de l'app
@@ -378,6 +389,12 @@ struct CompressionView: View {
             .padding(6)
     }
 
+    /// Recharge la liste (vidéos de l'app et Photos), par exemple après une compression.
+    private func refresh() {
+        model.rescan(force: true) {}
+        loadPhotos()
+    }
+
     private func loadPhotos() {
         let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         if status == .notDetermined {
@@ -440,6 +457,20 @@ private struct CompressionDetailView: View {
         .navigationTitle(L("Compression"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(running)
+        .toolbar {
+            if job.phase == .done {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        job.discard()
+                        message = nil
+                        finished = false
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel(L("Actualiser"))
+                }
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
         .confirmationDialog(L("Remplacer l'original ?"), isPresented: $confirmReplace, titleVisibility: .visible) {
             Button(L("Remplacer l'original"), role: .destructive) { replaceOriginal() }

@@ -1,5 +1,26 @@
 [
   {
+    "date": "2026-12-10T07:03:03Z",
+    "titre": "Téléchargements de liens directs, clavier et actualisation",
+    "items": [
+      {
+        "texte": "Liens directs vers un fichier vidéo ou audio refusés en 403 : Faxel réessaie maintenant avec des en-têtes de navigateur et télécharge le fichier directement"
+      },
+      {
+        "texte": "Réglages : le champ du nom ne reste plus actif (clavier ouvert) quand on change d'onglet",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Compression : icône Actualiser dans la liste et après une compression, la liste se met à jour toute seule",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Plus d'espace sous le dernier élément de chaque écran : il ne reste plus collé à la barre flottante quand on relâche le défilement",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T06:06:42Z",
     "titre": "Mode clair : barre du bas",
     "items": [

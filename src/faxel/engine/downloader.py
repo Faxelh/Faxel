@@ -9,11 +9,14 @@ Différences avec la version Windows :
 """
 
 import copy
+import hashlib
 import logging
 import os
 import shutil
 import threading
 import time
+import urllib.parse
+import urllib.request
 
 from faxel.core import config, errors, formats, mp4mux, naming, platforms, tiktok_photo
 from faxel.engine import jsc
@@ -622,6 +625,19 @@ def download(job, emit, stop, history=None):
         _clear(work_dir)
         return _download_once(job, emit, stop, history, real_url, settings, work_dir, None)
 
+    # Lien direct vers un fichier vidéo / audio (hébergeur quelconque) refusé ou non reconnu : lecture directe.
+    if platform == "other" and looks_like_media_url(real_url) and \
+            category in ALTERNATIVE_CATEGORIES | {"unavailable", "unsupported"}:
+        try:
+            _clear(work_dir)
+            return _download_direct_file(job, emit, stop, history, real_url, settings, work_dir)
+        except Stop:
+            raise
+        except Exception:  # noqa: BLE001 — on garde l'erreur de yt-dlp
+            log.exception("Téléchargement direct impossible")
+            if stop():
+                raise Stop()
+
     if platform == "tiktok" and category in ALTERNATIVE_CATEGORIES | {"unavailable", "unsupported"}:
         try:
             _clear(work_dir)
@@ -633,6 +649,130 @@ def download(job, emit, stop, history=None):
             if stop():
                 raise Stop()
     raise last_error
+
+
+MEDIA_EXTENSIONS = (".mp4", ".mkv", ".webm", ".mov", ".m4v", ".avi", ".ts", ".mp3", ".m4a", ".aac", ".flac", ".ogg", ".wav")
+_BROWSER_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 "
+               "(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")
+
+
+def looks_like_media_url(url):
+    """Le lien pointe-t-il directement vers un fichier vidéo / audio (extension dans le chemin ou le lien) ?"""
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    path = urllib.parse.unquote(parsed.path).lower()
+    return path.endswith(MEDIA_EXTENSIONS) or any(ext + "?" in path or ext + "&" in path for ext in MEDIA_EXTENSIONS)
+
+
+def _direct_name(url, content_type=""):
+    """(titre, extension) d'un lien direct : « /v/L_Impasse_1993.mkv.mp4 » → titre « L Impasse 1993 »."""
+    path = urllib.parse.unquote(urllib.parse.urlparse(url).path)
+    name = os.path.basename(path.rstrip("/")) or "video"
+    stem, ext = os.path.splitext(name)
+    ext = ext.lower()
+    # Les hébergeurs ajoutent souvent « .mp4 » après « .mkv » : on garde la première extension connue.
+    inner = os.path.splitext(stem)[1].lower()
+    if ext in MEDIA_EXTENSIONS and inner in MEDIA_EXTENSIONS:
+        stem = os.path.splitext(stem)[0]
+        ext = ".mp4" if ext == ".mp4" else inner
+    if ext not in MEDIA_EXTENSIONS:
+        stem = name
+        ext = ".mp3" if "audio" in content_type else ".mp4"
+    title = stem.replace("_", " ").replace(".", " ").strip() or "Vidéo"
+    return title, ext
+
+
+def _direct_headers(url, variant):
+    origin = "{0.scheme}://{0.netloc}/".format(urllib.parse.urlparse(url))
+    headers = {"User-Agent": _BROWSER_UA, "Accept": "*/*", "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8"}
+    if variant == 0:
+        headers["Referer"] = origin
+    elif variant == 1:
+        headers["Referer"] = origin
+        headers["Range"] = "bytes=0-"
+    return headers   # variante 2 : sans Referer
+
+
+def _download_direct_file(job, emit, stop, history, url, settings, work_dir):
+    """Lien direct vers un fichier : téléchargé sans yt-dlp, avec des en-têtes de navigateur (certains
+    hébergeurs refusent en 403 sans Referer ou User-Agent)."""
+    from faxel.core import net
+    media_type = job.get("media_type", "video")
+    emit("phase", {"phase": "starting", "label": "Analyse du lien…"})
+    response = None
+    last_error = None
+    for variant in range(3):
+        if stop():
+            raise Stop()
+        try:
+            request = urllib.request.Request(url, headers=_direct_headers(url, variant))
+            response = urllib.request.urlopen(request, timeout=30, context=net.ssl_context())
+            break
+        except Exception as error:  # noqa: BLE001 — variante suivante
+            last_error = error
+    if response is None:
+        raise FaxelError(f"HTTP Error 403: Forbidden ({last_error})")
+    content_type = (response.headers.get("Content-Type") or "").lower()
+    if "text/html" in content_type:
+        response.close()
+        raise FaxelError("Ce lien ne correspond pas à une vidéo prise en charge.")
+    title, ext = _direct_name(response.geturl() or url, content_type)
+    if media_type == "audio" and ext not in (".mp3", ".m4a", ".aac", ".flac", ".ogg", ".wav"):
+        response.close()
+        raise FaxelError("Ce lien ne contient pas de piste audio séparée.")
+    video_id = "direct-" + hashlib.sha1(url.split("?")[0].encode("utf-8")).hexdigest()[:16]
+    if settings.get("skip_duplicates") and history is not None and not job.get("force"):
+        if history.find_duplicate(media_type, url=url, video_id=video_id):
+            response.close()
+            raise FaxelError("faxel:duplicate")
+    folder = target_folder("other", media_type)
+    os.makedirs(folder, exist_ok=True)
+    stem = naming.unique_stem(folder, naming.safe_stem(title, None))
+    emit("name", {"title": title, "stem": stem, "id": video_id, "platform": "other", "thumbnail": None})
+    emit("phase", {"phase": "downloading", "label": "Téléchargement…"})
+    total = int(response.headers.get("Content-Length") or 0)
+    source = os.path.join(work_dir, "direct" + ext)
+    target = os.path.join(folder, stem + ext)
+    received = 0
+    started = time.time()
+    try:
+        with open(source, "wb") as out:
+            while True:
+                if stop():
+                    raise Stop()
+                chunk = response.read(256 * 1024)
+                if not chunk:
+                    break
+                out.write(chunk)
+                received += len(chunk)
+                if total:
+                    elapsed = max(0.5, time.time() - started)
+                    speed = received / elapsed
+                    emit("progress", {"fraction": min(0.97, received / total), "speed": speed,
+                                      "eta": (total - received) / speed if speed else None})
+        if received < 100 * 1024:
+            raise FaxelError("Ce lien ne correspond pas à une vidéo prise en charge.")
+        shutil.move(source, target)
+    except BaseException:
+        _discard(target)
+        raise
+    finally:
+        response.close()
+        naming.release_stem(folder, stem)
+    shutil.rmtree(work_dir, ignore_errors=True)
+    item = {
+        "title": title, "filepath": target, "files": [target], "photos": [],
+        "media_type": media_type, "quality": formats.BEST, "platform": "other",
+        "video_id": video_id, "url": url, "thumbnail": None, "duration": None, "height": None,
+        "uploader": None, "filesize": os.path.getsize(target),
+        "label": ext.lstrip(".").upper(),
+    }
+    emit("progress", {"fraction": 1.0, "speed": None, "eta": 0})
+    return {"items": [item], "warnings": []}
 
 
 class LowQuality(Exception):

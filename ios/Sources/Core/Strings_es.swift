@@ -826,4 +826,5 @@ let ES: [String: String] = [
     "iOS 18 ou plus est nécessaire pour la traduction sur l'iPhone. En dessous, seul un doublage à partir de sous-titres déjà en français est possible.": "Se necesita iOS 18 o posterior para traducir en el iPhone. Con una versión anterior solo es posible doblar desde subtítulos ya en francés.",
     "Au premier usage, iOS télécharge les langues de traduction.": "En el primer uso, iOS descarga los idiomas de traducción.",
     "La qualité dépend de la transcription : une vidéo avec de la musique ou du bruit sera moins bien reconnue.": "La calidad depende de la transcripción: un vídeo con música o ruido se reconocerá peor.",
+    "Actualiser": "Actualizar",
 ]
