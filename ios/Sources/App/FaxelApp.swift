@@ -75,7 +75,7 @@ struct RootView: View {
     @State private var showCompression = false
     @State private var miniPlayerOffset: CGSize = .zero
     @State private var miniPlayerDragOrigin: CGSize = .zero
-    @Namespace private var dockSelection
+    @State private var scrubIndex: Int? = nil
     @AppStorage("faxelProfilePhotoPath") private var profilePhotoPath = ""
     @AppStorage("faxelMiniCollapsed") private var miniCollapsed = false
 
@@ -83,7 +83,7 @@ struct RootView: View {
     /// plus la hauteur du mini-lecteur quand il est affiché en barre.
     private var bottomSpace: CGFloat {
         let barVisible = player.current != nil && !miniCollapsed
-        return barVisible ? 124 : 60
+        return barVisible ? 134 : 70
     }
 
     private var activeCount: Int {
@@ -195,76 +195,126 @@ struct RootView: View {
         .onChange(of: bottomSpace) { storedBottomSpace = Double($0) }
     }
 
+    /// Un onglet de la barre flottante.
+    private struct DockEntry: Identifiable {
+        let id: Int
+        let icon: String?          // nil = photo de profil
+        let label: String
+        let selected: Bool
+        var badge: Int = 0
+        let action: () -> Void
+    }
+
+    private var dockEntries: [DockEntry] {
+        let idle = !model.showBrowser && !showQueue && !showCompression
+        return [
+            DockEntry(id: 0, icon: "house.fill", label: L("Accueil"), selected: model.tab == .home && idle) { model.tab = .home },
+            DockEntry(id: 1, icon: "play.rectangle.fill", label: L("Bibliothèque"), selected: model.tab == .library && idle) { model.tab = .library },
+            DockEntry(id: 2, icon: "storefront.fill", label: L("Télécharger"), selected: model.tab == .download && idle, badge: activeCount) { model.tab = .download },
+            DockEntry(id: 3, icon: nil, label: L("Réglages"), selected: model.tab == .settings && idle) { model.tab = .settings },
+            DockEntry(id: 4, icon: "globe", label: L("Navigateur"), selected: model.showBrowser && !showQueue && !showCompression) {
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) { model.showBrowser = true }
+            }
+        ]
+    }
+
     private var faxelDock: some View {
-        HStack(spacing: 3) {
-            homeDockButton
-            libraryDockButton
-            downloadDockButton
-            profileDockButton
-            browserDockButton
+        let entries = dockEntries
+        let current = entries.firstIndex(where: { $0.selected })
+        let shown = scrubIndex ?? current
+        return GeometryReader { geo in
+            let inner = geo.size.width - 10
+            let cell = inner / CGFloat(entries.count)
+            ZStack(alignment: .topLeading) {
+                if let shown {
+                    // La pastille de sélection glisse d'un onglet à l'autre, y compris sous le doigt.
+                    Capsule()
+                        .fill(Color.brand.opacity(darkDock ? 0.30 : 0.18))
+                        .overlay(Capsule().stroke(Color.white.opacity(darkDock ? 0.16 : 0.55), lineWidth: 0.6))
+                        .frame(width: cell, height: 54)
+                        .offset(x: 5 + cell * CGFloat(shown), y: 5)
+                }
+                HStack(spacing: 0) {
+                    ForEach(entries) { entry in
+                        dockCell(entry, selected: entry.id == shown)
+                            .frame(width: cell, height: 54)
+                    }
+                }
+                .padding(.horizontal, 5)
+                .padding(.top, 5)
+            }
+            .frame(width: geo.size.width, height: 64, alignment: .topLeading)
+            .contentShape(Capsule())
+            // Un seul geste pour toute la barre : toucher = choisir, glisser = parcourir les onglets.
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        let index = dockIndex(x: value.location.x, cell: cell, count: entries.count)
+                        if scrubIndex != index {
+                            scrubIndex = index
+                            UISelectionFeedbackGenerator().selectionChanged()
+                        }
+                    }
+                    .onEnded { value in
+                        let index = dockIndex(x: value.location.x, cell: cell, count: entries.count)
+                        scrubIndex = nil
+                        entries[index].action()
+                    }
+            )
         }
-        .padding(5)
-        .background(darkDock ? Color(red: 0.12, green: 0.12, blue: 0.13) : Color.white, in: Capsule())
-        .overlay(Capsule().stroke(darkDock ? Color.white.opacity(0.13) : Color.black.opacity(0.08), lineWidth: 1))
-        .shadow(color: .black.opacity(darkDock ? 0 : 0.14), radius: 10, y: 3)
+        .frame(height: 64)
+        .background(.ultraThinMaterial, in: Capsule())
+        .background(Capsule().fill(darkDock ? Color.black.opacity(0.28) : Color.white.opacity(0.55)))
+        .overlay(Capsule().stroke(darkDock ? Color.white.opacity(0.16) : Color.black.opacity(0.07), lineWidth: 0.8))
+        .shadow(color: .black.opacity(darkDock ? 0.35 : 0.16), radius: 14, y: 5)
         .padding(.horizontal, 18)
         .padding(.top, 4)
         .padding(.bottom, 4)
-        .background(LinearGradient(colors: [Color.clear, darkDock ? Color.black.opacity(0.35) : Color(uiColor: .systemBackground).opacity(0.85)], startPoint: .top, endPoint: .bottom))
-        .animation(.spring(response: 0.34, dampingFraction: 0.78), value: model.tab)
+        .animation(.spring(response: 0.32, dampingFraction: 0.8), value: shown)
         .onChange(of: model.tab) { _ in
             // Ferme le clavier quand on change d'onglet (un champ resté actif continuerait à recevoir le texte).
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
-        .animation(.spring(response: 0.34, dampingFraction: 0.78), value: showCompression)
-        .animation(.spring(response: 0.34, dampingFraction: 0.78), value: model.showBrowser)
     }
 
-    private var homeDockButton: some View {
-        dockButton("house.fill", label: L("Accueil"), selected: model.tab == .home && !model.showBrowser && !showQueue && !showCompression) { model.tab = .home }
+    private func dockIndex(x: CGFloat, cell: CGFloat, count: Int) -> Int {
+        min(max(Int(((x - 5) / max(cell, 1)).rounded(.down)), 0), count - 1)
     }
 
-    private var libraryDockButton: some View {
-        dockButton("play.rectangle", label: L("Bibliothèque"), selected: model.tab == .library && !model.showBrowser && !showQueue && !showCompression) { model.tab = .library }
-    }
-
-    private var downloadDockButton: some View {
-        dockButton("storefront", label: L("Télécharger"), selected: model.tab == .download && !model.showBrowser && !showQueue && !showCompression, badge: activeCount) { model.tab = .download }
-    }
-
-    private var browserDockButton: some View {
-        dockButton("globe", label: L("Navigateur"), selected: model.showBrowser && !showQueue && !showCompression) {
-            withAnimation(.spring(response: 0.42, dampingFraction: 0.9)) { model.showBrowser = true }
-        }
-    }
-
-    private var queueDockButton: some View {
-        dockButton("bell", label: L("Téléchargements"), selected: showQueue, badge: failedCount) { showQueue = true }
-    }
-
-    private var compressionDockButton: some View {
-        dockButton("arrow.down.right.and.arrow.up.left", label: L("Compresser"), selected: showCompression) { showCompression = true }
-    }
-
-    private var profileDockButton: some View {
-            Button {
-                model.tab = .settings
-            } label: {
-                profileAvatar
-                    .frame(width: 30, height: 30).clipShape(Circle())
-                    .overlay(Circle().stroke(darkDock ? Color.white.opacity(0.9) : Color.black.opacity(0.12), lineWidth: 1.5))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 44)
-                    .background {
-                        if model.tab == .settings && !model.showBrowser && !showQueue && !showCompression {
-                            Capsule().fill(darkDock ? Color.white.opacity(0.12) : Color.black.opacity(0.07))
-                                .matchedGeometryEffect(id: "faxelDockSelection", in: dockSelection)
-                        }
-                    }
-                    .contentShape(Rectangle())
+    private func dockCell(_ entry: DockEntry, selected: Bool) -> some View {
+        VStack(spacing: 3) {
+            Group {
+                if let icon = entry.icon {
+                    Image(systemName: icon).font(.system(size: 21, weight: selected ? .semibold : .regular))
+                } else {
+                    profileAvatar
+                        .frame(width: 24, height: 24).clipShape(Circle())
+                        .overlay(Circle().stroke(selected ? Color.brand : Color.primary.opacity(0.35), lineWidth: 1.5))
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(L("Réglages"))
+            .frame(height: 24)
+            Text(entry.label)
+                .font(.system(size: 10, weight: selected ? .semibold : .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(selected ? Color.brand : Color.primary.opacity(0.62))
+        .scaleEffect(selected && scrubIndex != nil ? 1.08 : 1)
+        .overlay(alignment: .topTrailing) {
+            if entry.badge > 0 {
+                Text(entry.badge > 99 ? "99+" : "\(entry.badge)")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 5)
+                    .frame(minWidth: 18, minHeight: 18)
+                    .background(Color.red, in: Capsule())
+                    .offset(x: -8, y: 2)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.label)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { entry.action() }
     }
 
     @ViewBuilder
@@ -274,39 +324,6 @@ struct RootView: View {
         } else {
             Image("Logo").resizable().scaledToFill()
         }
-    }
-
-    private func dockButton(_ icon: String, label: String, selected: Bool, badge: Int = 0,
-                            action: @escaping () -> Void) -> some View {
-        return Button {
-            action()
-        } label: {
-            Image(systemName: icon)
-                .font(.system(size: 22, weight: selected ? .semibold : .regular))
-                .foregroundStyle(darkDock ? (selected ? Color.white : Color.white.opacity(0.9)) : (selected ? Color.black : Color.black.opacity(0.62)))
-                .frame(maxWidth: .infinity)
-                .frame(height: 44)
-                .background {
-                    if selected {
-                        Capsule().fill(darkDock ? Color.white.opacity(0.12) : Color.black.opacity(0.07))
-                            .matchedGeometryEffect(id: "faxelDockSelection", in: dockSelection)
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if badge > 0 {
-                        Text(badge > 99 ? "99+" : "\(badge)")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 5)
-                            .frame(minWidth: 18, minHeight: 18)
-                            .background(Color.red, in: Capsule())
-                            .offset(x: -2, y: -2)
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
     }
 }
 

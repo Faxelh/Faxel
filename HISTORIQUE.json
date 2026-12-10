@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-10T12:07:52Z",
+    "titre": "Barre flottante en verre et choix de l'icône",
+    "items": [
+      {
+        "texte": "Nouvelle barre du bas : capsule en verre avec le nom de chaque onglet. La sélection glisse d'un onglet à l'autre et tu peux faire défiler ton doigt sur la barre pour parcourir les onglets (léger retour haptique).",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Réglages › Icône de l'application : 8 icônes au choix (Original, Ciel, Nuit, Aurore, Coucher de soleil, Indigo, Rose, Clair), appliquées sur l'écran d'accueil.",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T09:02:36Z",
     "titre": "Nouveau nom : Cinevo",
     "items": [

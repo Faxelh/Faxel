@@ -388,6 +388,11 @@ struct SettingsView: View {
                         SettingsLabel(title: L("Historique des nouveautés"), icon: "clock.arrow.circlepath", color: .teal)
                     }
                     NavigationLink {
+                        AppIconView()
+                    } label: {
+                        SettingsLabel(title: L("Icône de l'application"), icon: "app.dashed", color: .brand)
+                    }
+                    NavigationLink {
                         AppNameView()
                     } label: {
                         SettingsLabel(title: L("Nom et icône de l'application"), icon: "app.badge", color: .brand)
