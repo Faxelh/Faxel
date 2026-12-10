@@ -111,23 +111,34 @@ enum WatermarkFilter {
         )
     }
 
-    /// « Effacer » : recopie la bande voisine (au-dessus, en dessous ou à côté) sur le logo,
-    /// puis l'adoucit. Le logo disparaît vraiment, au lieu de rester en ombre floue.
+    private static let pixelContext = CIContext(options: [.cacheIntermediates: false])
+
+    /// « Effacer » : reconstruit le fond sous le logo (voir WatermarkInpaint).
+    /// On ne traite que la zone et un peu de marge autour, pas toute l'image.
     private static func erasePatch(_ image: CIImage, box: CGRect, extent: CGRect,
                                    side: Double, strength: Double) -> CIImage {
-        let gap = CGFloat(side * 0.004)
-        var dx: CGFloat = 0
-        var dy: CGFloat = 0
-        if box.height > box.width * 1.6 {
-            // Zone haute et étroite : on copie ce qui est à côté.
-            dx = box.midX > extent.midX ? -(box.width + gap) : (box.width + gap)
-        } else {
-            // L'origine est en bas : une zone en haut copie ce qui est dessous, et inversement.
-            dy = box.midY > extent.midY ? -(box.height + gap) : (box.height + gap)
-        }
-        let moved = image.clampedToExtent().transformed(by: CGAffineTransform(translationX: -dx, y: -dy))
-        let sigma = (1.2 + strength * 3.5) * side / 720
-        return moved.applyingGaussianBlur(sigma: sigma)
+        let inner = box.integral.intersection(extent)
+        guard inner.width >= 3, inner.height >= 3 else { return image }
+        let pad = CGFloat(WatermarkInpaint.margin)
+        let crop = inner.insetBy(dx: -pad, dy: -pad).intersection(extent).integral.intersection(extent)
+        let width = Int(crop.width)
+        let height = Int(crop.height)
+        guard width > 0, height > 0, width * height <= 4_000_000 else { return image }
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        pixelContext.render(image, toBitmap: &bytes, rowBytes: width * 4, bounds: crop,
+                            format: .RGBA8, colorSpace: space)
+        // L'origine d'une image Core Image est en bas ; la mémoire va de haut en bas.
+        let x0 = Int(inner.minX - crop.minX)
+        let y0 = Int(crop.maxY - inner.maxY)
+        WatermarkInpaint.erase(&bytes, width: width, height: height,
+                               x0: x0, y0: y0, x1: x0 + Int(inner.width), y1: y0 + Int(inner.height),
+                               strength: strength)
+        let patch = CIImage(bitmapData: Data(bytes), bytesPerRow: width * 4,
+                            size: CGSize(width: width, height: height),
+                            format: .RGBA8, colorSpace: space)
+            .transformed(by: CGAffineTransform(translationX: crop.minX, y: crop.minY))
+        return patch.composited(over: image)
     }
 
     private static func blurPatch(_ image: CIImage, side: Double, strength: Double) -> CIImage {
@@ -156,7 +167,7 @@ struct WatermarkDetection {
 enum WatermarkDetector {
     private static let analysisWidth = 128
 
-    static func detect(url: URL, duration: Double) -> WatermarkDetection {
+    static func detect(url: URL, duration: Double, sensitivity: Double = 1.0) -> WatermarkDetection {
         guard duration > 0.5 else { return WatermarkDetection(zones: [], tooStatic: false) }
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
         generator.appliesPreferredTrackTransform = true
@@ -192,7 +203,7 @@ enum WatermarkDetector {
                 continue
             }
             analysed += 1
-            let result = analyse(frames: frames, width: s.0, height: s.1)
+            let result = analyse(frames: frames, width: s.0, height: s.1, sensitivity: sensitivity)
             if result.tooStatic { staticWindows += 1 }
             var current: [(rect: CGRect, index: Int)] = []
             for rect in result.rects {
@@ -244,56 +255,61 @@ enum WatermarkDetector {
         return drawn ? data : nil
     }
 
-    /// Zones candidates d'une tranche de vidéo (en proportions de l'image).
-    private static func analyse(frames: [[UInt8]], width w: Int, height h: Int) -> (rects: [CGRect], tooStatic: Bool) {
-        let n = w * h
+    /// Écart-type de chaque pixel dans le temps (0 = ne bouge jamais).
+    private static func temporalDeviation(_ frames: [[UInt8]], pixels n: Int) -> (mean: [Float], deviation: [Float]) {
         let count = Float(frames.count)
         var mean = [Float](repeating: 0, count: n)
         for frame in frames {
             for i in 0..<n { mean[i] += Float(frame[i]) }
         }
         for i in 0..<n { mean[i] /= count }
-
-        // Pixels qui ne bougent presque pas pendant la tranche.
-        var stable = [Bool](repeating: false, count: n)
-        var stableCount = 0
-        for i in 0..<n {
-            var variance: Float = 0
-            for frame in frames {
+        var deviation = [Float](repeating: 0, count: n)
+        for frame in frames {
+            for i in 0..<n {
                 let d = Float(frame[i]) - mean[i]
-                variance += d * d
-            }
-            if (variance / count).squareRoot() < 5 {
-                stable[i] = true
-                stableCount += 1
+                deviation[i] += d * d
             }
         }
-        // Presque tout est fixe (plan fixe, écran statique) : impossible de distinguer un logo.
-        if Double(stableCount) > 0.6 * Double(n) { return ([], true) }
+        for i in 0..<n { deviation[i] = (deviation[i] / count).squareRoot() }
+        return (mean, deviation)
+    }
 
-        // Bords nets et fixes, près des côtés de l'image (là où se mettent les logos).
+    /// Zones candidates d'une tranche de vidéo (en proportions de l'image).
+    /// Sur toute l'image (pas seulement les bords) : un logo n'est retenu que si ce qui l'entoure bouge.
+    private static func analyse(frames: [[UInt8]], width w: Int, height h: Int,
+                                sensitivity: Double) -> (rects: [CGRect], tooStatic: Bool) {
+        let n = w * h
+        let sens = Float(max(0.4, sensitivity))
+        let (mean, deviation) = temporalDeviation(frames, pixels: n)
+
+        // Si presque rien ne bouge (plan fixe, écran statique), un logo ne se distingue pas du reste.
+        let sorted = deviation.sorted()
+        let p75 = sorted[min(n - 1, n * 3 / 4)]
+        if p75 < 6 / sens { return ([], true) }
+
+        // « Fixe » est relatif au mouvement général de la vidéo : une vidéo très animée tolère plus de bruit.
+        let steady = min(9, max(3, 0.2 * p75))
+        let edge = 9 / sens
         var candidate = [Bool](repeating: false, count: n)
         if w > 3, h > 3 {
             for y in 1..<(h - 1) {
                 for x in 1..<(w - 1) {
                     let i = y * w + x
-                    guard stable[i] else { continue }
+                    guard deviation[i] < steady else { continue }
                     let gradient = abs(mean[i + 1] - mean[i - 1]) + abs(mean[i + w] - mean[i - w])
-                    guard gradient > 16 else { continue }
-                    let nx = Double(x) / Double(w)
-                    let ny = Double(y) / Double(h)
-                    if nx < 0.34 || nx > 0.66 || ny < 0.2 || ny > 0.8 { candidate[i] = true }
+                    if gradient > edge { candidate[i] = true }
                 }
             }
         }
 
         // On épaissit pour relier les lettres d'un même texte, puis on isole les groupes.
         var grown = candidate
-        for _ in 0..<3 { grown = dilate(grown, width: w, height: h) }
+        for _ in 0..<max(2, Int((Double(w) / 40).rounded())) { grown = dilate(grown, width: w, height: h) }
 
         var seen = [Bool](repeating: false, count: n)
         var boxes: [(rect: CGRect, weight: Int)] = []
         let neighbours = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        let ringWidth = max(3, Int((Double(w) / 20).rounded()))
         for start in 0..<n where grown[start] && !seen[start] {
             var stack = [start]
             seen[start] = true
@@ -318,7 +334,22 @@ enum WatermarkDetector {
             let boxWidth = Double(maxX - minX + 1) / Double(w)
             let boxHeight = Double(maxY - minY + 1) / Double(h)
             // Trop petit : bruit. Trop grand : c'est du contenu (ou une bande noire), pas un logo.
-            guard weight >= max(8, n / 1500), boxWidth <= 0.6, boxHeight <= 0.3 else { continue }
+            guard weight >= max(8, n / 1500), boxWidth <= 0.6, boxHeight <= 0.35 else { continue }
+
+            // Test de l'entourage : autour d'un vrai logo, l'image bouge.
+            let rx0 = max(0, minX - ringWidth), rx1 = min(w - 1, maxX + ringWidth)
+            let ry0 = max(0, minY - ringWidth), ry1 = min(h - 1, maxY + ringWidth)
+            var ringCount = 0
+            var moving = 0
+            for y in ry0...ry1 {
+                for x in rx0...rx1 {
+                    if x >= minX && x <= maxX && y >= minY && y <= maxY { continue }
+                    ringCount += 1
+                    if deviation[y * w + x] > 2 * steady { moving += 1 }
+                }
+            }
+            if ringCount > 0, Double(moving) / Double(ringCount) < 0.5 { continue }
+
             let rect = CGRect(
                 x: Double(minX) / Double(w),
                 y: Double(minY) / Double(h),
@@ -329,6 +360,142 @@ enum WatermarkDetector {
         }
         boxes.sort { $0.weight > $1.weight }
         return (boxes.prefix(3).map { $0.rect }, false)
+    }
+
+    // MARK: Toucher le logo
+
+    /// Retrouve le logo touché : on cherche, autour du doigt, les détails fins qui ne bougent pas
+    /// pendant quelques secondes (ce qui retrouve aussi les logos translucides ou au centre).
+    /// Renvoie nil si rien de net n'est trouvé près du doigt.
+    static func select(url: URL, duration: Double, time: Double, tap: CGPoint) -> CGRect? {
+        let generator = AVAssetImageGenerator(asset: AVURLAsset(url: url))
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 320, height: 320)
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
+        let last = max(0, duration - 0.05)
+        let from = min(last, max(0, time - 1.2))
+        let to = min(last, max(from, time + 1.2))
+        var frames: [[UInt8]] = []
+        var nearest: [UInt8]?
+        var nearestGap = Double.greatestFiniteMagnitude
+        var size: (Int, Int)?
+        let samples = 8
+        for k in 0..<samples {
+            let t = samples > 1 ? from + (to - from) * Double(k) / Double(samples - 1) : from
+            guard let image = try? generator.copyCGImage(at: CMTime(seconds: t, preferredTimescale: 600), actualTime: nil) else { continue }
+            if size == nil {
+                let ratio = Double(image.height) / Double(max(image.width, 1))
+                size = (analysisWidth, max(8, Int((Double(analysisWidth) * ratio).rounded())))
+            }
+            guard let s = size, let gray = grayPixels(image, width: s.0, height: s.1) else { continue }
+            frames.append(gray)
+            if abs(t - time) < nearestGap {
+                nearestGap = abs(t - time)
+                nearest = gray
+            }
+        }
+        guard let s = size, let frame = nearest, !frames.isEmpty else { return nil }
+        let (_, deviation) = temporalDeviation(frames, pixels: s.0 * s.1)
+        return pick(frame: frame, deviation: deviation, width: s.0, height: s.1, tap: tap)
+    }
+
+    private static func median(_ values: [Float]) -> Float {
+        guard !values.isEmpty else { return 0 }
+        return values.sorted()[values.count / 2]
+    }
+
+    private static func pick(frame: [UInt8], deviation: [Float], width w: Int, height h: Int, tap: CGPoint) -> CGRect? {
+        let n = w * h
+        let cx = Double(tap.x) * Double(w)
+        let cy = Double(tap.y) * Double(h)
+
+        // Détail fin : écart de chaque pixel à la moyenne de son voisinage 5 × 5.
+        var detail = [Float](repeating: 0, count: n)
+        for y in 0..<h {
+            for x in 0..<w {
+                var sum: Float = 0
+                for dy in -2...2 {
+                    for dx in -2...2 {
+                        sum += Float(frame[min(max(y + dy, 0), h - 1) * w + min(max(x + dx, 0), w - 1)])
+                    }
+                }
+                detail[y * w + x] = abs(Float(frame[y * w + x]) - sum / 25)
+            }
+        }
+        let reach = 0.22 * Double(w)
+        var near = [Bool](repeating: false, count: n)
+        var nearDetail: [Float] = []
+        var nearDeviation: [Float] = []
+        for y in 0..<h {
+            for x in 0..<w {
+                let dx = Double(x) - cx
+                let dy = Double(y) - cy
+                if dx * dx + dy * dy < reach * reach {
+                    near[y * w + x] = true
+                    nearDetail.append(detail[y * w + x])
+                    nearDeviation.append(deviation[y * w + x])
+                }
+            }
+        }
+        guard !nearDetail.isEmpty else { return nil }
+        let threshold = max(6, 2.5 * median(nearDetail))
+        let local = median(nearDeviation)
+        let useMotion = local > 6
+        var candidate = [Bool](repeating: false, count: n)
+        for i in 0..<n where near[i] && detail[i] > threshold {
+            if useMotion && deviation[i] >= 0.75 * local { continue }
+            candidate[i] = true
+        }
+        var grown = candidate
+        for _ in 0..<max(2, Int((Double(w) / 45).rounded())) { grown = dilate(grown, width: w, height: h) }
+
+        // Groupes de pixels : on garde ceux qui touchent le doigt, ou à défaut le plus proche.
+        var seen = [Bool](repeating: false, count: n)
+        var groups: [(minX: Int, maxX: Int, minY: Int, maxY: Int, distance: Double)] = []
+        let neighbours = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+        for start in 0..<n where grown[start] && !seen[start] {
+            var stack = [start]
+            seen[start] = true
+            var minX = w, maxX = 0, minY = h, maxY = 0
+            var best = Double.greatestFiniteMagnitude
+            while let i = stack.popLast() {
+                let x = i % w
+                let y = i / w
+                minX = min(minX, x); maxX = max(maxX, x)
+                minY = min(minY, y); maxY = max(maxY, y)
+                let dx = Double(x) - cx
+                let dy = Double(y) - cy
+                best = min(best, (dx * dx + dy * dy).squareRoot())
+                for (ox, oy) in neighbours {
+                    let nx = x + ox
+                    let ny = y + oy
+                    guard nx >= 0, nx < w, ny >= 0, ny < h else { continue }
+                    let j = ny * w + nx
+                    if grown[j] && !seen[j] {
+                        seen[j] = true
+                        stack.append(j)
+                    }
+                }
+            }
+            groups.append((minX, maxX, minY, maxY, best))
+        }
+        guard !groups.isEmpty else { return nil }
+        var chosen = groups.filter { $0.distance < 0.05 * Double(w) }
+        if chosen.isEmpty, let closest = groups.min(by: { $0.distance < $1.distance }),
+           closest.distance <= 0.12 * Double(w) {
+            chosen = [closest]
+        }
+        guard !chosen.isEmpty else { return nil }
+        let minX = chosen.map { $0.minX }.min() ?? 0
+        let maxX = chosen.map { $0.maxX }.max() ?? 0
+        let minY = chosen.map { $0.minY }.min() ?? 0
+        let maxY = chosen.map { $0.maxY }.max() ?? 0
+        let width = Double(maxX - minX + 1) / Double(w)
+        let height = Double(maxY - minY + 1) / Double(h)
+        guard width <= 0.7, height <= 0.4 else { return nil }
+        return CGRect(x: Double(minX) / Double(w), y: Double(minY) / Double(h), width: width, height: height)
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
     private static func dilate(_ mask: [Bool], width w: Int, height h: Int) -> [Bool] {
@@ -469,6 +636,9 @@ struct WatermarkView: View {
     @State private var strength: Double = 0.5
     @State private var showOriginal = false
     @State private var detecting = false
+    @State private var sensitivity: Double = 1.0
+    @State private var pickMode = false
+    @State private var picking = false
     @State private var note: String?
 
     private var selectedZone: WatermarkZone? {
@@ -545,6 +715,11 @@ struct WatermarkView: View {
                     .contentShape(Rectangle())
                     .gesture(drawGesture(size: size))
                     .onTapGesture { selectedID = nil }
+                    .simultaneousGesture(
+                        SpatialTapGesture().onEnded { value in
+                            if pickMode { pickLogo(at: value.location, size: size) }
+                        }
+                    )
                 ForEach(zones) { zone in
                     zoneOverlay(zone, size: size)
                 }
@@ -750,6 +925,38 @@ struct WatermarkView: View {
             .buttonStyle(.borderedProminent)
             .disabled(detecting || duration <= 0)
 
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("Sensibilité de la détection"))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                Slider(value: $sensitivity, in: 0.6...1.6)
+                HStack {
+                    Text(L("Prudent"))
+                    Spacer()
+                    Text(L("Sensible"))
+                }
+                .font(.caption2)
+                .foregroundColor(.secondary)
+            }
+
+            Button {
+                pickMode.toggle()
+            } label: {
+                HStack(spacing: 8) {
+                    if picking {
+                        ProgressView()
+                        Text(L("Recherche du logo…"))
+                    } else {
+                        Image(systemName: "hand.tap")
+                        Text(pickMode ? L("Touchez le logo sur la vidéo…") : L("Toucher le logo"))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(pickMode ? Color.yellow : Color.accentColor)
+            .disabled(picking || duration <= 0)
+
             HStack(spacing: 10) {
                 Menu {
                     Button(L("TikTok (2 coins)")) {
@@ -789,8 +996,9 @@ struct WatermarkView: View {
         note = nil
         let url = track.fileURL
         let length = duration
+        let level = sensitivity
         DispatchQueue.global(qos: .userInitiated).async {
-            let result = WatermarkDetector.detect(url: url, duration: length)
+            let result = WatermarkDetector.detect(url: url, duration: length, sensitivity: level)
             DispatchQueue.main.async {
                 detecting = false
                 if result.zones.isEmpty {
@@ -807,6 +1015,39 @@ struct WatermarkView: View {
                 if let first = added.first, let start = first.start, duration > 0 {
                     time = min(duration, start + 0.2)
                     loadFrame()
+                }
+            }
+        }
+    }
+
+    /// Cherche le logo sous le doigt ; à défaut, place une zone à cet endroit pour que l'utilisateur l'ajuste.
+    private func pickLogo(at point: CGPoint, size: CGSize) {
+        guard !picking, size.width > 1, size.height > 1 else { return }
+        let tap = CGPoint(x: min(max(point.x / size.width, 0), 1), y: min(max(point.y / size.height, 0), 1))
+        picking = true
+        note = nil
+        let url = track.fileURL
+        let length = duration
+        let at = frameTime
+        DispatchQueue.global(qos: .userInitiated).async {
+            let found = WatermarkDetector.select(url: url, duration: length, time: at, tap: tap)
+            DispatchQueue.main.async {
+                picking = false
+                pickMode = false
+                if let rect = found {
+                    add([WatermarkZone(rect: rect)])
+                    note = L("Zone placée sur le logo touché. Vérifiez-la et ajustez-la si besoin.")
+                } else {
+                    let w = 0.28
+                    let h = 0.07
+                    let rect = CGRect(
+                        x: min(max(tap.x - w / 2, 0), 1 - w),
+                        y: min(max(tap.y - h / 2, 0), 1 - h),
+                        width: w,
+                        height: h
+                    )
+                    add([WatermarkZone(rect: rect)])
+                    note = L("Logo non reconnu ici : une zone est placée à cet endroit, ajustez-la.")
                 }
             }
         }

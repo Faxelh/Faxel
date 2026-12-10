@@ -1,5 +1,24 @@
 [
   {
+    "date": "2026-12-10T13:28:50Z",
+    "titre": "Filigrane : « Effacer » plus propre, « Toucher le logo », Android",
+    "items": [
+      {
+        "texte": "« Effacer » reconstruit maintenant le fond sous le logo en gardant la texture autour, au lieu de copier une bande voisine : il reste beaucoup moins de traces. Le réglage Intensité règle la force de l'effacement."
+      },
+      {
+        "texte": "Nouveau « Toucher le logo » : touchez le logo sur la vidéo et la zone se place toute seule, même pour un logo translucide ou au centre de l'image."
+      },
+      {
+        "texte": "Détection automatique sur toute l'image, avec un réglage Prudent / Sensible. Elle vérifie que l'image bouge autour du logo pour éviter les fausses zones."
+      },
+      {
+        "texte": "Retirer un filigrane arrive sur Android : zones déplaçables et redimensionnables, début et fin par zone, détection automatique, Effacer / Flou / Pixels et aperçu avant la copie.",
+        "plateforme": "android"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T12:57:36Z",
     "titre": "Retirer un filigrane : refonte complète",
     "items": [

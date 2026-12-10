@@ -848,4 +848,12 @@ let RU: [String: String] = [
     "Toute la vidéo": "Всё видео",
     "Effacer recopie les pixels voisins pour faire disparaître le logo. Flou et Pixels le masquent.": "«Стереть» копирует соседние пиксели, чтобы логотип исчез. «Размытие» и «Пиксели» лишь скрывают его.",
     "Maximum 8 zones.": "Не более 8 областей.",
+    "Sensibilité de la détection": "Чувствительность обнаружения",
+    "Prudent": "Осторожно",
+    "Sensible": "Чувствительно",
+    "Toucher le logo": "Нажать на логотип",
+    "Touchez le logo sur la vidéo…": "Нажмите на логотип в видео…",
+    "Recherche du logo…": "Поиск логотипа…",
+    "Zone placée sur le logo touché. Vérifiez-la et ajustez-la si besoin.": "Область помещена на выбранный логотип. Проверьте её и при необходимости поправьте.",
+    "Logo non reconnu ici : une zone est placée à cet endroit, ajustez-la.": "Логотип здесь не распознан: область помещена в это место, поправьте её.",
 ]

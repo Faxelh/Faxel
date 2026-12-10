@@ -848,4 +848,12 @@ let DE: [String: String] = [
     "Toute la vidéo": "Ganzes Video",
     "Effacer recopie les pixels voisins pour faire disparaître le logo. Flou et Pixels le masquent.": "Löschen kopiert die Nachbarpixel, damit das Logo verschwindet. Weichzeichnen und Pixel verdecken es nur.",
     "Maximum 8 zones.": "Höchstens 8 Zonen.",
+    "Sensibilité de la détection": "Erkennungsempfindlichkeit",
+    "Prudent": "Vorsichtig",
+    "Sensible": "Empfindlich",
+    "Toucher le logo": "Logo antippen",
+    "Touchez le logo sur la vidéo…": "Tippe auf das Logo im Video…",
+    "Recherche du logo…": "Logo wird gesucht…",
+    "Zone placée sur le logo touché. Vérifiez-la et ajustez-la si besoin.": "Bereich auf dem angetippten Logo platziert. Prüfe ihn und passe ihn bei Bedarf an.",
+    "Logo non reconnu ici : une zone est placée à cet endroit, ajustez-la.": "Logo hier nicht erkannt: Ein Bereich wurde an dieser Stelle platziert, passe ihn an.",
 ]
