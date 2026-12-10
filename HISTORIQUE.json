@@ -1,5 +1,134 @@
 [
   {
+    "date": "2026-12-10T06:06:42Z",
+    "titre": "Mode clair : barre du bas",
+    "items": [
+      {
+        "texte": "En mode clair, la barre flottante du bas passe en blanc avec des icônes sombres et une ombre légère, et le dégradé noir dessous disparaît",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T06:02:29Z",
+    "titre": "Doublage sur Android et limites expliquées",
+    "items": [
+      {
+        "texte": "Android : nouvel outil Doublage dans la barre du haut du lecteur. Il traduit les sous-titres en français (traduction hors ligne de Google) puis les lit avec la voix de synthèse, la voix d'origine étant coupée",
+        "plateforme": "android"
+      },
+      {
+        "texte": "Android : la voix n'est pas encore transcrite toute seule, il faut un fichier de sous-titres pour la vidéo",
+        "plateforme": "android"
+      },
+      {
+        "texte": "Le panneau Doublage explique ses limites : voix de synthèse (pas un vrai doublage de film), iOS 18 requis, langues téléchargées au premier usage, qualité liée à la transcription"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T05:55:26Z",
+    "titre": "Doublage sans voix d'origine, sous-titres CC, barre allégée",
+    "items": [
+      {
+        "texte": "Doublage : la voix d'origine est maintenant coupée pendant que la voix française parle (plus de deux voix en même temps)",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Sous-titres pour sourds et malentendants affichés « Français CC » / « English CC » (fichiers SDH et pistes intégrées)"
+      },
+      {
+        "texte": "L'icône Compresser n'est plus dans la barre du bas ; la compression reste accessible depuis l'accueil"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T05:45:04Z",
+    "titre": "Doublage en français",
+    "items": [
+      {
+        "texte": "Nouvel outil Doublage dans la barre du bas du lecteur vidéo (à la place de l'icône ✨) : la voix de la vidéo (anglais, coréen, japonais…) est transcrite, traduite en français puis lue par une voix de synthèse, pendant que la voix d'origine est baissée",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Le doublage suit la lecture : pause, reprise et avance dans la vidéo, et la vitesse de la voix s'adapte à la durée de chaque phrase",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Choix de la voix française (les voix Améliorées ou Premium d'iOS sont plus naturelles) et sous-titres français ajoutés au lecteur en même temps",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Les sous-titres IA restent disponibles dans le menu « ⋯ » du lecteur",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T05:40:39Z",
+    "titre": "Sous-titres IA fiabilisés, lecture/pause synchronisée et Android",
+    "items": [
+      {
+        "texte": "Écran verrouillé et Centre de contrôle : l'icône lecture/pause ne se met plus à osciller, l'état de lecture est maintenant envoyé explicitement à iOS",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Sous-titres générés par l'IA : traitement segment par segment, un passage muet ne fait plus échouer toute la vidéo, plus d'accumulation de fichiers temporaires, progression affichée, et une seule génération à la fois (cause probable des plantages)",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Couleur par défaut bleu ciel (les anciennes couleurs par défaut sont remplacées)",
+        "plateforme": "android"
+      },
+      {
+        "texte": "Accueil : le nom du profil ne peut plus être vide",
+        "plateforme": "android"
+      },
+      {
+        "texte": "Accueil : suggestion « Libérer de l'espace » quand des vidéos dépassent 150 Mo",
+        "plateforme": "android"
+      },
+      {
+        "texte": "Titres des vidéos Facebook et autres : un titre réduit au nom du site est remplacé par l'auteur, la légende ou la date",
+        "plateforme": "android"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-10T05:31:49Z",
+    "titre": "Accueil corrigé, Continuer à regarder et titres plus clairs",
+    "items": [
+      {
+        "texte": "Accueil : le nom du profil ne peut plus être vide, il se lit aussi en mode clair (il était blanc sur fond clair) et il est limité à 24 caractères",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Accueil : nouvelle rangée « Continuer à regarder » avec la barre d'avancement de chaque vidéo commencée, à jour dès qu'on ferme le lecteur",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Accueil : suggestion « Libérer de l'espace » quand des vidéos dépassent 150 Mo, elle ouvre la compression sur les vidéos de l'app",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Réglages : le profil affiche maintenant le nombre de vidéos, de morceaux et la taille totale (il comptait seulement les sons)",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Vidéos téléchargées de Facebook et autres : un titre réduit au nom du site n'est plus utilisé, Faxel prend l'auteur, la légende ou la date à la place (les anciennes sont aussi corrigées à l'affichage)",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Téléchargements en échec : bouton « Copier le rapport d'erreur » pour transmettre le détail",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Les positions de lecture des vidéos ne se perdent plus au hasard quand la liste devient longue",
+        "plateforme": "ios"
+      }
+    ]
+  },
+  {
     "date": "2026-12-09T14:40:13Z",
     "titre": "Espace sous la barre flottante et tailles de compression plus justes",
     "items": [

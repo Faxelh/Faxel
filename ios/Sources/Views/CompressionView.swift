@@ -241,6 +241,10 @@ struct CompressionView: View {
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
+    init(startOnApp: Bool = false) {
+        _sourceTab = State(initialValue: startOnApp ? 1 : 0)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {

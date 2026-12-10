@@ -947,6 +947,7 @@ final class AudioPlayer: NSObject, ObservableObject {
         guard let track = current else {
             likeCommand.isEnabled = false
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            MPNowPlayingInfoCenter.default().playbackState = .stopped
             return
         }
         let isFavorite = track.isAudio && (favoriteStatus?(track) ?? false)
@@ -973,6 +974,7 @@ final class AudioPlayer: NSObject, ObservableObject {
             info[MPMediaItemPropertyArtwork] = artwork
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
     }
 
     private func loadArtwork(for track: Track) {

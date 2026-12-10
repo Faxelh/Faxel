@@ -10,11 +10,12 @@ private struct ConversionFolderGroup: Identifiable {
 /// playlists et artistes, comme la page d'accueil de Musique.
 struct HomeView: View {
     private enum ToolSheet: Identifiable {
-        case chooseVideo, convert(Track), compress
+        case chooseVideo, convert(Track), compress, compressApp
         var id: String {
             switch self {
             case .chooseVideo: return "choose-video"
             case .compress: return "compress"
+            case .compressApp: return "compress-app"
             case .convert(let track): return "convert-\(track.id)"
             }
         }
@@ -92,6 +93,12 @@ struct HomeView: View {
         }
     }
 
+    /// Nom affiché : jamais vide, sans espaces superflus.
+    private var displayName: String {
+        let name = profileName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? "Faxel" : name
+    }
+
     private var welcomeHeader: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 10) {
@@ -100,17 +107,24 @@ struct HomeView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                (Text(greeting) + Text("\n" + profileName))
-                    .font(.system(size: CGFloat(titleSize), weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .minimumScaleFactor(0.6)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(greeting)
+                        .font(.system(size: CGFloat(titleSize) * 0.62, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Text(displayName)
+                        .font(.system(size: CGFloat(titleSize), weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.55)
+                }
+                .accessibilityElement(children: .combine)
             }
             Spacer(minLength: 0)
             Button { model.showSearch = true } label: {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 23, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .frame(width: 64, height: 64)
                     .background(Color(.secondarySystemBackground), in: Circle())
             }
@@ -164,6 +178,7 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 16)
+                    spaceSuggestion
                     content
                 }
                 .padding(.vertical, 8)
@@ -247,9 +262,71 @@ struct HomeView: View {
                     VideoAudioConversionView(track: track).environmentObject(model)
                 case .compress:
                     CompressionView().environmentObject(model)
+                case .compressApp:
+                    CompressionView(startOnApp: true).environmentObject(model)
                 }
             }
         }
+    }
+
+    /// Vidéos de l'app qui prennent le plus de place et qu'on peut alléger.
+    private var heavyVideos: [Track] {
+        model.videos.filter { ($0.filesize ?? 0) > 150_000_000 }
+    }
+
+    @ViewBuilder
+    private var spaceSuggestion: some View {
+        let heavy = heavyVideos
+        if !heavy.isEmpty {
+            let total = heavy.reduce(0) { $0 + ($1.filesize ?? 0) }
+            Button { toolSheet = .compressApp } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "externaldrive.badge.minus")
+                        .font(.system(size: 19, weight: .semibold))
+                        .foregroundStyle(.orange)
+                        .frame(width: 42, height: 42)
+                        .background(Color.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(L("Libérer de l'espace"))
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.primary)
+                        Text(L("{count} vidéo(s) de plus de 150 Mo · {size}", ["count": "\(heavy.count)", "size": Fmt.size(total)]))
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(12)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+        }
+    }
+
+    /// Vidéos commencées, la dernière regardée d'abord.
+    private struct ResumeItem: Identifiable {
+        let track: Track
+        let progress: Double
+        var id: String { track.id }
+    }
+
+    private var continueWatching: [ResumeItem] {
+        let positions = VideoPlayerModel.allSavedPositions
+        guard !positions.isEmpty else { return [] }
+        let last = UserDefaults.standard.string(forKey: "lastVideoPath")
+        var list: [ResumeItem] = []
+        for track in model.videos {
+            guard let position = positions[track.path], position > 5,
+                  let duration = library.duration(track), duration > 0 else { continue }
+            list.append(ResumeItem(track: track, progress: min(position / duration, 1)))
+        }
+        list.sort { ($0.track.path == last ? 1 : 0) > ($1.track.path == last ? 1 : 0) }
+        return Array(list.prefix(10))
     }
 
     private var quickActions: some View {
@@ -346,6 +423,20 @@ struct HomeView: View {
                 .padding(.vertical, 40)
             }
         } else {
+            let resume = continueWatching
+            if !resume.isEmpty {
+                shelf(L("Continuer à regarder"), route: nil) {
+                    ForEach(resume) { item in
+                        Button {
+                            model.play([item.track], start: 0)
+                        } label: {
+                            VideoTile(track: item.track, width: 230, progress: item.progress)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+
             let recentPlayed = player.recent.compactMap { path in songs.first { $0.path == path } }
             if !recentPlayed.isEmpty {
                 shelf(L("Écoutés récemment"), route: nil) {

@@ -289,7 +289,22 @@ final class MediaLibrary: ObservableObject {
         pattern: "^\\s*(Facebook|Instagram|TikTok|YouTube|X)\\s*[-–:]?\\s*(\\d{4})-(\\d{2})-(\\d{2})([ T]\\d{1,2}[:h]\\d{2}(:\\d{2})?)?\\s*$",
         options: [.caseInsensitive])
 
+    /// Un titre réduit au nom du site (« Facebook ») ne distingue aucune vidéo des autres.
+    private static let bareSiteNames: Set<String> = ["facebook", "instagram", "tiktok", "youtube", "x", "twitter",
+                                                    "reel", "reels", "video", "vidéo", "watch", "facebook watch"]
+
     static func readableTitle(_ text: String, track: Track) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if bareSiteNames.contains(trimmed.lowercased()) {
+            let uploader = track.uploader.trimmingCharacters(in: .whitespaces)
+            if !uploader.isEmpty && !bareSiteNames.contains(uploader.lowercased()) { return uploader }
+            let formatter = DateFormatter()
+            formatter.locale = Lang.locale
+            formatter.dateFormat = "d MMM HH:mm"
+            let site = trimmed.isEmpty ? "" : trimmed.prefix(1).uppercased() + trimmed.dropFirst()
+            return L("Vidéo {site} · {date}", ["site": site.isEmpty ? "Faxel" : site,
+                                               "date": formatter.string(from: track.addedDate)])
+        }
         let range = NSRange(text.startIndex..., in: text)
         guard let regex = siteDatePattern, let match = regex.firstMatch(in: text, range: range),
               let site = Range(match.range(at: 1), in: text), let year = Range(match.range(at: 2), in: text),

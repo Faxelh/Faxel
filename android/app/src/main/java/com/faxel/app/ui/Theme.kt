@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import com.faxel.app.data.Prefs
 
 fun colorFromHex(hex: String): Color {
-    val value = hex.trim().removePrefix("#").toLongOrNull(16) ?: 0x1D4ED8L
+    val value = hex.trim().removePrefix("#").toLongOrNull(16) ?: 0x0EA5E9L
     return Color(0xFF000000L or value)
 }
 
@@ -18,7 +18,7 @@ val Surface2 = Color(0xFF1E1E26)
 val Muted = Color(0xFF9A9AA8)
 
 val gradients = listOf(
-    listOf(Color(0xFF1D4ED8), Color(0xFF00C7BE)),
+    listOf(Color(0xFF0EA5E9), Color(0xFF00C7BE)),
     listOf(Color(0xFF0A84FF), Color(0xFF00C7BE)),
     listOf(Color(0xFFFF9500), Color(0xFFFF375F)),
     listOf(Color(0xFF34C759), Color(0xFF30B0C7)),

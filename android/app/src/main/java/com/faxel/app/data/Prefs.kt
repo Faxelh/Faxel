@@ -42,7 +42,7 @@ object Prefs {
 
     val defaultMedia = StringPref("defaultMedia", "video")
     val defaultQuality = StringPref("defaultQuality", "Meilleure")
-    val accent = StringPref("accent", "1D4ED8")
+    val accent = StringPref("accent", "0EA5E9")
     val askDownload = BoolPref("askDownload", true)
     val oneTapShare = BoolPref("oneTapShare", false)
     val autoSubtitles = BoolPref("autoSubtitles", true)
@@ -63,12 +63,13 @@ object Prefs {
     val bookmarks = mutableStateOf<List<WebLink>>(emptyList())
     val history = mutableStateOf<List<WebLink>>(emptyList())
 
-    val accents = listOf("1D4ED8", "FF2D60", "FF9500", "FFCC00", "34C759", "00C7BE", "0A84FF", "155EEF", "FF375F")
+    val accents = listOf("0EA5E9", "2563EB", "FF2D60", "FF9500", "FFCC00", "34C759", "00C7BE", "A855F7")
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("faxel", Context.MODE_PRIVATE)
-        if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6") } == true) {
-            prefs.edit().putString("accent", "1D4ED8").apply()
+        // Bleu ciel par défaut : les anciennes couleurs par défaut (violets, bleu foncé) sont remplacées.
+        if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6", "1D4ED8") } == true) {
+            prefs.edit().putString("accent", "0EA5E9").apply()
         }
         listOf(defaultMedia, defaultQuality, accent, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }

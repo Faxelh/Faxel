@@ -207,9 +207,8 @@ fun FaxelRoot() {
                 bottomBar = {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
                         val selectedDockIndex = when {
-                            compressionOpen -> 3
-                            tab == Tab.Browser -> 5
-                            tab == Tab.Settings -> 4
+                            tab == Tab.Browser -> 4
+                            tab == Tab.Settings -> 3
                             else -> when (tab) {
                                 Tab.Home -> 0
                                 Tab.Library -> 1
@@ -221,7 +220,7 @@ fun FaxelRoot() {
                             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 5.dp)
                                 .clip(RoundedCornerShape(50)).background(Surface1).padding(3.dp).height(44.dp),
                         ) {
-                            val itemWidth = maxWidth / 6f
+                            val itemWidth = maxWidth / 5f
                             val indicatorX by animateDpAsState(itemWidth * selectedDockIndex.toFloat() + 2.dp, label = "dockSelection")
                             Box(Modifier.align(Alignment.CenterStart).offset(x = indicatorX).width(itemWidth - 3.dp).height(40.dp)
                                 .clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.12f)))
@@ -229,7 +228,6 @@ fun FaxelRoot() {
                                 DockIcon(Icons.Rounded.Home, tab == Tab.Home && !compressionOpen, stringResource(R.string.tab_home), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Home; searchOpen = false }
                                 DockIcon(Icons.Rounded.SmartDisplay, tab == Tab.Library && !compressionOpen, stringResource(R.string.tab_library), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Library; searchOpen = false }
                                 DockIcon(Icons.Rounded.Storefront, tab == Tab.Download && !compressionOpen, stringResource(R.string.tab_download), Modifier.weight(1f), Engine.jobs.count { it.active }) { compressionOpen = false; tab = Tab.Download; searchOpen = false }
-                                DockIcon(Icons.Rounded.AutoFixHigh, compressionOpen, "Compresser", Modifier.weight(1f)) { compressionOpen = true; searchOpen = false }
                                 DockIcon(Icons.Rounded.AccountCircle, tab == Tab.Settings && !compressionOpen, stringResource(R.string.tab_settings), Modifier.weight(1f), photo = Prefs.profilePhoto.value) { compressionOpen = false; tab = Tab.Settings; searchOpen = false }
                                 DockIcon(Icons.Rounded.Language, tab == Tab.Browser && !compressionOpen, stringResource(R.string.tab_browser), Modifier.weight(1f)) { compressionOpen = false; tab = Tab.Browser; searchOpen = false }
                             }

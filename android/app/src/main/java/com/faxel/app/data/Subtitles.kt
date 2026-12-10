@@ -58,7 +58,7 @@ object Subtitles {
         val code = language(file)
         val name = if (code == null) file.name else {
             val display = Locale(code).getDisplayLanguage(Locale.getDefault()).replaceFirstChar { it.titlecase() }
-            display + (if (forced) " (forced)" else "") + (if ("sdh" in lower) " (SDH)" else "")
+            display + (if (forced) " (forced)" else "") + (if ("sdh" in lower) " CC" else "")
         }
         return SubtitleFile(file, code, name, forced)
     }

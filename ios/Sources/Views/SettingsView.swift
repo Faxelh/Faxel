@@ -60,8 +60,15 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             TextField(L("Nom du profil"), text: $profileName)
                                 .font(.system(size: 18, weight: .semibold))
-                            let songs = model.tracks.filter { $0.mediaType == "audio" }
-                            Text("\(songs.count) \(L("morceaux")) · \(Fmt.duration(songs.compactMap(\.duration).reduce(0, +))) · \(Fmt.size(songs.compactMap(\.filesize).reduce(0, +)) )")
+                                .submitLabel(.done)
+                                .autocorrectionDisabled()
+                                .onChange(of: profileName) { value in
+                                    if value.count > 24 { profileName = String(value.prefix(24)) }
+                                }
+                            let songs = model.songs
+                            let videos = model.videos
+                            let bytes = (songs + videos).compactMap(\.filesize).reduce(0, +)
+                            Text("\(videos.count) \(L("vidéos")) · \(songs.count) \(L("morceaux")) · \(Fmt.size(bytes))")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }

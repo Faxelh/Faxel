@@ -212,7 +212,7 @@ enum SubtitleParser {
         guard let code = language(of: url) else { return url.lastPathComponent }
         var name = Locale(identifier: Lang.code).localizedString(forLanguageCode: code)?.capitalized ?? code.uppercased()
         if forced { name += " (" + L("forcés") + ")" }
-        if sdh { name += " (SDH)" }
+        if sdh { name += " CC" }   // sous-titres pour sourds et malentendants : « Français CC », « English CC »
         return name + " · " + url.pathExtension.uppercased()
     }
 

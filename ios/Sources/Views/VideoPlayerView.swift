@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 private enum PlayerPanel: String, Identifiable {
-    case subtitles, options, episodes, translation, speed, ai
+    case subtitles, options, episodes, translation, speed, ai, dubbing
     case watermark
     var id: String { rawValue }
 }
@@ -166,6 +166,7 @@ struct VideoPlayerView: View {
                 switch panel {
                 case .subtitles: subtitleOptionsSheet
                 case .ai: aiPanel
+                case .dubbing: DubbingView().environmentObject(video)
                 case .options: moreOptionsPanel
                 case .episodes: episodeListPanel
                 case .speed: speedOptionsPanel
@@ -315,12 +316,13 @@ struct VideoPlayerView: View {
         generatingSubtitles = true
         showControls(autoHide: false)
         showNotice(L("Génération des sous-titres sur cet iPhone…"))
-        AISubtitleGenerator.generate(from: track.fileURL, localeIdentifier: videoSpeechLanguage) { result in
+        AISubtitleGenerator.generate(from: track.fileURL, localeIdentifier: videoSpeechLanguage, progress: { index, count in
+            noticeText = L("Génération des sous-titres… {i}/{n}", ["i": "\(index + 1)", "n": "\(count)"])
+        }) { result in
             generatingSubtitles = false
             switch result {
             case .success(let url):
                 video.importSubtitle(url)
-                try? FileManager.default.removeItem(at: url)
                 showNotice(L("Sous-titres IA ajoutés à cette vidéo."))
                 if #available(iOS 18.0, *), subtitleTargetLanguage != "none",
                    subtitleSpeechLanguageCode != subtitleTargetLanguage {
@@ -685,20 +687,21 @@ struct VideoPlayerView: View {
         .foregroundColor(.white)
     }
 
-    /// Génération des sous-titres par l'IA : une icône à part des sous-titres eux-mêmes.
+    /// Doublage : écouter la vidéo en français (transcription, traduction puis voix de synthèse).
     private var aiMenu: some View {
         Button {
             hideWork?.cancel()
-            playerPanel = .ai
+            playerPanel = .dubbing
             controlsVisible = true
         } label: {
-            Image(systemName: generatingSubtitles ? "hourglass" : "sparkles")
+            Image(systemName: generatingSubtitles ? "hourglass" : (video.dubber.isActive ? "person.wave.2.fill" : "person.wave.2"))
                 .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(video.dubber.isActive ? Color.brand : .white)
                 .frame(width: 42, height: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(L("Sous-titres IA"))
+        .accessibilityLabel(L("Doublage"))
     }
 
     private var subtitleMenu: some View {

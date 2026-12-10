@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VideoLibrary
@@ -73,6 +74,8 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                 Triple(path, folder.name.ifBlank { "Racine" }, entries)
             }
     }
+    // Vidéos lourdes : on propose de les alléger depuis l'accueil.
+    val heavyVideos = androidx.compose.runtime.remember(videos) { videos.filter { (it.filesize ?: 0.0) > 150_000_000.0 } }
     val searchIndex = androidx.compose.runtime.remember(videos) {
         videos.associate { it.path to "${it.title} ${it.path}".lowercase() }
     }
@@ -119,7 +122,8 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                         else -> R.string.home_greeting_morning
                     }
                     val greeting = stringResource(greetingRes)
-                    Text("$greeting\n${Prefs.profileName.value}", color = androidx.compose.ui.graphics.Color.White,
+                    val displayName = Prefs.profileName.value.trim().ifBlank { "Faxel" }
+                    Text("$greeting\n$displayName", color = androidx.compose.ui.graphics.Color.White,
                         fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
                 }
                 IconButton(onClick = onSearch, modifier = Modifier.size(58.dp).clip(CircleShape).background(Surface2)) {
@@ -138,6 +142,15 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
         item { HomeAction(Icons.Rounded.Language, stringResource(R.string.tab_browser), stringResource(R.string.home_browser_hint)) { onNavigate(Tab.Browser) } }
         item { HomeAction(Icons.Rounded.Settings, stringResource(R.string.tab_settings), stringResource(R.string.home_settings_hint)) { onNavigate(Tab.Settings) } }
         item { HomeAction(Icons.Rounded.AutoFixHigh, stringResource(R.string.home_compress), stringResource(R.string.home_compress_hint), onCompression) }
+        if (heavyVideos.isNotEmpty()) {
+            item {
+                HomeAction(
+                    Icons.Rounded.Storage, "Libérer de l'espace",
+                    "${heavyVideos.size} vidéo(s) de plus de 150 Mo · ${formatSize(heavyVideos.sumOf { it.filesize ?: 0.0 })}",
+                    onCompression,
+                )
+            }
+        }
     }
     if (chooseVideo) {
         AlertDialog(

@@ -44,6 +44,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AspectRatio
 import androidx.compose.material.icons.rounded.Audiotrack
@@ -457,6 +458,10 @@ fun VideoScreen(onClose: () -> Unit) {
                                 color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
                         }
                     }
+                    IconButton(onClick = { menu = "dub"; show() }) {
+                        Icon(Icons.Rounded.RecordVoiceOver, null,
+                            tint = if (com.faxel.app.playback.VideoDubber.active) accent else Color.White)
+                    }
                     Box {
                         IconButton(onClick = { menu = "subs"; show() }) { Icon(Icons.Rounded.ClosedCaption, null, tint = Color.White) }
                         TrackMenu(menu == "subs", C.TRACK_TYPE_TEXT, allowOff = true) { menu = null }
@@ -571,6 +576,7 @@ fun VideoScreen(onClose: () -> Unit) {
         }
     }
 
+        if (menu == "dub") DubDialog(onClose = { menu = null })
         if (menu == "episodes") {
             AlertDialog(
                 onDismissRequest = { menu = null },

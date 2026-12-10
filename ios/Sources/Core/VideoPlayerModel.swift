@@ -1,5 +1,6 @@
 import AVFoundation
 import AVKit
+import Combine
 import MediaPlayer
 import SwiftUI
 import UIKit
@@ -67,7 +68,12 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     var onPictureInPictureRestore: (() -> Void)?
 
     let player = AVPlayer()
+    /// Doublage en français (voix de synthèse) — voir VoiceDubber.
+    let dubber = VoiceDubber()
+    private var dubberObserver: AnyCancellable?
     private var cues: [SubtitleCue] = []
+    /// Lignes du sous-titre affiché (utilisées par le doublage).
+    var currentCues: [SubtitleCue] { cues }
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
     private var controlObserver: NSKeyValueObservation?
@@ -89,6 +95,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     override init() {
         super.init()
         player.appliesMediaSelectionCriteriaAutomatically = false
+        // L'icône du lecteur suit l'état du doublage.
+        dubberObserver = dubber.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.objectWillChange.send() }
+        }
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 0.2, preferredTimescale: 600), queue: .main
         ) { [weak self] time in
@@ -151,6 +161,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         }
         player.replaceCurrentItem(with: item)
         currentTime = 0
+        dubber.stop(player: player)
         duration = MediaLibrary.shared.duration(track) ?? 0
         cues = []
         subtitleText = nil
@@ -460,6 +471,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             updateNowPlaying()
         }
         refreshSubtitle()
+        dubber.tick(time: currentTime, playing: isPlaying, player: player)
         updateCountdown()
         if isPlaying && Date().timeIntervalSince(lastSave) > 10 {
             savePosition()
@@ -566,12 +578,20 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     static func optionName(_ option: AVMediaSelectionOption) -> String {
         let name = option.displayName
-        return name.isEmpty ? (option.extendedLanguageTag ?? L("Piste")) : name
+        let base = name.isEmpty ? (option.extendedLanguageTag ?? L("Piste")) : name
+        let cc = option.hasMediaCharacteristic(.transcribesSpokenDialogForAccessibility)
+            || option.hasMediaCharacteristic(.describesMusicAndSoundForAccessibility)
+        return cc && !base.contains("CC") && !base.contains("SDH") ? base + " CC" : base
     }
 
     // MARK: - Reprise de la lecture
 
     private static let positionsKey = "videoPositions"
+
+    /// Vidéos commencées (chemin → seconde), pour « Continuer à regarder ».
+    static var allSavedPositions: [String: Double] {
+        (UserDefaults.standard.dictionary(forKey: positionsKey) as? [String: Double]) ?? [:]
+    }
 
     /// Position enregistrée d'une vidéo en cours de visionnage (nil si pas commencée ou terminée).
     static func savedPosition(forPath path: String) -> Double? {
@@ -596,7 +616,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             positions.removeValue(forKey: track.path)
         }
         if positions.count > 300 {
-            positions = Dictionary(uniqueKeysWithValues: positions.prefix(200).map { ($0.key, $0.value) })
+            // Garde la vidéo en cours et les 199 premières trouvées (le dictionnaire n'a pas d'ordre).
+            var kept = Dictionary(uniqueKeysWithValues: positions.prefix(199).map { ($0.key, $0.value) })
+            if let value = positions[track.path] { kept[track.path] = value }
+            positions = kept
         }
         UserDefaults.standard.set(positions, forKey: VideoPlayerModel.positionsKey)
     }
@@ -704,6 +727,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             info[MPMediaItemPropertyArtist] = track.uploader
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
     }
 }
 

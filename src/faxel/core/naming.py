@@ -31,6 +31,11 @@ _SITE_DATE_TITLE = re.compile(
     r"\d{4}-\d{2}-\d{2}([ T]\d{1,2}[:h]\d{2}(:\d{2})?)?\s*$",
     re.IGNORECASE,
 )
+# Un titre réduit au nom du site (« Facebook ») ne distingue aucune vidéo des autres.
+_BARE_SITE = re.compile(
+    r"^\s*(?:Facebook(?:\s+Watch)?|Instagram|TikTok|YouTube|X|Twitter|Reels?|Watch|Video|Vidéo)\s*$",
+    re.IGNORECASE,
+)
 _WINDOWS_RESERVED = {
     "con", "prn", "aux", "nul",
     *(f"com{i}" for i in range(1, 10)),
@@ -72,7 +77,7 @@ def clean_title(info, enabled=True, platform_name=None):
     l'auteur, on prend la première ligne de la description.
     """
     title = str(info.get("title") or "").replace("\r", " ").replace("\n", " ")
-    if _SITE_DATE_TITLE.match(title):
+    if _SITE_DATE_TITLE.match(title) or _BARE_SITE.match(title):
         title = ""
     uploader = str(info.get("uploader") or info.get("channel") or "").strip()
 
@@ -84,6 +89,8 @@ def clean_title(info, enabled=True, platform_name=None):
     cleaned = _ON_REELS.sub("", cleaned)
     cleaned = _SITE_SUFFIX.sub("", cleaned)
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip(" -|·•_.,")
+    if _BARE_SITE.match(cleaned):
+        cleaned = ""
 
     if not cleaned or (uploader and cleaned.lower() == uploader.lower()):
         description = _first_line(info.get("description"))

@@ -424,6 +424,17 @@ struct JobCard: View {
                     smallButton(L("Réessayer"), icon: "arrow.clockwise") { model.jobAction("retry", job) }
                 }
             }
+            if job.isFailed {
+                Button {
+                    UIPasteboard.general.string = "Faxel · \(job.platformName) · \(job.mediaType) \(job.quality)\n\(job.url)\n\(job.message)"
+                    model.show(L("Rapport copié."), .ok)
+                } label: {
+                    Label(L("Copier le rapport d'erreur"), systemImage: "doc.on.doc")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
             if needsLogin {
                 smallButton(L("Se connecter pour débloquer"), icon: "person.crop.circle.badge.checkmark") {
                     browser.load(loginURL)
@@ -770,11 +781,26 @@ struct VideoTile: View {
     @ObservedObject private var library = MediaLibrary.shared
     let track: Track
     var width: CGFloat = 220
+    /// Avancement déjà regardé (0…1) : affiche une fine barre sous l'image.
+    var progress: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             ZStack(alignment: .bottomTrailing) {
                 TrackArtwork(track: track, width: width, height: width * 9 / 16, radius: 10)
+                    .overlay(alignment: .bottomLeading) {
+                        if let progress {
+                            GeometryReader { geometry in
+                                ZStack(alignment: .leading) {
+                                    Rectangle().fill(Color.white.opacity(0.3))
+                                    Rectangle().fill(Color.brand)
+                                        .frame(width: geometry.size.width * CGFloat(min(max(progress, 0), 1)))
+                                }
+                            }
+                            .frame(height: 3)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                    }
                 let time = Fmt.duration(library.duration(track))
                 if !time.isEmpty {
                     Text(time)

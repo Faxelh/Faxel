@@ -63,6 +63,8 @@ struct FaxelApp: App {
 }
 
 struct RootView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    private var darkDock: Bool { colorScheme == .dark }
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var player: AudioPlayer
     @EnvironmentObject var video: VideoPlayerModel
@@ -198,17 +200,17 @@ struct RootView: View {
             homeDockButton
             libraryDockButton
             downloadDockButton
-            compressionDockButton
             profileDockButton
             browserDockButton
         }
         .padding(5)
-        .background(Color(red: 0.12, green: 0.12, blue: 0.13), in: Capsule())
-        .overlay(Capsule().stroke(Color.white.opacity(0.13), lineWidth: 1))
+        .background(darkDock ? Color(red: 0.12, green: 0.12, blue: 0.13) : Color.white, in: Capsule())
+        .overlay(Capsule().stroke(darkDock ? Color.white.opacity(0.13) : Color.black.opacity(0.08), lineWidth: 1))
+        .shadow(color: .black.opacity(darkDock ? 0 : 0.14), radius: 10, y: 3)
         .padding(.horizontal, 18)
         .padding(.top, 4)
         .padding(.bottom, 4)
-        .background(LinearGradient(colors: [Color.clear, Color.black.opacity(0.35)], startPoint: .top, endPoint: .bottom))
+        .background(LinearGradient(colors: [Color.clear, darkDock ? Color.black.opacity(0.35) : Color(uiColor: .systemBackground).opacity(0.85)], startPoint: .top, endPoint: .bottom))
         .animation(.spring(response: 0.34, dampingFraction: 0.78), value: model.tab)
         .animation(.spring(response: 0.34, dampingFraction: 0.78), value: showCompression)
         .animation(.spring(response: 0.34, dampingFraction: 0.78), value: model.showBrowser)
@@ -246,12 +248,12 @@ struct RootView: View {
             } label: {
                 profileAvatar
                     .frame(width: 30, height: 30).clipShape(Circle())
-                    .overlay(Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5))
+                    .overlay(Circle().stroke(darkDock ? Color.white.opacity(0.9) : Color.black.opacity(0.12), lineWidth: 1.5))
                     .frame(maxWidth: .infinity)
                     .frame(height: 44)
                     .background {
                         if model.tab == .settings && !model.showBrowser && !showQueue && !showCompression {
-                            Capsule().fill(Color.white.opacity(0.12))
+                            Capsule().fill(darkDock ? Color.white.opacity(0.12) : Color.black.opacity(0.07))
                                 .matchedGeometryEffect(id: "faxelDockSelection", in: dockSelection)
                         }
                     }
@@ -277,12 +279,12 @@ struct RootView: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 22, weight: selected ? .semibold : .regular))
-                .foregroundStyle(selected ? .white : Color.white.opacity(0.9))
+                .foregroundStyle(darkDock ? (selected ? Color.white : Color.white.opacity(0.9)) : (selected ? Color.black : Color.black.opacity(0.62)))
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
                 .background {
                     if selected {
-                        Capsule().fill(Color.white.opacity(0.12))
+                        Capsule().fill(darkDock ? Color.white.opacity(0.12) : Color.black.opacity(0.07))
                             .matchedGeometryEffect(id: "faxelDockSelection", in: dockSelection)
                     }
                 }

@@ -82,6 +82,7 @@ object VideoState {
     fun play(context: Context, files: List<File>, start: Int) {
         appContext = context.applicationContext
         if (files.isEmpty()) return
+        VideoDubber.stop()
         AudioConnection.pause()
         val exo = player ?: ExoPlayer.Builder(appContext)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
@@ -223,8 +224,11 @@ object VideoState {
         applyVolumeLevel()
     }
 
+    fun refreshVolume() = applyVolumeLevel()
+
     private fun applyVolumeLevel() {
-        player?.volume = volumeLevel.coerceAtMost(1f)
+        // Pendant le doublage, la voix d'origine reste coupée.
+        player?.volume = if (VideoDubber.active) 0f else volumeLevel.coerceAtMost(1f)
         val gainMb = if (volumeLevel > 1f) (2000f * log10(volumeLevel)).toInt() else 0
         runCatching {
             volumeEnhancer?.setTargetGain(gainMb)
@@ -400,6 +404,7 @@ object VideoState {
     }
 
     fun close() {
+        VideoDubber.stop()
         handler.removeCallbacks(countdownTick)
         nextCountdown = null
         savePosition()

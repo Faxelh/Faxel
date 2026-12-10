@@ -3,7 +3,6 @@ import Speech
 
 /// Transcription locale du système, exécutée sur l'appareil quand iOS la prend en charge.
 enum AISubtitleGenerator {
-    private static var activeTask: SFSpeechRecognitionTask?
     private struct CuePart {
         let start: Double
         let duration: Double
@@ -29,93 +28,129 @@ enum AISubtitleGenerator {
         }
     }
 
-    static func generate(from videoURL: URL, localeIdentifier: String, completion: @escaping (Result<URL, Error>) -> Void) {
+    /// Une seule génération à la fois (un second appui ne doit pas écraser la première).
+    private static var running = false
+    private static let queue = DispatchQueue(label: "faxel.ai-subtitles", qos: .userInitiated)
+
+    /// `progress` reçoit (segment traité, nombre de segments). Le résultat arrive toujours sur le fil principal.
+    static func generate(from videoURL: URL, localeIdentifier: String,
+                         progress: ((Int, Int) -> Void)? = nil,
+                         completion: @escaping (Result<URL, Error>) -> Void) {
+        guard !running else { return }
+        running = true
+        let finish: (Result<URL, Error>) -> Void = { result in
+            DispatchQueue.main.async {
+                running = false
+                completion(result)
+            }
+        }
         SFSpeechRecognizer.requestAuthorization { status in
             guard status == .authorized else {
-                DispatchQueue.main.async { completion(.failure(Failure.permissionDenied)) }
+                finish(.failure(Failure.permissionDenied))
                 return
             }
-            guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier)),
-                  recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
-                DispatchQueue.main.async { completion(.failure(Failure.unsupportedLanguage)) }
-                return
-            }
-            let asset = AVURLAsset(url: videoURL)
-            let duration = asset.duration.seconds
-            guard duration.isFinite, duration > 0 else {
-                DispatchQueue.main.async { completion(.failure(Failure.audioExtraction)) }
-                return
-            }
-            extractChunks(from: asset, total: duration, completion: { result in
-                switch result {
-                case .failure(let error): completion(.failure(error))
-                case .success(let chunks): transcribe(chunks, index: 0, recognizer: recognizer, parts: [], completion: completion)
+            queue.async {
+                guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier)),
+                      recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
+                    finish(.failure(Failure.unsupportedLanguage))
+                    return
                 }
-            })
+                let asset = AVURLAsset(url: videoURL)
+                let duration = CMTimeGetSeconds(asset.duration)
+                guard duration.isFinite, duration > 0, !asset.tracks(withMediaType: .audio).isEmpty else {
+                    finish(.failure(Failure.audioExtraction))
+                    return
+                }
+                let count = Int((duration / segmentLength).rounded(.up))
+                process(asset: asset, recognizer: recognizer, total: duration, count: count, index: 0,
+                        parts: [], lastError: nil, progress: progress, finish: finish)
+            }
         }
     }
 
-    /// Segments d'au plus 45 s évitent les limites de durée des requêtes Speech.
-    private static func extractChunks(from asset: AVAsset, total: Double, start: Double = 0,
-                                      chunks: [AudioChunk] = [], completion: @escaping (Result<[AudioChunk], Error>) -> Void) {
-        guard start < total else {
-            completion(.success(chunks))
+    /// Segments d'au plus 45 s (limite des requêtes Speech), traités un par un : on extrait le son
+    /// du segment, on le transcrit, on le supprime, puis on passe au suivant. Rien ne s'accumule sur le disque.
+    private static let segmentLength = 45.0
+
+    private static func process(asset: AVAsset, recognizer: SFSpeechRecognizer, total: Double, count: Int, index: Int,
+                                parts: [CuePart], lastError: Error?, progress: ((Int, Int) -> Void)?,
+                                finish: @escaping (Result<URL, Error>) -> Void) {
+        guard index < count else {
+            if parts.isEmpty {
+                // « Aucune parole détectée » (code 1110 de Speech) : message clair plutôt que l'erreur système.
+                let code = (lastError as NSError?)?.code
+                finish(.failure(lastError == nil || code == 1110 ? Failure.noSpeech : lastError!))
+            } else {
+                writeSubtitles(parts, chunks: [], completion: finish)
+            }
             return
         }
-        let length = min(45, total - start)
+        DispatchQueue.main.async { progress?(index, count) }
+        let start = Double(index) * segmentLength
+        let length = min(segmentLength, total - start)
+        func next(_ more: [CuePart], _ error: Error?) {
+            queue.async {
+                process(asset: asset, recognizer: recognizer, total: total, count: count, index: index + 1,
+                        parts: parts + more, lastError: error ?? lastError, progress: progress, finish: finish)
+            }
+        }
+        guard length > 0.5 else {
+            next([], nil)
+            return
+        }
         let output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-audio-\(UUID().uuidString).m4a")
         guard let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
-            cleanup(chunks)
-            completion(.failure(Failure.audioExtraction))
+            finish(.failure(Failure.audioExtraction))
             return
         }
         exporter.outputURL = output
         exporter.outputFileType = .m4a
-        exporter.timeRange = CMTimeRange(
-            start: CMTime(seconds: start, preferredTimescale: 600),
-            duration: CMTime(seconds: length, preferredTimescale: 600)
-        )
+        exporter.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
+                                         duration: CMTime(seconds: length, preferredTimescale: 600))
         exporter.exportAsynchronously {
             guard exporter.status == .completed else {
                 try? FileManager.default.removeItem(at: output)
-                cleanup(chunks)
-                DispatchQueue.main.async { completion(.failure(exporter.error ?? Failure.audioExtraction)) }
+                // Un segment illisible ne doit pas faire échouer tout le film.
+                next([], exporter.error ?? Failure.audioExtraction)
                 return
             }
-            let next = chunks + [AudioChunk(url: output, offset: start)]
-            extractChunks(from: asset, total: total, start: start + length, chunks: next, completion: completion)
+            transcribe(output, offset: start, recognizer: recognizer) { segmentParts, error in
+                try? FileManager.default.removeItem(at: output)
+                next(segmentParts, error)
+            }
         }
     }
 
-    private static func transcribe(_ chunks: [AudioChunk], index: Int, recognizer: SFSpeechRecognizer,
-                                   parts: [CuePart], completion: @escaping (Result<URL, Error>) -> Void) {
-        guard chunks.indices.contains(index) else {
-            guard !parts.isEmpty else {
-                cleanup(chunks)
-                DispatchQueue.main.async { completion(.failure(Failure.noSpeech)) }
-                return
-            }
-            writeSubtitles(parts, chunks: chunks, completion: completion)
-            return
-        }
-        let chunk = chunks[index]
-        let request = SFSpeechURLRecognitionRequest(url: chunk.url)
+    /// Transcrit un segment. Un segment muet (erreur « aucune parole ») est simplement ignoré, et la
+    /// reconnaissance qui ne répond pas au bout de 90 s est abandonnée pour ne pas bloquer la suite.
+    private static func transcribe(_ url: URL, offset: Double, recognizer: SFSpeechRecognizer,
+                                   done: @escaping ([CuePart], Error?) -> Void) {
+        let request = SFSpeechURLRecognitionRequest(url: url)
         request.shouldReportPartialResults = false
         request.requiresOnDeviceRecognition = true
-        activeTask = recognizer.recognitionTask(with: request) { result, error in
-            if let error = error {
-                activeTask = nil
-                cleanup(chunks)
-                DispatchQueue.main.async { completion(.failure(error)) }
-                return
+        let lock = NSLock()
+        var finished = false
+        var task: SFSpeechRecognitionTask?
+        func complete(_ parts: [CuePart], _ error: Error?) {
+            lock.lock()
+            if finished { lock.unlock(); return }
+            finished = true
+            lock.unlock()
+            task?.cancel()
+            done(parts, error)
+        }
+        task = recognizer.recognitionTask(with: request) { result, error in
+            if let result = result, result.isFinal {
+                let parts = result.bestTranscription.segments.map {
+                    CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring)
+                }
+                complete(parts, nil)
+            } else if let error = error {
+                complete([], error)
             }
-            guard let result, result.isFinal else { return }
-            activeTask = nil
-            try? FileManager.default.removeItem(at: chunk.url)
-            let nextParts = parts + result.bestTranscription.segments.map {
-                CuePart(start: chunk.offset + $0.timestamp, duration: $0.duration, text: $0.substring)
-            }
-            transcribe(chunks, index: index + 1, recognizer: recognizer, parts: nextParts, completion: completion)
+        }
+        queue.asyncAfter(deadline: .now() + 90) {
+            complete([], Failure.noSpeech)
         }
     }
 
