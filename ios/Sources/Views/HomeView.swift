@@ -184,6 +184,7 @@ struct HomeView: View {
                 .padding(.vertical, 8)
                 .padding(.bottom, 20)
             }
+            .dockClearance()
             .navigationTitle("")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {

@@ -109,6 +109,7 @@ struct LibraryView: View {
                         .textCase(nil)
                 }
             }
+            .dockClearance()
             .listStyle(.plain)
             .navigationTitle(L("Bibliothèque"))
             .toolbar {
@@ -384,6 +385,7 @@ struct PlaylistsListView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Playlists"))
         .alert(L("Nouvelle playlist"), isPresented: $creating) {
@@ -490,6 +492,7 @@ struct SongsView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Morceaux"))
         .searchable(text: $query, prompt: L("Rechercher dans les morceaux"))
@@ -640,6 +643,7 @@ struct VideosView: View {
             }
             .padding(.bottom, 40)
         }
+        .dockClearance()
         .navigationTitle(folder.isEmpty ? L("Vidéos") : folder)
         .searchable(text: $query, prompt: L("Rechercher dans les vidéos"))
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -897,6 +901,7 @@ struct ArtistsView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Artistes"))
     }
@@ -928,6 +933,7 @@ struct AlbumsView: View {
             }
             .padding(16)
         }
+        .dockClearance()
         .navigationTitle(L("Albums"))
     }
 }
@@ -972,6 +978,7 @@ struct AlbumDetailView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationBarTitleDisplayMode(.inline)
         .trackSheets(picking: $picking, deleting: $deleting)
@@ -1039,6 +1046,7 @@ struct ArtistDetailView: View {
                     .textCase(nil)
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationBarTitleDisplayMode(.inline)
         .trackSheets(picking: $picking, deleting: $deleting)
@@ -1119,6 +1127,7 @@ struct DownloadsListView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationTitle(L("Téléchargés"))
         .toolbar {
@@ -1260,6 +1269,7 @@ struct CollectionView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.plain)
         .navigationTitle(title)
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -1478,6 +1488,7 @@ struct FilesView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.insetGrouped)
         .navigationTitle(title)
         .toolbar {

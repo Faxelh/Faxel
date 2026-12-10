@@ -135,6 +135,7 @@ struct VirtualFoldersView: View {
                     }
                     .onMove { store.move(from: $0, to: $1) }
                 }
+                .dockClearance()
                 .listStyle(.plain)
             }
         }
@@ -421,6 +422,7 @@ struct VirtualFolderView: View {
             }
             .padding(.top, 8)
         }
+        .dockClearance()
         .navigationTitle(folder.name)
         .toolbar {
             ToolbarItemGroup(placement: .navigationBarTrailing) {

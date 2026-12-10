@@ -15,7 +15,7 @@
         "plateforme": "ios"
       },
       {
-        "texte": "Plus d'espace sous le dernier élément de chaque écran : il ne reste plus collé à la barre flottante quand on relâche le défilement",
+        "texte": "Accueil, Bibliothèque, Séries, Dossiers et Réglages : le dernier élément ne reste plus collé à la barre flottante (l'espace n'était appliqué que dans Télécharger)",
         "plateforme": "ios"
       }
     ]

@@ -65,6 +65,7 @@ struct FaxelApp: App {
 struct RootView: View {
     @Environment(\.colorScheme) private var colorScheme
     private var darkDock: Bool { colorScheme == .dark }
+    @AppStorage("faxelBottomSpace") private var storedBottomSpace: Double = 60
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var player: AudioPlayer
     @EnvironmentObject var video: VideoPlayerModel
@@ -189,10 +190,9 @@ struct RootView: View {
             SettingsView().opacity(model.tab == .settings ? 1 : 0).allowsHitTesting(model.tab == .settings)
         }
         .animation(.easeInOut(duration: 0.18), value: model.tab)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            Color.clear.frame(height: bottomSpace)
-                .animation(.spring(response: 0.32, dampingFraction: 0.85), value: bottomSpace)
-        }
+        // L'espace sous le contenu est appliqué écran par écran (.dockClearance()), pas ici.
+        .onAppear { storedBottomSpace = Double(bottomSpace) }
+        .onChange(of: bottomSpace) { storedBottomSpace = Double($0) }
     }
 
     private var faxelDock: some View {

@@ -271,6 +271,7 @@ struct SeriesView: View {
                 .padding(16)
             }
         }
+        .dockClearance()
         .navigationTitle(L("Séries"))
     }
 }
@@ -433,6 +434,7 @@ struct SeriesDetailView: View {
                 }
             }
         }
+        .dockClearance()
         .listStyle(.insetGrouped)
         .navigationTitle(group.name)
         .navigationBarTitleDisplayMode(.inline)

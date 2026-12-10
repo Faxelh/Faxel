@@ -850,3 +850,21 @@ struct PlayShuffleButtons: View {
         .disabled(tracks.isEmpty)
     }
 }
+
+// MARK: - Espace sous le contenu (barre flottante)
+
+/// Laisse de la place sous le contenu défilant : le dernier élément ne reste pas collé à la barre
+/// flottante (ni caché derrière le mini-lecteur en barre). La hauteur est fixée par RootView.
+struct DockClearance: ViewModifier {
+    @AppStorage("faxelBottomSpace") private var space: Double = 60
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: CGFloat(space))
+        }
+    }
+}
+
+extension View {
+    func dockClearance() -> some View { modifier(DockClearance()) }
+}

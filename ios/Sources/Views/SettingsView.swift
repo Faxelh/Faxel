@@ -416,6 +416,7 @@ struct SettingsView: View {
                     Text(L("Faxel télécharge uniquement les contenus publics, ou ceux auxquels vous avez légitimement accès. Respectez le droit d'auteur et les règles des plateformes."))
                 }
             }
+            .dockClearance()
             .onChange(of: profilePicker) { item in saveImage(item, key: "faxelProfilePhotoPath") }
             .onChange(of: backgroundPicker) { item in saveImage(item, key: "faxelPlayerPhotoPath") }
             .navigationTitle(L("Réglages"))
@@ -516,6 +517,7 @@ struct HelpView: View {
                 .tint(.brand)
             }
         }
+        .dockClearance()
         .navigationTitle(L("Aide"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -579,6 +581,7 @@ struct AboutView: View {
             }
             ChangeList(entries: Changelog.bundled)
         }
+        .dockClearance()
         .navigationTitle(L("À propos"))
         .navigationBarTitleDisplayMode(.inline)
     }
