@@ -267,7 +267,7 @@ struct AppNameView: View {
                      : L("iOS ne permet pas de remplacer l'icône native. Choisissez une image puis créez un raccourci personnalisé sur l'écran d'accueil."))
             }
         }
-        .navigationTitle(L("Nom et icône de l'application"))
+        .navigationTitle(L("Nom de l'application"))
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: iconPicker) { item in
             guard let item else { return }

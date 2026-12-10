@@ -410,7 +410,7 @@ struct SettingsView: View {
                     NavigationLink {
                         AppNameView()
                     } label: {
-                        SettingsLabel(title: L("Nom et icône de l'application"), icon: "app.badge", color: .brand)
+                        SettingsLabel(title: L("Nom de l'application"), icon: "app.badge", color: .brand)
                     }
                     NavigationLink {
                         UpdatesView()

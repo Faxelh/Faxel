@@ -9,45 +9,50 @@ struct AppIconOption: Identifiable {
 
     static let all: [AppIconOption] = [
         AppIconOption(id: "", name: "Original"),
-        AppIconOption(id: "IconCiel", name: "Ciel"),
-        AppIconOption(id: "IconNuit", name: "Nuit"),
-        AppIconOption(id: "IconAurore", name: "Aurore"),
-        AppIconOption(id: "IconSoleil", name: "Coucher de soleil"),
-        AppIconOption(id: "IconIndigo", name: "Indigo"),
+        AppIconOption(id: "IconBleu", name: "Bleu"),
+        AppIconOption(id: "IconDegrade", name: "Dégradé"),
+        AppIconOption(id: "IconHalo", name: "Halo"),
+        AppIconOption(id: "IconContour", name: "Contour"),
+        AppIconOption(id: "IconCercle", name: "Cercle"),
+        AppIconOption(id: "IconAnneau", name: "Anneau"),
+        AppIconOption(id: "IconNeon", name: "Néon"),
+        AppIconOption(id: "IconPellicule", name: "Pellicule"),
+        AppIconOption(id: "IconOndes", name: "Ondes"),
+        AppIconOption(id: "IconDuo", name: "Duo"),
+        AppIconOption(id: "IconCorail", name: "Corail"),
         AppIconOption(id: "IconRose", name: "Rose"),
+        AppIconOption(id: "IconOr", name: "Or"),
+        AppIconOption(id: "IconForet", name: "Forêt"),
+        AppIconOption(id: "IconGraphite", name: "Graphite"),
         AppIconOption(id: "IconClair", name: "Clair")
     ]
 }
 
-/// Réglages › Icône de l'application : change l'icône sur l'écran d'accueil (iOS demande lui-même une confirmation).
+/// Réglages › Icône de l'application : grille d'icônes, comme SideStore.
+/// iOS demande lui-même une confirmation quand l'icône change.
 struct AppIconView: View {
     @State private var current: String = UIApplication.shared.alternateIconName ?? ""
     @State private var errorText: String?
 
+    private let columns = [GridItem(.adaptive(minimum: 92), spacing: 18)]
+
     var body: some View {
-        List {
-            Section {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 20) {
                 ForEach(AppIconOption.all) { option in
-                    Button { choose(option) } label: {
-                        HStack(spacing: 14) {
-                            Image(option.preview)
-                                .resizable()
-                                .frame(width: 54, height: 54)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.primary.opacity(0.12), lineWidth: 1))
-                            Text(L(option.name)).foregroundColor(.primary)
-                            Spacer()
-                            if current == option.id {
-                                Image(systemName: "checkmark").font(.system(size: 17, weight: .semibold)).foregroundColor(.brand)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    Button { choose(option) } label: { tile(option) }
+                        .buttonStyle(.plain)
                 }
-            } footer: {
-                Text(L("iOS affiche une confirmation quand l'icône change. Le nom sous l'icône se règle dans « Nom et icône de l'application »."))
             }
+            .padding(.horizontal, 18)
+            .padding(.top, 18)
+
+            Text(L("Touchez une icône pour la mettre sur l'écran d'accueil. iOS affiche une confirmation."))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 22)
         }
         .navigationTitle(L("Icône de l'application"))
         .navigationBarTitleDisplayMode(.inline)
@@ -56,6 +61,38 @@ struct AppIconView: View {
         } message: {
             Text(errorText ?? "")
         }
+    }
+
+    @ViewBuilder
+    private func tile(_ option: AppIconOption) -> some View {
+        let picked = current == option.id
+        VStack(spacing: 8) {
+            ZStack(alignment: .bottomTrailing) {
+                Image(option.preview)
+                    .resizable()
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(width: 84, height: 84)
+                    .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 19, style: .continuous)
+                            .stroke(picked ? Color.brand : Color.primary.opacity(0.12), lineWidth: picked ? 3 : 1)
+                    )
+                if picked {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 22))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(Color.white, Color.brand)
+                        .offset(x: 6, y: 6)
+                }
+            }
+            Text(L(option.name))
+                .font(.caption)
+                .foregroundColor(picked ? .brand : .primary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .frame(height: 30, alignment: .top)
+        }
+        .contentShape(Rectangle())
     }
 
     private func choose(_ option: AppIconOption) {
