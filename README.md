@@ -1,12 +1,12 @@
-# Faxel 📲
+# Cinevo 📲
 
-**Faxel** est une application pour **iPhone et Android** qui réunit un navigateur avec téléchargement intégré, un lecteur vidéo/audio et une bibliothèque pour ranger ses fichiers, le tout en français. Un seul dépôt sert les deux plateformes.
+**Cinevo** est une application pour **iPhone et Android** qui réunit un navigateur avec téléchargement intégré, un lecteur vidéo/audio et une bibliothèque pour ranger ses fichiers, le tout en français. Un seul dépôt sert les deux plateformes.
 
-Faxel réunit aussi les fonctions multimédias d’Elara : Coffre privé, compression vidéo/audio sur iPhone et transfert Wi‑Fi. Les téléchargements depuis Facebook, YouTube, TikTok, Instagram et X se lancent depuis un lien partagé ou le navigateur intégré. Sur iPhone, le lecteur peut aussi générer des sous-titres en local avec la reconnaissance vocale d’iOS, si la langue choisie et l’appareil le prennent en charge.
+Cinevo réunit aussi les fonctions multimédias d’Elara : Coffre privé, compression vidéo/audio sur iPhone et transfert Wi‑Fi. Les téléchargements depuis Facebook, YouTube, TikTok, Instagram et X se lancent depuis un lien partagé ou le navigateur intégré. Sur iPhone, le lecteur peut aussi générer des sous-titres en local avec la reconnaissance vocale d’iOS, si la langue choisie et l’appareil le prennent en charge.
 
 ## 📲 Installation
 
-Faxel n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même avec un fichier d'installation, à télécharger dans les [**Releases**](https://github.com/Faxelh/Faxel/releases) du dépôt.
+Cinevo n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même avec un fichier d'installation, à télécharger dans les [**Releases**](https://github.com/Faxelh/Faxel/releases) du dépôt.
 
 ### 🤖 Android
 
@@ -14,7 +14,7 @@ Faxel n'est pas sur l'App Store ni sur le Play Store : on l'installe soi-même a
 2. Ouvrez le fichier téléchargé (depuis la notification ou l'app *Fichiers*).
 3. Si Android demande une autorisation, activez **« Autoriser depuis cette source »** pour votre navigateur ou votre gestionnaire de fichiers, puis revenez en arrière.
 4. Touchez **Installer**. Si Play Protect affiche un avertissement, choisissez **« Installer quand même »**.
-5. Ouvrez **Faxel** : c'est prêt.
+5. Ouvrez **Cinevo** : c'est prêt.
 
 ### 🍎 iPhone
 
@@ -28,7 +28,7 @@ Il faut un ordinateur (Windows ou Mac) pour la première installation, avec **Si
 5. Cliquez sur **Start** et attendez la fin de l'installation.
 6. Sur l'iPhone, allez dans **Réglages › Général › VPN et gestion de l'appareil**, touchez votre identifiant Apple puis **Faire confiance**.
 7. Sur iOS 16 ou plus récent, activez aussi **Réglages › Confidentialité et sécurité › Mode développeur**, puis redémarrez l'iPhone.
-8. Ouvrez **Faxel**.
+8. Ouvrez **Cinevo**.
 
 > ⚠️ Avec un identifiant Apple gratuit, l'app expire au bout de **7 jours** : il faut la réinstaller avec Sideloadly. Pour éviter cela, utilisez **SideStore** ou **AltStore**, qui renouvellent l'app automatiquement.
 

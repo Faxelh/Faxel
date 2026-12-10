@@ -25,6 +25,7 @@ struct VideoPlayerView: View {
     @AppStorage("autoSubtitles") private var autoSubtitles = true
     @AppStorage("autoNextVideo") private var autoNextVideo = true
     @AppStorage("videoNightLevel") private var nightLevel: Double = 0
+    @AppStorage("subtitlesOnline") private var subtitlesOnline = false
 
     @State private var controlsVisible = true
     @State private var hideWork: DispatchWorkItem?
@@ -1183,6 +1184,10 @@ struct VideoPlayerView: View {
                               systemImage: "waveform.badge.magnifyingglass")
                     }
                     .disabled(detectingLanguage || generatingSubtitles)
+                    Toggle(isOn: $subtitlesOnline) {
+                        Label(L("Transcription plus précise (Internet)"), systemImage: "antenna.radiowaves.left.and.right")
+                    }
+                    .disabled(generatingSubtitles)
                     if generatingSubtitles {
                         Button(role: .destructive) {
                             AISubtitleGenerator.stop()
@@ -1203,6 +1208,7 @@ struct VideoPlayerView: View {
                     Text(L("1. Transcrire la voix"))
                 } footer: {
                     Text(L("La voix est transcrite en texte directement sur cet iPhone, sans envoyer la vidéo sur Internet."))
+                    Text(L("« Transcription plus précise » envoie le son à Apple pour le faire reconnaître : le texte est nettement meilleur et ponctué, mais le passage sort de l'iPhone."))
                 }
                 Section {
                     Picker(L("Traduire en"), selection: $subtitleTargetLanguage) {

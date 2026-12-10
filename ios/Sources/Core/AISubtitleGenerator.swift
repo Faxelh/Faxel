@@ -49,6 +49,11 @@ enum AISubtitleGenerator {
     }
 
     private static var cancelled = false
+
+    /// Reconnaissance en ligne : bien plus précise et ponctuée, mais le son est envoyé à Apple.
+    static var onlineRecognition: Bool {
+        UserDefaults.standard.bool(forKey: "subtitlesOnline")
+    }
     /// Vrai pendant une génération (pour ne pas en lancer deux).
     static var isRunning: Bool { running }
     private struct AudioChunk {
@@ -111,7 +116,13 @@ enum AISubtitleGenerator {
             }
             queue.async {
                 guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeIdentifier)),
-                      recognizer.isAvailable, recognizer.supportsOnDeviceRecognition else {
+                      recognizer.isAvailable else {
+                    finish(.failure(Failure.unsupportedLanguage))
+                    return
+                }
+                // Hors ligne par défaut ; en ligne seulement si l'utilisateur l'a demandé,
+                // car le son part alors chez Apple pour être reconnu.
+                if !onlineRecognition && !recognizer.supportsOnDeviceRecognition {
                     finish(.failure(Failure.unsupportedLanguage))
                     return
                 }
@@ -227,7 +238,7 @@ enum AISubtitleGenerator {
                                    done: @escaping ([CuePart], Error?) -> Void) {
         let request = SFSpeechURLRecognitionRequest(url: url)
         request.shouldReportPartialResults = false
-        request.requiresOnDeviceRecognition = true
+        request.requiresOnDeviceRecognition = !onlineRecognition
         // Ponctuation : des phrases qui se terminent vraiment, donc des sous-titres mieux coupés.
         request.addsPunctuation = true
         request.taskHint = .dictation
@@ -258,9 +269,10 @@ enum AISubtitleGenerator {
     }
 
     private static func writeSubtitles(_ parts: [CuePart], chunks: [AudioChunk], completion: @escaping (Result<URL, Error>) -> Void) {
-        let ordered = punctuate(parts.sorted { $0.start < $1.start })
+        let ordered = punctuate(clean(parts.sorted { $0.start < $1.start }))
         let groups = subtitleGroups(ordered)
         var blocks: [String] = []
+        var previousEnd = -1.0
         for (index, group) in groups.enumerated() {
             let first = group[0]
             let last = group[group.count - 1]
@@ -274,13 +286,20 @@ enum AISubtitleGenerator {
             }
             let text = wrap(line)
             guard !text.isEmpty else { continue }
-            // Au moins 1 seconde à l'écran, et jamais par-dessus le sous-titre suivant.
-            var end = max(last.start + max(last.duration, 0.3), first.start + 1.0)
+            // Vitesse de lecture : environ 17 caractères par seconde, entre 1,2 et 7 secondes,
+            // comme dans le sous-titrage professionnel. On s'arrête avant le sous-titre suivant.
+            let letters = Double(text.replacingOccurrences(of: "\n", with: " ").count)
+            let readable = min(7.0, max(1.2, 0.5 + letters / 17))
+            var start = first.start
+            if start <= previousEnd { start = previousEnd + 0.08 }
+            var end = max(last.start + max(last.duration, 0.3), start + readable)
             if index + 1 < groups.count {
-                end = min(end, groups[index + 1][0].start - 0.05)
+                end = min(end, groups[index + 1][0].start - 0.08)
             }
-            end = max(end, first.start + 0.4)
-            blocks.append("\(blocks.count + 1)\n\(time(first.start)) --> \(time(end))\n\(text)")
+            // Trop court pour être lu : on garde quand même un minimum lisible.
+            if end - start < 0.9 { end = start + 0.9 }
+            previousEnd = end
+            blocks.append("\(blocks.count + 1)\n\(time(start)) --> \(time(end))\n\(text)")
         }
         let content = blocks.joined(separator: "\n\n") + "\n"
         let output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-\(UUID().uuidString).srt")
@@ -292,6 +311,26 @@ enum AISubtitleGenerator {
             cleanup(chunks)
             DispatchQueue.main.async { completion(.failure(error)) }
         }
+    }
+
+    /// Retire les hésitations et les mots répétés deux fois de suite, qui viennent souvent
+    /// des jointures entre deux morceaux de son.
+    private static func clean(_ parts: [CuePart]) -> [CuePart] {
+        let fillers: Set<String> = ["euh", "heu", "hum", "uh", "um", "eh", "ben"]
+        var out: [CuePart] = []
+        for part in parts {
+            let word = part.text.trimmingCharacters(in: .whitespaces)
+            guard !word.isEmpty else { continue }
+            let simple = word.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,!?…"))
+            if fillers.contains(simple) { continue }
+            if let previous = out.last {
+                let before = previous.text.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".,!?…"))
+                // Même mot répété à moins d'une demi-seconde : c'est un doublon de jointure.
+                if before == simple, part.start - previous.start < 0.5 { continue }
+            }
+            out.append(part)
+        }
+        return out
     }
 
     /// Ajoute la ponctuation quand la reconnaissance n'en met pas (c'est le cas hors ligne

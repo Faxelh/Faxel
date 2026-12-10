@@ -949,4 +949,6 @@ let ES: [String: String] = [
     "Arrêt demandé : les sous-titres déjà transcrits seront gardés.": "Deteniendo: se conservarán los subtítulos ya transcritos.",
     "Arrêter et garder ce qui est fait": "Detener y conservar lo hecho",
     "Sous-titres : {percent} % du film": "Subtítulos: {percent} % de la película",
+    "Transcription plus précise (Internet)": "Transcripción más precisa (internet)",
+    "« Transcription plus précise » envoie le son à Apple pour le faire reconnaître : le texte est nettement meilleur et ponctué, mais le passage sort de l'iPhone.": "«Transcripción más precisa» envía el sonido a Apple para reconocerlo: el texto es mucho mejor y con puntuación, pero el fragmento sale del iPhone.",
 ]

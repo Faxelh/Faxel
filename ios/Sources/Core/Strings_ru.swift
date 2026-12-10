@@ -946,4 +946,6 @@ let RU: [String: String] = [
     "Arrêt demandé : les sous-titres déjà transcrits seront gardés.": "Останавливаем: уже расшифрованные субтитры сохранятся.",
     "Arrêter et garder ce qui est fait": "Остановить и сохранить сделанное",
     "Sous-titres : {percent} % du film": "Субтитры: {percent} % фильма",
+    "Transcription plus précise (Internet)": "Более точная расшифровка (интернет)",
+    "« Transcription plus précise » envoie le son à Apple pour le faire reconnaître : le texte est nettement meilleur et ponctué, mais le passage sort de l'iPhone.": "«Более точная расшифровка» отправляет звук в Apple для распознавания: текст заметно лучше и с пунктуацией, но фрагмент покидает iPhone.",
 ]

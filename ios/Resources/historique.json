@@ -1,5 +1,30 @@
 [
   {
+    "date": "2026-12-10T20:14:18Z",
+    "titre": "Sous-titres de qualité professionnelle, Image dans l'image et nom Cinevo",
+    "items": [
+      {
+        "texte": "Minutage professionnel : chaque sous-titre reste à l'écran le temps de le lire (environ 17 caractères par seconde, de 1,2 à 7 secondes), avec un écart net entre deux sous-titres et plus aucun chevauchement.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Texte nettoyé : les hésitations (« euh », « hum ») et les mots répétés aux jointures entre deux morceaux de son sont retirés.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Nouvelle option « Transcription plus précise (Internet) » : le son du passage est reconnu par Apple au lieu de l'iPhone seul. Le texte est nettement meilleur et ponctué. Désactivée par défaut, car le son sort alors du téléphone.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Image dans l'image : en revenant au grand format, la vidéo continue au lieu de s'arrêter. L'écoute écran éteint ne vient plus lui prendre la vidéo.",
+        "plateforme": "ios"
+      },
+      {
+        "texte": "Le mode d'emploi du dépôt parle maintenant de Cinevo et non plus de Faxel."
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T20:08:39Z",
     "titre": "Sous-titres IA sur les longs films, et rotation gardée",
     "items": [

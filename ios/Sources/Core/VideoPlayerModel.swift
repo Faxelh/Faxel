@@ -701,18 +701,29 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     @objc private func appWentToBackground() {
-        guard VideoPlayerModel.backgroundAudio, isPlaying, !pipActive,
-              let layer = inlineLayer, layer.player != nil else { return }
-        detachedLayer = layer
-        layer.player = nil
-        player.play()
+        guard VideoPlayerModel.backgroundAudio, isPlaying else { return }
+        // L'Image dans l'image démarre juste après le passage en arrière-plan : on laisse
+        // un instant pour le savoir, sinon on lui retirerait la vidéo sous les pieds.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+            guard let self = self, VideoPlayerModel.backgroundAudio, self.isPlaying,
+                  !self.pipActive, self.pip?.isPictureInPictureActive != true,
+                  UIApplication.shared.applicationState != .active,
+                  let layer = self.inlineLayer, layer.player != nil else { return }
+            self.detachedLayer = layer
+            layer.player = nil
+            self.player.play()
+        }
     }
 
     @objc private func appCameBack() {
         guard let layer = detachedLayer else { return }
         detachedLayer = nil
+        // Pendant l'Image dans l'image, c'est elle qui tient la vidéo : on ne touche à rien.
+        guard pip?.isPictureInPictureActive != true, !pipActive else { return }
         layer.player = player
         attach(layer)
+        // La lecture doit repartir exactement où elle en était.
+        if isPlaying { player.play() }
     }
 
     func attach(_ layer: AVPlayerLayer) {
@@ -745,6 +756,11 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
         pipActive = true
+        // L'écoute écran éteint ne doit pas interférer avec la mini-fenêtre.
+        if let layer = detachedLayer {
+            detachedLayer = nil
+            if layer.player == nil { layer.player = player }
+        }
         // Bouton touché dans l'app : on referme le plein écran pour voir l'app derrière.
         // En quittant l'app (lancement automatique), on garde l'écran tel quel pour le retour.
         if userStartedPiP && UIApplication.shared.applicationState == .active {
@@ -768,9 +784,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             return
         }
         // Rattache l'Image dans l'image à la surface affichée (sinon elle ne se relance plus).
-        if let layer = inlineLayer, pip?.playerLayer !== layer {
-            attach(layer)
+        if let layer = inlineLayer {
+            if layer.player == nil { layer.player = player }
+            if pip?.playerLayer !== layer { attach(layer) }
         }
+        detachedLayer = nil
+        // Retour au grand format : la vidéo continue au lieu de s'arrêter.
+        if isPlaying, player.rate == 0 { player.play() }
     }
 
     func pictureInPictureController(
