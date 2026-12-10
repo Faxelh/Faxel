@@ -1,6 +1,6 @@
 # Construit Faxel pour iPhone sur un Mac de GitHub, puis publie la mise à jour.
 #
-# Résultat : Faxel.ipa dans les artefacts ET dans « Releases » ; Faxel propose
+# Résultat : Faxel.ipa dans les artefacts ET dans « Releases » ; Cinevo propose
 # la nouvelle version toute seule (SideStore / AltStore, ou IPA pour Sideloadly).
 # Les erreurs de compilation s'affichent en rouge sur la page de la construction.
 
@@ -175,7 +175,7 @@ jobs:
             echo "La version ios-$NUMERO est déjà publiée."; exit 0
           fi
           gh release create "ios-$NUMERO" Faxel.ipa \
-            --repo "$DEPOT" --title "Faxel iPhone $APP_VERSION" \
+            --repo "$DEPOT" --title "Cinevo iPhone $APP_VERSION" \
             --notes "$(git log -1 --pretty=%s)" --target "${{ github.sha }}"
           TAILLE=$(stat -f%z Faxel.ipa)
           DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -183,17 +183,17 @@ jobs:
           mkdir -p maj
           cat > maj/source.json <<JSON
           {
-            "name": "Faxel",
+            "name": "Cinevo",
             "identifier": "com.faxel.player.source",
             "subtitle": "Téléchargeur et lecteur vidéo et musique",
             "apps": [{
-              "name": "Faxel",
+              "name": "Cinevo",
               "bundleIdentifier": "com.faxel.player",
               "developerName": "Faxel Kwadio",
               "subtitle": "Téléchargeur et lecteur vidéo et musique",
               "localizedDescription": "Téléchargeur et lecteur vidéo et musique",
               "iconURL": "$BASE/ios-source/icone.png",
-              "tintColor": "7C5CFF",
+              "tintColor": "0EA5E9",
               "versions": [{
                 "version": "$APP_VERSION",
                 "buildVersion": "$NUMERO",
@@ -215,7 +215,7 @@ jobs:
           gh release list --repo "$DEPOT" --limit 100 --json tagName -q '.[].tagName' \
             | grep -E '^ios-[0-9]+$' | sort -t- -k2 -n -r | tail -n +6 \
             | xargs -I{} gh release delete {} --repo "$DEPOT" --yes --cleanup-tag || true
-          echo "- Publié : Faxel $APP_VERSION (ios-$NUMERO)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Publié : Cinevo $APP_VERSION (ios-$NUMERO)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test dans le simulateur (Python, yt-dlp, recherche)
         timeout-minutes: 25
