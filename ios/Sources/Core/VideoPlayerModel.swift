@@ -705,7 +705,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
               let layer = inlineLayer, layer.player != nil else { return }
         detachedLayer = layer
         layer.player = nil
-        player?.play()
+        player.play()
     }
 
     @objc private func appCameBack() {
