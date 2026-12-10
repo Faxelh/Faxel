@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-10T22:13:59Z",
+    "titre": "Sous-titres : mise en forme professionnelle",
+    "items": [
+      {
+        "texte": "writeSubtitles : typographie française (espace fine avant ; : ? !, apostrophe courbe), coupure équilibrée des deux lignes avec préférence aux fins de proposition, fusion des sous-titres de moins de 16 caractères, majuscules rétablies même quand la reconnaissance ponctue.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "CI : cache de Python-Apple-support et des paquets Python, publication réessayée.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T21:20:35Z",
     "titre": "Android : lecteur au niveau de l'iPhone",
     "items": [

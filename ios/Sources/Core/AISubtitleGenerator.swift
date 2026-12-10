@@ -49,6 +49,8 @@ enum AISubtitleGenerator {
     }
 
     private static var cancelled = false
+    /// Langue de la transcription en cours (pour la typographie).
+    private static var currentLanguage = "fr"
 
     /// Reconnaissance en ligne : bien plus précise et ponctuée, mais le son est envoyé à Apple.
     static var onlineRecognition: Bool {
@@ -84,6 +86,7 @@ enum AISubtitleGenerator {
     static func generate(from videoURL: URL, localeIdentifier: String,
                          progress: ((Int, Int) -> Void)? = nil,
                          completion: @escaping (Result<URL, Error>) -> Void) {
+        currentLanguage = localeIdentifier
         guard !running else { return }
         running = true
         cancelled = false
@@ -270,7 +273,7 @@ enum AISubtitleGenerator {
 
     private static func writeSubtitles(_ parts: [CuePart], chunks: [AudioChunk], completion: @escaping (Result<URL, Error>) -> Void) {
         let ordered = punctuate(clean(parts.sorted { $0.start < $1.start }))
-        let groups = subtitleGroups(ordered)
+        let groups = merged(subtitleGroups(ordered))
         var blocks: [String] = []
         var previousEnd = -1.0
         for (index, group) in groups.enumerated() {
@@ -284,7 +287,7 @@ enum AISubtitleGenerator {
                 let last = previous[previous.count - 1]
                 if first.start - (last.start + last.duration) > 1.2 { line = "- " + line }
             }
-            let text = wrap(line)
+            let text = wrap(typography(line, french: currentLanguage.hasPrefix("fr")))
             guard !text.isEmpty else { continue }
             // Vitesse de lecture : environ 17 caractères par seconde, entre 1,2 et 7 secondes,
             // comme dans le sous-titrage professionnel. On s'arrête avant le sous-titre suivant.
@@ -337,8 +340,22 @@ enum AISubtitleGenerator {
     /// dans plusieurs langues) : point après un vrai silence, virgule après une courte pause,
     /// et majuscule en début de phrase.
     private static func punctuate(_ parts: [CuePart]) -> [CuePart] {
+        // La reconnaissance ponctue parfois sans mettre les majuscules : on les remet toujours.
+        func capitalized(_ list: [CuePart]) -> [CuePart] {
+            var out: [CuePart] = []
+            var newSentence = true
+            for part in list {
+                var text = part.text
+                if newSentence, let first = text.first, first.isLowercase {
+                    text = first.uppercased() + text.dropFirst()
+                }
+                newSentence = text.range(of: "[.!?…]\\s*$", options: .regularExpression) != nil
+                out.append(CuePart(start: part.start, duration: part.duration, text: text))
+            }
+            return out
+        }
         let already = parts.contains { $0.text.rangeOfCharacter(from: CharacterSet(charactersIn: ".!?,")) != nil }
-        if already { return parts }
+        if already { return capitalized(parts) }
         var out: [CuePart] = []
         var startsSentence = true
         for (index, part) in parts.enumerated() {
@@ -386,30 +403,71 @@ enum AISubtitleGenerator {
         return groups
     }
 
+    /// Réunit les sous-titres trop courts avec le suivant : un mot seul qui clignote
+    /// une demi-seconde est illisible, et c'est la marque d'un sous-titrage bâclé.
+    private static func merged(_ groups: [[CuePart]]) -> [[CuePart]] {
+        var out: [[CuePart]] = []
+        for group in groups {
+            let letters = group.reduce(0) { $0 + $1.text.count + 1 }
+            if letters < 16, var previous = out.last {
+                let span = (group.last.map { $0.start + $0.duration } ?? 0) - (previous.first?.start ?? 0)
+                let together = previous.reduce(0) { $0 + $1.text.count + 1 } + letters
+                // On ne réunit que si la ligne reste lisible et courte dans le temps.
+                if together <= 84, span <= 6.5 {
+                    previous.append(contentsOf: group)
+                    out[out.count - 1] = previous
+                    continue
+                }
+            }
+            out.append(group)
+        }
+        return out
+    }
+
+    /// Typographie : espace fine avant ? ! ; :, pas d'espace avant . et ,,
+    /// et apostrophe courbe, comme dans un sous-titre soigné.
+    private static func typography(_ text: String, french: Bool) -> String {
+        var out = text
+        out = out.replacingOccurrences(of: " +([,.])", with: "$1", options: .regularExpression)
+        out = out.replacingOccurrences(of: " +", with: " ", options: .regularExpression)
+        out = out.replacingOccurrences(of: "'", with: "\u{2019}")
+        if french {
+            // Espace fine insécable avant les ponctuations doubles.
+            out = out.replacingOccurrences(of: "\\s*([;:?!])", with: "\u{202F}$1", options: .regularExpression)
+        }
+        return out.trimmingCharacters(in: .whitespaces)
+    }
+
     /// Met le texte sur deux lignes d'environ 42 caractères, comme à la télévision.
     private static func wrap(_ text: String) -> String {
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard clean.count > 42 else { return clean }
-        let words = clean.split(separator: " ")
-        var lines: [String] = []
-        var line = ""
-        for word in words {
-            if line.isEmpty {
-                line = String(word)
-            } else if line.count + word.count + 1 <= 42 {
-                line += " " + word
-            } else {
-                lines.append(line)
-                line = String(word)
-            }
+        let words = clean.split(separator: " ").map(String.init)
+        guard words.count > 1 else { return clean }
+        // Coupure équilibrée : on cherche le point où les deux lignes sont les plus proches
+        // en longueur, en préférant une fin de proposition (virgule, point…).
+        var best = 1
+        var bestScore = Double.greatestFiniteMagnitude
+        for cut in 1..<words.count {
+            let left = words[0..<cut].joined(separator: " ")
+            let right = words[cut...].joined(separator: " ")
+            if left.count > 42 || right.count > 42 { continue }
+            var score = Double(abs(left.count - right.count))
+            if left.hasSuffix(",") || left.hasSuffix(";") || left.hasSuffix(":") { score -= 12 }
+            if left.hasSuffix(".") || left.hasSuffix("!") || left.hasSuffix("?") { score -= 16 }
+            // On évite de séparer un mot de l'article ou de la préposition qui le précède.
+            let attachés = ["le", "la", "les", "un", "une", "des", "de", "du", "à", "au", "aux", "et", "ou",
+                     "mon", "ma", "mes", "ton", "ta", "tes", "son", "sa", "ses", "ce", "cet", "cette"]
+            if let lastWord = words[0..<cut].last?.lowercased(), attachés.contains(lastWord) { score += 20 }
+            if score < bestScore { bestScore = score; best = cut }
         }
-        if !line.isEmpty { lines.append(line) }
-        // Trois lignes ou plus : on remet le surplus sur la deuxième, ce sera un peu long mais lisible.
-        if lines.count > 2 {
-            let rest = lines.dropFirst().joined(separator: " ")
-            lines = [lines[0], rest]
+        if bestScore == Double.greatestFiniteMagnitude {
+            // Aucune coupure ne tient en deux lignes de 42 : on coupe au milieu des mots.
+            best = max(1, words.count / 2)
         }
-        return lines.joined(separator: "\n")
+        let first = words[0..<best].joined(separator: " ")
+        let second = words[best...].joined(separator: " ")
+        return first + "\n" + second
     }
 
     // MARK: - Langue parlée

@@ -46,6 +46,10 @@
       },
       {
         "texte": "Affichage de deux langues à la fois, décalage réglable, et taille des sous-titres au choix."
+      },
+      {
+        "texte": "Mise en forme soignée : deux lignes équilibrées coupées au bon endroit, espaces et apostrophes à la française, majuscules en début de phrase, et plus de sous-titre d'un mot qui clignote.",
+        "plateforme": "iOS"
       }
     ]
   },
