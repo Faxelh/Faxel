@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-11T04:48:15Z",
+    "titre": "Sous-titres générés : plus justes et plus rapides",
+    "items": [
+      {
+        "texte": "L'app écoute d'abord le film pour repérer les silences, puis découpe la transcription entre deux répliques : plus de mot coupé en deux ni de phrase perdue à la jointure.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Les passages de musique ou de silence sont sautés, ce qui raccourcit nettement la transcription d'un long film.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Les mots que la reconnaissance comprend mal ne sont plus écrits à l'écran.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T04:44:17Z",
     "titre": "Séries et « Passer l'intro »",
     "items": [

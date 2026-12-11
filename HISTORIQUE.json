@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-11T04:48:15Z",
+    "titre": "Génération des sous-titres : découpe sur les silences",
+    "items": [
+      {
+        "texte": "Nouveau AudioSilence.swift : carte RMS du film (8 kHz mono, une valeur par 250 ms), seuil au 15e centile. Les segments de 45 s sont recalés sur le silence le plus proche (±4 s) au lieu d'une grille fixe, donc plus de mot coupé en deux à la jointure.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Les passages sans parole (moins d'une seconde au-dessus du fond) ne sont plus extraits ni transcrits : beaucoup plus rapide sur un long film.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Les mots dont la confiance est connue et inférieure à 0,2 sont écartés.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T04:44:17Z",
     "titre": "Séries sur Android, et « Passer l'intro » partout",
     "items": [

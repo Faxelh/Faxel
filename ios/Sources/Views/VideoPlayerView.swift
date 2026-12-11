@@ -456,7 +456,7 @@ struct VideoPlayerView: View {
         guard let track = video.current else { return }
         generatingSubtitles = true
         showControls(autoHide: false)
-        showNotice(L("Génération des sous-titres sur cet iPhone…"))
+        showNotice(L("Analyse du son, puis transcription sur cet iPhone…"))
         AISubtitleGenerator.generate(from: track.fileURL, localeIdentifier: videoSpeechLanguage, progress: { index, count in
             // Pourcentage plutôt que « 12/190 » : plus parlant sur un film de deux heures.
             let percent = Int(Double(index + 1) / Double(max(count, 1)) * 100)

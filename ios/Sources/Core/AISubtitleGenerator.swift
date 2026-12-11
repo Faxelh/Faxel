@@ -51,6 +51,11 @@ enum AISubtitleGenerator {
     private static var cancelled = false
     /// Langue de la transcription en cours (pour la typographie).
     private static var currentLanguage = "fr"
+    /// Niveaux sonores du film (une valeur toutes les 250 ms) et seuil de silence.
+    private static var levels: [Float] = []
+    private static var silenceThreshold: Float = 0.01
+    /// Débuts de segment, calés sur les silences quand c'est possible.
+    private static var starts: [Double] = []
 
     /// Reconnaissance en ligne : bien plus précise et ponctuée, mais le son est envoyé à Apple.
     static var onlineRecognition: Bool {
@@ -135,8 +140,12 @@ enum AISubtitleGenerator {
                     finish(.failure(Failure.audioExtraction))
                     return
                 }
-                let step = segmentLength - overlap
-                let count = max(1, Int(((duration - overlap) / step).rounded(.up)))
+                // Carte du son : on coupe les segments dans les silences, jamais au milieu
+                // d'un mot, et on saute les passages sans parole.
+                levels = AudioSilence.levels(of: asset)
+                silenceThreshold = AudioSilence.threshold(levels)
+                starts = boundaries(duration: duration)
+                let count = starts.count
                 // Reprise : on repart du segment où la dernière tentative s'était arrêtée.
                 let saved = loadSaved(videoURL)
                 let start = saved.nextIndex < count ? saved.nextIndex : 0
@@ -152,6 +161,22 @@ enum AISubtitleGenerator {
     private static let segmentLength = 45.0
     /// Les segments se chevauchent : un mot coupé en deux à la jointure est quand même reconnu.
     private static let overlap = 3.0
+
+    /// Débuts de segment : la grille habituelle, recalée sur le silence le plus proche
+    /// (à 4 secondes près) quand la carte du son est disponible.
+    private static func boundaries(duration: Double) -> [Double] {
+        let step = segmentLength - overlap
+        var out: [Double] = [0]
+        var time = step
+        while time < duration - 1 {
+            let placed = levels.isEmpty ? time : AudioSilence.quietest(near: time, window: 4.0, levels: levels)
+            // On garde l'ordre et une taille de segment raisonnable.
+            let safe = min(max(placed, (out.last ?? 0) + 10), (out.last ?? 0) + segmentLength - 1)
+            out.append(safe)
+            time = safe + step
+        }
+        return out
+    }
 
     private static func process(asset: AVAsset, source: URL, recognizer: SFSpeechRecognizer, total: Double,
                                 count: Int, index: Int, parts: [CuePart], lastError: Error?, retried: Bool,
@@ -176,8 +201,9 @@ enum AISubtitleGenerator {
             return
         }
         DispatchQueue.main.async { progress?(index, count) }
-        let start = Double(index) * (segmentLength - overlap)
-        let length = min(segmentLength, total - start)
+        let start = starts.indices.contains(index) ? starts[index] : Double(index) * (segmentLength - overlap)
+        let nextStart = starts.indices.contains(index + 1) ? starts[index + 1] : total
+        let length = min(segmentLength, max(0, min(total, nextStart + overlap) - start))
         /// On ignore ce qui a déjà été entendu dans le segment précédent (moitié du recouvrement).
         let keepFrom = index == 0 ? 0 : start + overlap / 2
         func next(_ more: [CuePart], _ error: Error?) {
@@ -205,6 +231,11 @@ enum AISubtitleGenerator {
             }
         }
         guard length > 0.5 else {
+            next([], nil)
+            return
+        }
+        // Passage sans parole (musique seule, silence) : inutile de l'extraire et de le transcrire.
+        if AudioSilence.isSilent(from: start, length: length, levels: levels, threshold: silenceThreshold) {
             next([], nil)
             return
         }
@@ -258,9 +289,11 @@ enum AISubtitleGenerator {
         }
         task = recognizer.recognitionTask(with: request) { result, error in
             if let result = result, result.isFinal {
-                let parts = result.bestTranscription.segments.map {
-                    CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring)
-                }
+                // On écarte les mots dont la reconnaissance doute vraiment (confiance connue
+                // et très basse) : mieux vaut un mot manquant qu'un contresens à l'écran.
+                let parts = result.bestTranscription.segments
+                    .filter { $0.confidence == 0 || $0.confidence >= 0.2 }
+                    .map { CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring) }
                 complete(parts, nil)
             } else if let error = error {
                 complete([], error)

@@ -978,4 +978,5 @@ let EN: [String: String] = [
     "Intro mémorisée pour cette série.": "Intro saved for this series.",
     "Oublier l'intro": "Forget the intro",
     "Intro oubliée.": "Intro forgotten.",
+    "Analyse du son, puis transcription sur cet iPhone…": "Analysing the sound, then transcribing on this iPhone…",
 ]

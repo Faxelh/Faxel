@@ -978,4 +978,5 @@ let RU: [String: String] = [
     "Intro mémorisée pour cette série.": "Заставка сохранена для сериала.",
     "Oublier l'intro": "Забыть заставку",
     "Intro oubliée.": "Заставка забыта.",
+    "Analyse du son, puis transcription sur cet iPhone…": "Анализ звука, затем расшифровка на этом iPhone…",
 ]
