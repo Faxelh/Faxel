@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-11T05:38:36Z",
+    "titre": "Icônes : un dessin par icône",
+    "items": [
+      {
+        "texte": "16 icônes redessinées une par une (plein, cercle, anneau, pellicule, clap, bobine, caméra, écran, direct, avance rapide, téléchargement, néon, contour, corail, graphite, clair) : formes distinctes dessinées en PIL, plus de simple recoloration. project.yml, activity-alias, drawables Android et chaînes régénérés."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11T05:31:54Z",
+    "titre": "Chapitres nommés et recherche d'une phrase",
+    "items": [
+      {
+        "texte": "Les chapitres affichent la première réplique de la scène, lue dans le fichier de sous-titres (iOS : currentCues ; Android : SubtitleFormat.parse)."
+      },
+      {
+        "texte": "Android : « Chercher une phrase » dans le menu du lecteur, avec saut direct au bon moment.",
+        "plateforme": "Android"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T05:14:06Z",
     "titre": "Android : transcription de la voix, et deux voix au doublage",
     "items": [

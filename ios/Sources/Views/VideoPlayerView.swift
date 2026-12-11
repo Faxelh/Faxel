@@ -720,9 +720,19 @@ struct VideoPlayerView: View {
                                 video.seek(to: chapter.start)
                                 playerPanel = nil
                             } label: {
-                                HStack {
-                                    Text(L("Scène {n}", ["n": "\(offset + 1)"]))
-                                        .fontWeight(.semibold)
+                                HStack(alignment: .firstTextBaseline) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(L("Scène {n}", ["n": "\(offset + 1)"]))
+                                            .fontWeight(.semibold)
+                                        // Première réplique de la scène : un titre qui dit
+                                        // vraiment de quoi il s'agit, au lieu d'un numéro.
+                                        if let line = firstLine(after: chapter.start) {
+                                            Text(line)
+                                                .font(.system(size: 13))
+                                                .foregroundStyle(.secondary)
+                                                .lineLimit(2)
+                                        }
+                                    }
                                     Spacer()
                                     Text(Fmt.clock(chapter.start))
                                         .font(.system(size: 14).monospacedDigit())
@@ -737,6 +747,14 @@ struct VideoPlayerView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Fermer")) { playerPanel = nil } } }
         }
+    }
+
+    /// La première réplique prononcée après cet instant, pour nommer un chapitre.
+    private func firstLine(after time: Double) -> String? {
+        guard let cue = video.currentCues.first(where: { $0.start >= time - 0.5 && $0.start < time + 45 }) else { return nil }
+        let text = cue.text.replacingOccurrences(of: "\n", with: " ")
+            .trimmingCharacters(in: CharacterSet(charactersIn: "-– "))
+        return text.isEmpty ? nil : text
     }
 
     /// Marque-pages : poser un repère et y revenir.

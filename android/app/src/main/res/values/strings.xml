@@ -315,4 +315,14 @@
     <string name="intro_start_here">L\'intro commence ici</string>
     <string name="intro_end_here">L\'intro se termine ici</string>
     <string name="intro_saved">Intro mémorisée pour cette série</string>
+    <string name="v_find_line">Chercher une phrase</string>
+    <string name="v_find_line_hint">Mot ou phrase du film</string>
+    <string name="v_find_no_subtitles">Cette vidéo n\'a pas de fichier de sous-titres. Générez-les depuis la voix, puis réessayez.</string>
+    <string name="icon_clap">Clap</string>
+    <string name="icon_bobine">Bobine</string>
+    <string name="icon_camera">Caméra</string>
+    <string name="icon_ecran">Écran</string>
+    <string name="icon_direct">Direct</string>
+    <string name="icon_avance">Avance</string>
+    <string name="icon_telecharger">Téléchargement</string>
 </resources>

@@ -1,5 +1,30 @@
 [
   {
+    "date": "2026-12-11T05:38:36Z",
+    "titre": "Des icônes vraiment différentes",
+    "items": [
+      {
+        "texte": "Les 16 icônes sont redessinées, chacune avec son propre dessin : clap de cinéma, bobine, caméra, pellicule, écran, avance rapide, téléchargement, néon, contour… au lieu du même triangle en seize couleurs."
+      },
+      {
+        "texte": "Le choix se fait dans Réglages › Icône de l'application, sur iPhone comme sur Android."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11T05:31:54Z",
+    "titre": "Des chapitres qui portent un nom",
+    "items": [
+      {
+        "texte": "Chaque chapitre affiche la première réplique de la scène, au lieu d'un simple numéro : on retrouve le passage voulu d'un coup d'œil."
+      },
+      {
+        "texte": "Android : « Chercher une phrase » retrouve n'importe quelle réplique du film et y saute directement.",
+        "plateforme": "Android"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T05:14:06Z",
     "titre": "Android transcrit la voix, et le doublage parle à deux voix",
     "items": [

@@ -313,4 +313,14 @@
     <string name="intro_start_here">Intro starts here</string>
     <string name="intro_end_here">Intro ends here</string>
     <string name="intro_saved">Intro saved for this series</string>
+    <string name="v_find_line">Find a line</string>
+    <string name="v_find_line_hint">Word or line from the film</string>
+    <string name="v_find_no_subtitles">This video has no subtitle file. Create subtitles from the voice, then try again.</string>
+    <string name="icon_clap">Clapperboard</string>
+    <string name="icon_bobine">Reel</string>
+    <string name="icon_camera">Camera</string>
+    <string name="icon_ecran">Screen</string>
+    <string name="icon_direct">Live</string>
+    <string name="icon_avance">Fast forward</string>
+    <string name="icon_telecharger">Download</string>
 </resources>

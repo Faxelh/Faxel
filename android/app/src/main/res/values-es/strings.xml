@@ -313,4 +313,14 @@
     <string name="intro_start_here">La intro empieza aquí</string>
     <string name="intro_end_here">La intro termina aquí</string>
     <string name="intro_saved">Intro guardada para esta serie</string>
+    <string name="v_find_line">Buscar una frase</string>
+    <string name="v_find_line_hint">Palabra o frase de la película</string>
+    <string name="v_find_no_subtitles">Este vídeo no tiene subtítulos. Créalos a partir de la voz y vuelve a intentarlo.</string>
+    <string name="icon_clap">Claqueta</string>
+    <string name="icon_bobine">Bobina</string>
+    <string name="icon_camera">Cámara</string>
+    <string name="icon_ecran">Pantalla</string>
+    <string name="icon_direct">Directo</string>
+    <string name="icon_avance">Avance</string>
+    <string name="icon_telecharger">Descarga</string>
 </resources>
