@@ -302,4 +302,15 @@
     <string name="v_chapters_none">Глав пока нет. Нажмите «Проанализировать видео»: смены сцен станут главами.</string>
     <string name="v_chapters_running">Анализ: %1$d %%</string>
     <string name="v_chapter_line">Глава %1$d — %2$s</string>
+    <string name="subtitle_polish">Аккуратные субтитры</string>
+    <string name="subtitle_polish_hint">Две сбалансированные строки, аккуратная пунктуация и длительность по скорости чтения. Исходные файлы не изменяются.</string>
+    <string name="series">Сериалы</string>
+    <string name="no_series">Нет сериалов</string>
+    <string name="no_series_hint">Видео с S01E02, 1x05 или «Эпизод 5» в названии группируются здесь автоматически.</string>
+    <string name="episodes_count">%1$d серий</string>
+    <string name="season_number">Сезон %1$d</string>
+    <string name="skip_intro">Пропустить заставку</string>
+    <string name="intro_start_here">Заставка начинается здесь</string>
+    <string name="intro_end_here">Заставка заканчивается здесь</string>
+    <string name="intro_saved">Заставка сохранена для сериала</string>
 </resources>

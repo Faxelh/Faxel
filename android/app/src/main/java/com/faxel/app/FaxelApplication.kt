@@ -6,6 +6,7 @@ import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.VideoFrameDecoder
 import com.faxel.app.data.Prefs
+import com.faxel.app.data.SeriesStore
 import com.faxel.app.engine.DownloadService
 import com.faxel.app.engine.Engine
 
@@ -13,6 +14,7 @@ class FaxelApplication : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         Prefs.init(this)
+        SeriesStore.init(this)
         com.faxel.app.playback.AudioFx.init(this)
         DownloadService.channels(this)
         Engine.start(this, AppCompatDelegate.getApplicationLocales().toLanguageTags())

@@ -39,6 +39,7 @@ struct SettingsView: View {
     @AppStorage("askDownload") private var askDownload = true
     @AppStorage("allowAV1") private var allowAV1 = true
     @AppStorage("subtitleSize") private var subtitleSize = 2
+    @AppStorage("subtitlePolish") private var subtitlePolish = true
     @State private var storage = ""
     @State private var confirmRestore = false
     @State private var showCleanup = false
@@ -209,6 +210,9 @@ struct SettingsView: View {
                         Text(L("Très grand")).tag(4)
                     } label: {
                         SettingsLabel(title: L("Taille des sous-titres"), icon: "textformat.size", color: .indigo)
+                    }
+                    Toggle(isOn: $subtitlePolish) {
+                        SettingsLabel(title: L("Sous-titres soignés"), icon: "text.alignleft", color: .indigo)
                     }
                     Toggle(isOn: $autoNextVideo) {
                         SettingsLabel(title: L("Enchaîner les vidéos"), icon: "forward.end.fill", color: .green)

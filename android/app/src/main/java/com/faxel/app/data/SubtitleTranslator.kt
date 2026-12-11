@@ -48,6 +48,8 @@ object SubtitleTranslator {
                 val timingIndex = lines.indexOfFirst { "-->" in it }
                 if (timingIndex >= 0) (listOf((index + 1).toString()) + lines.drop(timingIndex)).joinToString("\n") else cue
             }.joinToString("\n\n") + "\n", Charsets.UTF_8)
+            // Même mise en forme que sur iPhone : deux lignes équilibrées, typographie, minutage.
+            SubtitleFormat.polish(output, french = targetLanguage.startsWith("fr"))
             return output
         } finally {
             translator.close()

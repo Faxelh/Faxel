@@ -47,12 +47,44 @@ final class SeriesStore: ObservableObject {
             overrides = saved
         }
         watched = Set(UserDefaults.standard.stringArray(forKey: watchedKey) ?? [])
+        intros = UserDefaults.standard.dictionary(forKey: introsKey) as? [String: [Double]] ?? [:]
     }
 
     private func saveOverrides() {
         if let data = try? JSONEncoder().encode(overrides) {
             UserDefaults.standard.set(data, forKey: overridesKey)
         }
+    }
+
+    // MARK: - Générique d'ouverture (« Passer l'intro »)
+
+    private let introsKey = "seriesIntros"
+
+    /// Début et fin du générique, en secondes, par série.
+    @Published private(set) var intros: [String: [Double]] = [:]
+
+    /// Mémorise le générique d'une série : le bouton « Passer l'intro » apparaît
+    /// au même endroit sur tous les épisodes suivants.
+    func setIntro(series: String, start: Double, end: Double) {
+        guard end > start else { return }
+        intros[SeriesStore.key(series)] = [start, end]
+        UserDefaults.standard.set(intros, forKey: introsKey)
+    }
+
+    func intro(for series: String) -> (start: Double, end: Double)? {
+        guard let values = intros[SeriesStore.key(series)], values.count == 2 else { return nil }
+        return (values[0], values[1])
+    }
+
+    func forgetIntro(series: String) {
+        intros.removeValue(forKey: SeriesStore.key(series))
+        UserDefaults.standard.set(intros, forKey: introsKey)
+    }
+
+    /// Le nom de la série d'un fichier, s'il en a une.
+    func seriesName(forFileNamed name: String) -> String? {
+        guard let found = SeriesStore.parse(name), !found.name.isEmpty else { return nil }
+        return found.name
     }
 
     // MARK: - Épisodes vus
@@ -183,7 +215,7 @@ final class SeriesStore: ObservableObject {
         return text.trimmingCharacters(in: trimSet)
     }
 
-    private static func key(_ name: String) -> String {
+    static func key(_ name: String) -> String {
         String(name.lowercased().unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }.map(Character.init))
     }
 

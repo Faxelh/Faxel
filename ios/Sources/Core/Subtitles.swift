@@ -19,10 +19,39 @@ enum SubtitleParser {
             ?? String(data: data, encoding: .windowsCP1252)
             ?? ""
         let ext = url.pathExtension.lowercased()
-        if ext == "ass" || ext == "ssa" {
-            return parseASS(text)
+        let cues = (ext == "ass" || ext == "ssa") ? parseASS(text) : parse(text)
+        return polish(cues)
+    }
+
+    /// Mise en forme soignée, la même que pour les sous-titres générés par l'app :
+    /// deux lignes équilibrées, typographie française, durée adaptée à la lecture.
+    /// Réglable dans les Réglages ; le fichier d'origine n'est jamais modifié.
+    static func polish(_ cues: [SubtitleCue]) -> [SubtitleCue] {
+        guard UserDefaults.standard.object(forKey: "subtitlePolish") as? Bool ?? true else { return cues }
+        guard !cues.isEmpty else { return cues }
+        let french = Locale.preferredLanguages.first?.hasPrefix("fr") ?? true
+        var out: [SubtitleCue] = []
+        var previousEnd = -1.0
+        let ordered = cues.sorted { $0.start < $1.start }
+        for (index, cue) in ordered.enumerated() {
+            let flat = cue.text.replacingOccurrences(of: "\n", with: " ")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !flat.isEmpty else { continue }
+            let text = SubtitleStyle.wrap(SubtitleStyle.typography(flat, french: french))
+            let letters = Double(text.replacingOccurrences(of: "\n", with: " ").count)
+            let readable = min(7.0, max(1.2, 0.5 + letters / 17))
+            var start = cue.start
+            if start <= previousEnd { start = previousEnd + 0.08 }
+            var end = max(cue.end, start + readable)
+            if index + 1 < ordered.count {
+                let next = ordered[index + 1].start
+                if next - 0.08 > start { end = min(end, next - 0.08) }
+            }
+            if end - start < 0.9 { end = start + 0.9 }
+            previousEnd = end
+            out.append(SubtitleCue(start: start, end: end, text: text))
         }
-        return parse(text)
+        return out.isEmpty ? cues : out
     }
 
     /// Sous-titres .ass / .ssa (fréquents pour les séries et les animés).

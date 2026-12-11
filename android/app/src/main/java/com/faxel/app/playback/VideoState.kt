@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.faxel.app.data.Prefs
 import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleFile
+import com.faxel.app.data.SubtitleFormat
 import java.io.File
 import java.util.Locale
 import kotlin.math.log10
@@ -117,11 +118,33 @@ object VideoState {
         open = true
     }
 
+    /**
+     * Copie nettoyée d'un fichier de sous-titres (deux lignes équilibrées, typographie,
+     * minutage à la vitesse de lecture). L'original de l'utilisateur n'est jamais modifié.
+     */
+    private fun polished(sub: SubtitleFile): File {
+        if (!Prefs.subtitlePolish.value) return sub.file
+        if (!sub.file.name.endsWith(".srt", true) && !sub.file.name.endsWith(".vtt", true)) return sub.file
+        if (!::appContext.isInitialized) return sub.file
+        return runCatching {
+            val folder = File(appContext.cacheDir, "sous-titres").apply { mkdirs() }
+            val out = File(folder, "${sub.file.absolutePath.hashCode()}.srt")
+            if (!out.exists() || out.lastModified() < sub.file.lastModified()) {
+                val french = (sub.language ?: "").startsWith("fr") ||
+                    Locale.getDefault().language.startsWith("fr")
+                val text = SubtitleFormat.polish(sub.file.readText(Charsets.UTF_8), french)
+                if (text.isBlank()) return sub.file
+                out.writeText(text, Charsets.UTF_8)
+            }
+            out
+        }.getOrDefault(sub.file)
+    }
+
     private fun item(file: File): MediaItem {
         val subtitles = (translatedSubtitles[file.absolutePath].orEmpty() + Subtitles.find(file))
             .distinctBy { it.file.absolutePath }
         val configs = subtitles.mapIndexed { i, sub ->
-            MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(sub.file))
+            MediaItem.SubtitleConfiguration.Builder(Uri.fromFile(polished(sub)))
                 .setMimeType(sub.mime)
                 .setLanguage(sub.language)
                 .setLabel(sub.label)

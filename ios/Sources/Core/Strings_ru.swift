@@ -970,4 +970,12 @@ let RU: [String: String] = [
     "Pellicule": "Плёнка",
     "Ondes": "Волны",
     "Duo": "Дуо",
+    "Sous-titres soignés": "Аккуратные субтитры",
+    "Passer l'intro": "Пропустить заставку",
+    "L'intro commence ici": "Заставка начинается здесь",
+    "L'intro se termine ici": "Заставка заканчивается здесь",
+    "Début de l'intro noté. Touchez à nouveau à la fin.": "Начало заставки отмечено. Нажмите ещё раз в конце.",
+    "Intro mémorisée pour cette série.": "Заставка сохранена для сериала.",
+    "Oublier l'intro": "Забыть заставку",
+    "Intro oubliée.": "Заставка забыта.",
 ]

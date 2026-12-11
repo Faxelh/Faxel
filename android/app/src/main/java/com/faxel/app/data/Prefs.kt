@@ -58,6 +58,8 @@ object Prefs {
     val profileName = StringPref("profileName", "Faxel")
     val playerAnimations = BoolPref("playerAnimations", true)
     val dimPlayerBackground = BoolPref("dimPlayerBackground", true)
+    /** Mise en forme soignée des sous-titres (deux lignes, typographie, minutage). */
+    val subtitlePolish = BoolPref("subtitlePolish", true)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */

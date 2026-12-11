@@ -17,6 +17,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import com.faxel.app.data.SeriesStore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,12 +99,15 @@ import com.faxel.app.playback.VideoState
 import java.io.File
 
 enum class Section(val label: Int) {
-    Videos(R.string.videos), Music(R.string.music), Favorites(R.string.favorites), Playlists(R.string.playlists), Photos(R.string.photos)
+    Videos(R.string.videos), Series(R.string.series), Music(R.string.music), Favorites(R.string.favorites),
+    Playlists(R.string.playlists), Photos(R.string.photos)
 }
 
 object LibraryModel {
     var section by mutableStateOf(Section.Videos)
     var folder by mutableStateOf<String?>(null)
+    /** Série ouverte dans l'onglet Séries. */
+    var series by mutableStateOf<String?>(null)
     var playlist by mutableStateOf<String?>(null)
     var gallery by mutableStateOf<String?>(null)
     var watermark by mutableStateOf<String?>(null)
@@ -213,6 +219,7 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
         full { Header(context, canSelect = selectable.isNotEmpty()) }
         when (model.section) {
             Section.Videos -> videos(all, context)
+            Section.Series -> series(all, context)
             Section.Music -> list(all.filter { it.isAudio }, context, onOpenAudio, showPlayAll = true)
             Section.Favorites -> list(all.filter { it.path in Engine.favorites }, context, onOpenAudio, showPlayAll = false)
             Section.Playlists -> playlists(all, context, onOpenAudio)
@@ -376,8 +383,120 @@ private fun Header(context: Context, canSelect: Boolean) {
 
 // MARK: Vidéos rangées par dossier
 
-private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
+/** Onglet Séries : les séries reconnues au nom du fichier, puis leurs saisons et épisodes. */
+private fun LazyGridScope.series(all: List<Entry>, context: Context) {
+    val model = LibraryModel
     val videos = all.filter { it.isVideo }
+    val groups = SeriesStore.groups(videos)
+    if (groups.isEmpty()) {
+        full { EmptyState(stringResourceSafe(R.string.no_series), stringResourceSafe(R.string.no_series_hint)) }
+        return
+    }
+    val open = groups.firstOrNull { it.name == model.series }
+    if (open == null) {
+        items(groups, key = { "s-" + it.name }) { group ->
+            Column(
+                Modifier.clip(RoundedCornerShape(14.dp)).clickable { model.series = group.name },
+            ) {
+                Box {
+                    val first = group.episodes.first().entry
+                    Thumb(group.poster, first.path, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 10f))
+                    Row(
+                        Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                            .background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResourceSafe(R.string.episodes_count, group.episodes.size),
+                            color = Color.White, fontSize = 12.sp,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(group.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        return
+    }
+    // Une série ouverte : la vignette suit l'épisode choisi, et les saisons sont des pastilles.
+    val seasons = open.seasons
+    full {
+        var season by remember(open.name) { mutableStateOf(seasons.first()) }
+        var preview by remember(open.name) { mutableStateOf(open.episodes.first().entry) }
+        Column(Modifier.fillMaxWidth()) {
+            Thumb(preview.thumbnail, preview.path, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+            Spacer(Modifier.height(8.dp))
+            Text(preview.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (seasons.size > 1) {
+                Spacer(Modifier.height(8.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(seasons) { value ->
+                        val on = value == season
+                        Text(
+                            stringResourceSafe(R.string.season_number, value),
+                            color = if (on) Color.White else Muted,
+                            fontSize = 13.sp,
+                            modifier = Modifier.clip(RoundedCornerShape(50))
+                                .background(if (on) accent else Color.White.copy(alpha = 0.10f))
+                                .clickable {
+                                    season = value
+                                    open.episodes(value).firstOrNull()?.let { preview = it.entry }
+                                }
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            open.episodes(season).forEach { episode ->
+                val seen = episode.entry.path in SeriesStore.watched
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).combinedClickable(
+                        onClick = {
+                            // Un seul toucher montre l'épisode ; le bouton Lire le lance.
+                            preview = episode.entry
+                        },
+                        onLongClick = {
+                            SeriesStore.markWatched(episode.entry.path, !seen)
+                        },
+                    ).padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "${episode.number}",
+                        color = if (seen) Muted else accent,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.width(34.dp),
+                    )
+                    Text(
+                        episode.entry.title,
+                        color = if (seen) Muted else Color.White,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        stringResourceSafe(R.string.v_play),
+                        color = accent,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .clickable {
+                                SeriesStore.markWatched(episode.entry.path)
+                                openEntry(context, episode.entry, open.episodes(season).map { it.entry }) {}
+                            }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun LazyGridScope.videos(all: List<Entry>, context: Context) {
+    // Les épisodes de séries ont leur propre onglet : on ne les répète pas ici.
+    val episodes = SeriesStore.episodePaths(all.filter { it.isVideo })
+    val videos = all.filter { it.isVideo && it.path !in episodes }
     val model = LibraryModel
     if (videos.isEmpty()) {
         full { EmptyState(stringResourceSafe(R.string.no_videos), stringResourceSafe(R.string.no_videos_hint)) }

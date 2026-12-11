@@ -1,6 +1,23 @@
 [
   {
-    "date": "2026-12-10T21:50:14Z",
+    "date": "2026-12-11T04:44:17Z",
+    "titre": "Séries et « Passer l'intro »",
+    "items": [
+      {
+        "texte": "L'onglet Séries arrive sur Android : vos épisodes sont regroupés par série et par saison, un toucher affiche l'épisode, un appui long le marque comme vu.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "« Passer l'intro » : montrez une fois à l'app où commence et où finit le générique d'une série, et le bouton apparaît tout seul sur les épisodes suivants."
+      },
+      {
+        "texte": "Les épisodes d'une série n'encombrent plus l'onglet Vidéos.",
+        "plateforme": "Android"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11T04:38:02Z",
     "titre": "Le lecteur vidéo",
     "items": [
       {
@@ -29,6 +46,9 @@
     "date": "2026-12-10T12:00:00Z",
     "titre": "Sous-titres et doublage",
     "items": [
+      {
+        "texte": "Tous les sous-titres sont maintenant mis en forme, pas seulement ceux générés par l'app : deux lignes équilibrées, ponctuation à la française et durée adaptée à la vitesse de lecture, sur iPhone comme sur Android. Vos fichiers d'origine ne sont pas modifiés, et le réglage se coupe dans les Réglages."
+      },
       {
         "texte": "Génération des sous-titres par reconnaissance de la voix, en neuf langues, avec détection automatique de la langue parlée.",
         "plateforme": "iOS"

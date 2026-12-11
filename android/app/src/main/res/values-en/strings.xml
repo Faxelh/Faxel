@@ -302,4 +302,15 @@
     <string name="v_chapters_none">No chapters yet. Tap “Scan the video”: scene changes become chapters.</string>
     <string name="v_chapters_running">Scanning: %1$d %%</string>
     <string name="v_chapter_line">Chapter %1$d — %2$s</string>
+    <string name="subtitle_polish">Polished subtitles</string>
+    <string name="subtitle_polish_hint">Two balanced lines, French punctuation spacing and a duration matched to reading speed. Your original files are left untouched.</string>
+    <string name="series">Series</string>
+    <string name="no_series">No series</string>
+    <string name="no_series_hint">Videos whose name contains S01E02, 1x05 or “Episode 5” are grouped here automatically.</string>
+    <string name="episodes_count">%1$d episodes</string>
+    <string name="season_number">Season %1$d</string>
+    <string name="skip_intro">Skip intro</string>
+    <string name="intro_start_here">Intro starts here</string>
+    <string name="intro_end_here">Intro ends here</string>
+    <string name="intro_saved">Intro saved for this series</string>
 </resources>

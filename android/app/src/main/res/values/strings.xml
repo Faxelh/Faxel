@@ -304,4 +304,15 @@
     <string name="v_chapters_none">Aucun chapitre pour l\'instant. Touchez « Analyser la vidéo » : les changements de scène deviennent des chapitres.</string>
     <string name="v_chapters_running">Analyse en cours : %1$d %%</string>
     <string name="v_chapter_line">Chapitre %1$d — %2$s</string>
+    <string name="subtitle_polish">Sous-titres soignés</string>
+    <string name="subtitle_polish_hint">Deux lignes équilibrées, ponctuation à la française et durée adaptée à la vitesse de lecture. Vos fichiers d\'origine ne sont pas modifiés.</string>
+    <string name="series">Séries</string>
+    <string name="no_series">Aucune série</string>
+    <string name="no_series_hint">Les vidéos dont le nom contient S01E02, 1x05 ou « Épisode 5 » sont regroupées ici automatiquement.</string>
+    <string name="episodes_count">%1$d épisodes</string>
+    <string name="season_number">Saison %1$d</string>
+    <string name="skip_intro">Passer l\'intro</string>
+    <string name="intro_start_here">L\'intro commence ici</string>
+    <string name="intro_end_here">L\'intro se termine ici</string>
+    <string name="intro_saved">Intro mémorisée pour cette série</string>
 </resources>

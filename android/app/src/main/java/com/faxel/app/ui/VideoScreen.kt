@@ -129,6 +129,7 @@ import androidx.media3.ui.PlayerView
 import com.faxel.app.MainActivity
 import com.faxel.app.R
 import com.faxel.app.data.Prefs
+import com.faxel.app.data.SeriesStore
 import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleTranslator
 import com.faxel.app.playback.VideoState
@@ -185,6 +186,11 @@ fun VideoScreen(onClose: () -> Unit) {
     var preview by remember(player) { mutableStateOf<ImageBitmap?>(null) }
     var chaptersOpen by remember { mutableStateOf(false) }
     val scanScope = rememberCoroutineScope()
+    // Série de la vidéo en cours, pour « Passer l'intro ».
+    val seriesName = remember(VideoState.current?.absolutePath) {
+        VideoState.current?.let { SeriesStore.parse(it.nameWithoutExtension)?.name?.takeIf { n -> n.isNotBlank() } }
+    }
+    var introStart by remember(seriesName) { mutableLongStateOf(-1L) }
 
     // Chapitres déjà calculés pour cette vidéo.
     LaunchedEffect(VideoState.current?.absolutePath) {
@@ -572,6 +578,7 @@ fun VideoScreen(onClose: () -> Unit) {
         AnimatedVisibility(visible = controls && !locked && !pip, enter = fadeIn(), exit = fadeOut()) {
             val lockedText = stringResource(R.string.v_locked)
             val shotText = stringResource(R.string.v_shot_saved)
+            val introSavedText = stringResource(R.string.intro_saved)
             Box(Modifier.fillMaxSize()) {
                 // Haut : retour, titre, sous-titres, pistes audio, plus
                 Row(
@@ -621,6 +628,18 @@ fun VideoScreen(onClose: () -> Unit) {
                                 Prefs.setVideoNight(it)
                             },
                             onChapters = { chaptersOpen = true },
+                            seriesIntro = seriesName != null,
+                            introStarted = introStart >= 0,
+                            onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
+                            onIntroEnd = {
+                                val name = seriesName
+                                val end = VideoState.player?.currentPosition ?: 0L
+                                if (name != null) {
+                                    SeriesStore.setIntro(name, if (introStart >= 0) introStart else 0L, end)
+                                    introStart = -1L
+                                    notice = introSavedText
+                                }
+                            },
                             zoomed = zoom > 1.01f,
                             onResetZoom = {
                                 zoom = 1f
@@ -647,6 +666,25 @@ fun VideoScreen(onClose: () -> Unit) {
                             tint = Color.White, modifier = Modifier.size(46.dp))
                     }
                     RoundButton(Icons.Rounded.Forward10, 52) { VideoState.seekBy(10_000); show() }
+                }
+
+                // « Passer l'intro » : visible pendant le générique mémorisé pour cette série.
+                val intro = seriesName?.let { SeriesStore.intro(it) }
+                if (intro != null && position in intro.first..(intro.second - 1_000L)) {
+                    Text(
+                        stringResource(R.string.skip_intro),
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(end = 20.dp, bottom = 108.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black.copy(alpha = 0.72f))
+                            .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+                            .clickable { VideoState.seekTo(intro.second) }
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                    )
                 }
 
                 // Bas : barre de progression et outils
@@ -1053,6 +1091,10 @@ private fun MoreMenu(
     night: Float,
     onNight: (Float) -> Unit,
     onChapters: () -> Unit,
+    seriesIntro: Boolean,
+    introStarted: Boolean,
+    onIntroStart: () -> Unit,
+    onIntroEnd: () -> Unit,
     zoomed: Boolean,
     onResetZoom: () -> Unit,
 ) {
@@ -1139,6 +1181,12 @@ private fun MoreMenu(
                 }
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_chapters) + "…") }, onClick = { onClose(); onChapters() })
+                if (seriesIntro) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(if (introStarted) R.string.intro_end_here else R.string.intro_start_here)) },
+                        onClick = { if (introStarted) { onClose(); onIntroEnd() } else onIntroStart() },
+                    )
+                }
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_screenshot)) }, onClick = { onClose(); onShot() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.wm_title) + "…") }, onClick = { onClose(); onWatermark() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)

@@ -302,4 +302,15 @@
     <string name="v_chapters_none">Aún no hay capítulos. Toca «Analizar el vídeo»: los cambios de escena se convierten en capítulos.</string>
     <string name="v_chapters_running">Analizando: %1$d %%</string>
     <string name="v_chapter_line">Capítulo %1$d — %2$s</string>
+    <string name="subtitle_polish">Subtítulos cuidados</string>
+    <string name="subtitle_polish_hint">Dos líneas equilibradas, puntuación cuidada y duración adaptada a la velocidad de lectura. Tus archivos originales no se modifican.</string>
+    <string name="series">Series</string>
+    <string name="no_series">Sin series</string>
+    <string name="no_series_hint">Los vídeos cuyo nombre contiene S01E02, 1x05 o «Episodio 5» se agrupan aquí automáticamente.</string>
+    <string name="episodes_count">%1$d episodios</string>
+    <string name="season_number">Temporada %1$d</string>
+    <string name="skip_intro">Saltar intro</string>
+    <string name="intro_start_here">La intro empieza aquí</string>
+    <string name="intro_end_here">La intro termina aquí</string>
+    <string name="intro_saved">Intro guardada para esta serie</string>
 </resources>

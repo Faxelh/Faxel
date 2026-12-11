@@ -52,6 +52,8 @@ struct VideoPlayerView: View {
     @State private var pinchHandled = false
     /// Agrandissement de l'image (1 = normal) et déplacement quand elle est agrandie.
     @State private var zoom: CGFloat = 1
+    /// Début de l'intro en cours de repérage (−1 : rien de commencé).
+    @State private var introStart: Double = -1
     @State private var zoomStart: CGFloat = 1
     @State private var pan: CGSize = .zero
     @State private var panStart: CGSize = .zero
@@ -130,6 +132,35 @@ struct VideoPlayerView: View {
                         Spacer()
                     }
                     .allowsHitTesting(false)
+                }
+
+                // « Passer l'intro » : apparaît pendant le générique mémorisé pour la série.
+                if let range = introRange, video.currentTime >= range.start, video.currentTime < range.end - 1 {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            Button {
+                                video.seek(to: range.end)
+                            } label: {
+                                Text(L("Passer l'intro"))
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundColor(.white)
+                                    .padding(.horizontal, 18)
+                                    .padding(.vertical, 11)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                            .fill(Color.black.opacity(0.72))
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                                    .stroke(Color.white.opacity(0.6), lineWidth: 1)
+                                            )
+                                    )
+                            }
+                            .padding(.trailing, landscape ? 40 : 22)
+                            .padding(.bottom, landscape ? 90 : 130)
+                        }
+                    }
                 }
 
                 if showNextCard {
@@ -310,6 +341,18 @@ struct VideoPlayerView: View {
         let maxY = size.height * (zoom - 1) / 2
         pan = CGSize(width: min(maxX, max(-maxX, pan.width)),
                      height: min(maxY, max(-maxY, pan.height)))
+    }
+
+    /// Le nom de la série de la vidéo en cours, s'il y en a une.
+    private var seriesName: String? {
+        guard let track = video.current else { return nil }
+        return SeriesStore.shared.seriesName(forFileNamed: track.fileURL.deletingPathExtension().lastPathComponent)
+    }
+
+    /// Le générique mémorisé pour cette série.
+    private var introRange: (start: Double, end: Double)? {
+        guard let name = seriesName else { return nil }
+        return SeriesStore.shared.intro(for: name)
     }
 
     /// Prépare l'aperçu d'images et récupère les chapitres déjà trouvés pour cette vidéo.
@@ -1564,6 +1607,27 @@ struct VideoPlayerView: View {
                         Button {
                             playerPanel = .marks
                         } label: { Label(L("Marque-pages"), systemImage: "bookmark") }
+                        if let name = seriesName {
+                            Button {
+                                if introStart < 0 {
+                                    introStart = video.currentTime
+                                    noticeText = L("Début de l'intro noté. Touchez à nouveau à la fin.")
+                                } else {
+                                    SeriesStore.shared.setIntro(series: name, start: introStart, end: video.currentTime)
+                                    introStart = -1
+                                    noticeText = L("Intro mémorisée pour cette série.")
+                                }
+                            } label: {
+                                Label(introStart < 0 ? L("L'intro commence ici") : L("L'intro se termine ici"),
+                                      systemImage: "forward.end.alt")
+                            }
+                            if SeriesStore.shared.intro(for: name) != nil {
+                                Button(role: .destructive) {
+                                    SeriesStore.shared.forgetIntro(series: name)
+                                    noticeText = L("Intro oubliée.")
+                                } label: { Label(L("Oublier l'intro"), systemImage: "xmark.circle") }
+                            }
+                        }
                         Button {
                             playerPanel = .search
                         } label: { Label(L("Chercher une phrase…"), systemImage: "text.magnifyingglass") }

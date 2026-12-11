@@ -970,4 +970,12 @@ let DE: [String: String] = [
     "Pellicule": "Filmstreifen",
     "Ondes": "Wellen",
     "Duo": "Duo",
+    "Sous-titres soignés": "Saubere Untertitel",
+    "Passer l'intro": "Intro überspringen",
+    "L'intro commence ici": "Intro beginnt hier",
+    "L'intro se termine ici": "Intro endet hier",
+    "Début de l'intro noté. Touchez à nouveau à la fin.": "Intro-Anfang notiert. Am Ende erneut tippen.",
+    "Intro mémorisée pour cette série.": "Intro für diese Serie gespeichert.",
+    "Oublier l'intro": "Intro vergessen",
+    "Intro oubliée.": "Intro vergessen.",
 ]

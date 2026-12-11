@@ -1,5 +1,35 @@
 [
   {
+    "date": "2026-12-11T04:44:17Z",
+    "titre": "Séries sur Android, et « Passer l'intro » partout",
+    "items": [
+      {
+        "texte": "Android : data/Series.kt (même analyse de nom que l'iPhone : S01E02, 1x05, « Épisode 5 »), onglet Séries dans la Bibliothèque avec saisons en pastilles, vignette qui suit l'épisode touché, épisodes vus en appui long ; les épisodes ne sont plus répétés dans Vidéos.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "« Passer l'intro » : plage mémorisée par série (SeriesStore.setIntro) et bouton flottant pendant le générique, sur iPhone et Android."
+      }
+    ]
+  },
+  {
+    "date": "2026-12-11T04:38:02Z",
+    "titre": "Sous-titres : même moteur de mise en forme sur les deux plateformes",
+    "items": [
+      {
+        "texte": "Android : nouveau SubtitleFormat.kt (lecture SRT/VTT, typographie, deux lignes équilibrées, fusion des cues < 16 caractères, re-minutage 17 car/s, 1,2–7 s, écart 80 ms). Appliqué à la lecture (copie en cache, original intact) et à la sortie du traducteur.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "iOS : typography/wrap sortis dans SubtitleStyle.swift et appliqués aussi aux sous-titres chargés, plus seulement aux sous-titres générés.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Réglage « Sous-titres soignés » sur les deux plateformes, actif par défaut."
+      }
+    ]
+  },
+  {
     "date": "2026-12-10T22:13:59Z",
     "titre": "Sous-titres : mise en forme professionnelle",
     "items": [
