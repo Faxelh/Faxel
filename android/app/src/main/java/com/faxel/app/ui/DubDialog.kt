@@ -1,6 +1,8 @@
 package com.faxel.app.ui
 
+import com.faxel.app.R
 import androidx.compose.foundation.layout.Arrangement
+import com.faxel.app.data.str
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.faxel.app.data.SubtitleTranslator
+import com.faxel.app.data.SpeechSubtitles
+import com.faxel.app.data.SubtitleFile
 import com.faxel.app.data.Subtitles
 import com.faxel.app.playback.VideoDubber
 import com.faxel.app.playback.VideoState
@@ -49,25 +53,66 @@ fun DubDialog(onClose: () -> Unit) {
     var sourceMenu by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    // Sous-titres fabriqués à partir de la voix de la vidéo, sur ce téléphone.
+    var madeSubtitle by remember(current) { mutableStateOf<SubtitleFile?>(null) }
+    var transcribing by remember { mutableStateOf(0f) }
+    val canTranscribe = remember { SpeechSubtitles.available(context) }
+    val usable = madeSubtitle ?: subtitle
 
     AlertDialog(
         onDismissRequest = { if (!working) onClose() },
-        title = { Text("Doublage en français") },
+        title = { Text(str(R.string.db_title_fr)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (VideoDubber.active) {
-                    Text("Le doublage est actif : la voix d'origine est coupée.", color = accent, fontSize = 13.sp)
-                    OutlinedButton(onClick = { VideoDubber.stop() }) { Text("Arrêter le doublage") }
+                    Text(str(R.string.db_active), color = accent, fontSize = 13.sp)
+                    OutlinedButton(onClick = { VideoDubber.stop() }) { Text(str(R.string.db_stop)) }
                 }
-                if (subtitle == null) {
-                    Text(
-                        "Aucun fichier de sous-titres trouvé pour cette vidéo. Sur Android, la voix n'est pas encore transcrite " +
-                            "toute seule : ajoutez un fichier .srt (même nom que la vidéo), puis relancez le doublage.",
-                        fontSize = 13.sp, color = Color(0xFFFFB84D),
-                    )
-                } else {
+                if (usable == null) {
+                    if (canTranscribe) {
+                        Text(
+                            str(R.string.db_no_subs_1) +
+                                str(R.string.db_no_subs_2),
+                            fontSize = 13.sp, color = Color(0xFFFFB84D),
+                        )
+                        OutlinedButton(
+                            enabled = !working,
+                            onClick = {
+                                working = true
+                                error = null
+                                transcribing = 0.01f
+                                scope.launch {
+                                    val made = withContext(Dispatchers.IO) {
+                                        current?.let { video ->
+                                            SpeechSubtitles.generate(context, video, sourceLanguage) { value ->
+                                                transcribing = value
+                                            }
+                                        }
+                                    }
+                                    working = false
+                                    transcribing = 0f
+                                    if (made == null) {
+                                        // On dit pourquoi : langue non téléchargée, son illisible,
+                                        // ou pas de reconnaissance hors ligne sur ce téléphone.
+                                        error = SpeechSubtitles.lastReason ?: str(R.string.db_nothing)
+                                    } else {
+                                        madeSubtitle = SubtitleFile(made, sourceLanguage, "Transcription", false)
+                                        VideoState.attachTranslatedSubtitle(made)
+                                    }
+                                }
+                            },
+                        ) { Text(str(R.string.db_write_subs)) }
+                    } else {
+                        Text(
+                            str(R.string.db_no_speech_1) +
+                                str(R.string.db_no_speech_2),
+                            fontSize = 13.sp, color = Color(0xFFFFB84D),
+                        )
+                    }
+                }
+                if (usable != null) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Langue de la vidéo", fontSize = 13.sp)
+                        Text(str(R.string.db_language), fontSize = 13.sp)
                         Box {
                             OutlinedButton(onClick = { sourceMenu = true }, enabled = !working) {
                                 Text(SubtitleTranslator.languages.firstOrNull { it.first == sourceLanguage }?.second ?: sourceLanguage)
@@ -84,21 +129,25 @@ fun DubDialog(onClose: () -> Unit) {
                     "À savoir\n" +
                         "• La voix de synthèse n'imite pas les acteurs : ce n'est pas un vrai doublage de film comme sur Netflix, qui demande un service en ligne.\n" +
                         "• Le modèle de traduction (quelques dizaines de Mo) est téléchargé une seule fois, au premier usage.\n" +
-                        "• La qualité dépend des sous-titres : une vidéo avec de la musique ou du bruit, ou des sous-titres approximatifs, donnera un doublage moins juste.",
+                        str(R.string.db_quality_note),
                     fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f),
                 )
                 if (working) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), color = accent, strokeWidth = 2.dp)
-                        Text("Traduction en français…", fontSize = 12.sp)
+                        Text(
+                            if (transcribing > 0f) str(R.string.db_listening, (transcribing * 100).toInt())
+                            else str(R.string.db_translating),
+                            fontSize = 12.sp,
+                        )
                     }
                 }
                 error?.let { Text(it, color = Color(0xFFFF7373), fontSize = 12.sp) }
             }
         },
         confirmButton = {
-            TextButton(enabled = !working && subtitle != null, onClick = {
-                val source = subtitle ?: return@TextButton
+            TextButton(enabled = !working && usable != null, onClick = {
+                val source = usable ?: return@TextButton
                 working = true
                 error = null
                 scope.launch {
@@ -114,13 +163,13 @@ fun DubDialog(onClose: () -> Unit) {
                             if (file != source.file) VideoState.attachTranslatedSubtitle(file)
                             onClose()
                         } else {
-                            error = "Aucune ligne exploitable dans ces sous-titres."
+                            error = str(R.string.db_no_lines)
                         }
                     }.onFailure { failure ->
-                        error = failure.localizedMessage ?: "Le doublage a échoué."
+                        error = failure.localizedMessage ?: str(R.string.db_failed)
                     }
                 }
-            }) { Text(if (working) "Patientez…" else "Doubler en français") }
+            }) { Text(if (working) "Patientez…" else str(R.string.db_dub_fr)) }
         },
         dismissButton = { TextButton(enabled = !working, onClick = onClose) { Text("Fermer") } },
     )

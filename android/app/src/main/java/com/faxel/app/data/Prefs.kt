@@ -20,6 +20,20 @@ class StringPref(private val key: String, default: String) {
     }
 }
 
+class FloatPref(private val key: String, default: Float) {
+    private val state = mutableStateOf(default)
+    var value: Float
+        get() = state.value
+        set(v) {
+            state.value = v
+            Prefs.prefs.edit().putFloat(key, v).apply()
+        }
+
+    fun load(p: SharedPreferences) {
+        state.value = p.getFloat(key, state.value)
+    }
+}
+
 class BoolPref(private val key: String, default: Boolean) {
     private val state = mutableStateOf(default)
     var value: Boolean
@@ -39,6 +53,9 @@ data class WebLink(val url: String, val title: String)
 /** Réglages de l'interface (ceux du moteur restent en Python : op_settings). */
 object Prefs {
     lateinit var prefs: SharedPreferences
+
+    /** Contexte de l'app : sert à lire les textes traduits hors des écrans Compose. */
+    lateinit var appContext: Context
 
     val defaultMedia = StringPref("defaultMedia", "video")
     val defaultQuality = StringPref("defaultQuality", "Meilleure")
@@ -61,6 +78,8 @@ object Prefs {
     /** Mise en forme soignée des sous-titres (deux lignes, typographie, minutage). */
     val subtitlePolish = BoolPref("subtitlePolish", true)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
+    /** Taille du titre de l'accueil, réglable comme sur iPhone. */
+    val homeTitleSize = FloatPref("homeTitleSize", 22f)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
@@ -75,6 +94,7 @@ object Prefs {
     val accents = listOf("0EA5E9", "2563EB", "FF2D60", "FF9500", "FFCC00", "34C759", "00C7BE", "A855F7")
 
     fun init(context: Context) {
+        appContext = context.applicationContext
         prefs = context.getSharedPreferences("faxel", Context.MODE_PRIVATE)
         // Bleu ciel par défaut : les anciennes couleurs par défaut (violets, bleu foncé) sont remplacées.
         if (prefs.getString("accent", null)?.uppercase()?.let { it in setOf("7C5CFF", "BF5AF2", "5E5CE6", "1D4ED8") } == true) {
@@ -82,6 +102,7 @@ object Prefs {
         }
         listOf(defaultMedia, defaultQuality, accent, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
+        homeTitleSize.load(prefs)
         listOf(askDownload, oneTapShare, autoSubtitles, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
@@ -121,3 +142,7 @@ object Prefs {
         writeLinks("history", emptyList())
     }
 }
+
+/** Texte traduit, utilisable partout (écrans Compose comme code de fond). */
+fun str(id: Int, vararg args: Any): String =
+    if (args.isEmpty()) Prefs.appContext.getString(id) else Prefs.appContext.getString(id, *args)

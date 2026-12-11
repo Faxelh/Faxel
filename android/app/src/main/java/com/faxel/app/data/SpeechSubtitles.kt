@@ -1,5 +1,7 @@
 package com.faxel.app.data
 
+import com.faxel.app.R
+
 import android.content.Context
 import android.content.Intent
 import android.media.AudioFormat
@@ -42,12 +44,20 @@ object SpeechSubtitles {
     /** Vrai si ce téléphone sait transcrire hors ligne. */
     fun available(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
-        return runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false) ||
-            runCatching { SpeechRecognizer.isRecognitionAvailable(context) }.getOrDefault(false)
+        return runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
     }
 
     @Volatile
     private var cancelled = false
+
+    /** Raison du dernier échec, à montrer à l'utilisateur (null si tout s'est bien passé). */
+    @Volatile
+    var lastReason: String? = null
+        private set
+
+    /** Dernier code d'erreur renvoyé par le moteur de reconnaissance. */
+    @Volatile
+    private var lastError: Int = -1
 
     fun stop() { cancelled = true }
 
@@ -62,9 +72,21 @@ object SpeechSubtitles {
         progress: (Float) -> Unit = {},
     ): File? {
         cancelled = false
-        if (!available(context)) return null
-        val speech = segments(video) ?: return null
-        if (speech.isEmpty()) return null
+        lastReason = null
+        lastError = -1
+        if (!available(context)) {
+            lastReason = str(R.string.sp_need_offline)
+            return null
+        }
+        val speech = segments(video)
+        if (speech == null) {
+            lastReason = str(R.string.sp_no_audio)
+            return null
+        }
+        if (speech.isEmpty()) {
+            lastReason = str(R.string.sp_nothing)
+            return null
+        }
         val cues = mutableListOf<SubtitleFormat.Cue>()
         for ((index, segment) in speech.withIndex()) {
             if (cancelled) break
@@ -76,7 +98,13 @@ object SpeechSubtitles {
             }
             progress((index + 1).toFloat() / speech.size)
         }
-        if (cues.isEmpty()) return null
+        if (cues.isEmpty()) {
+            // ERROR_LANGUAGE_UNAVAILABLE (12) et ERROR_LANGUAGE_NOT_SUPPORTED (13) :
+            // le modèle de la langue n'est pas téléchargé sur ce téléphone.
+            lastReason = if (lastError == 12 || lastError == 13) str(R.string.sp_lang_missing)
+            else str(R.string.sp_nothing)
+            return null
+        }
         val output = File(video.parentFile, video.nameWithoutExtension + "." + language + ".srt")
         val body = SubtitleFormat.polish(SubtitleFormat.write(cues), french = language.startsWith("fr"))
         return runCatching {
@@ -295,12 +323,10 @@ object SpeechSubtitles {
 
         val main = Handler(Looper.getMainLooper())
         main.post {
+            // Seul le moteur « sur l'appareil » accepte un fichier son par tuyau :
+            // le moteur en ligne écoute le micro et ne donnerait jamais rien ici.
             recognizer = runCatching {
-                if (SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
-                    SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
-                } else {
-                    SpeechRecognizer.createSpeechRecognizer(context)
-                }
+                SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
             }.getOrNull()
             if (recognizer == null) {
                 latch.countDown()
@@ -312,7 +338,10 @@ object SpeechSubtitles {
                 override fun onRmsChanged(rmsdB: Float) {}
                 override fun onBufferReceived(buffer: ByteArray?) {}
                 override fun onEndOfSpeech() {}
-                override fun onError(error: Int) { latch.countDown() }
+                override fun onError(error: Int) {
+                    lastError = error
+                    latch.countDown()
+                }
                 override fun onPartialResults(partialResults: Bundle?) {}
                 override fun onEvent(eventType: Int, params: Bundle?) {}
                 override fun onResults(results: Bundle?) {

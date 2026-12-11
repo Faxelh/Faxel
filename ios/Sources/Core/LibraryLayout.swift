@@ -95,8 +95,6 @@ struct LibraryCustomizeView: View {
                     }
                 } header: {
                     Text(L("Éléments de la bibliothèque"))
-                } footer: {
-                    Text(L("Masquer un élément ne supprime aucun fichier. Glisse les poignées pour changer l'ordre."))
                 }
                 Section(L("Créer")) {
                     Button {

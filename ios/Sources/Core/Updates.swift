@@ -19,6 +19,8 @@ final class Updater: ObservableObject {
     static let shared = Updater()
     static let repo = "Faxelh/Faxel"
     static let appName = "Faxel"
+    /// Nom montré à l'utilisateur (le nom de fichier de l'IPA reste « Faxel »).
+    static let displayName = "Cinevo"
     static let source = "https://github.com/\(repo)/releases/download/ios-source/source.json"
 
     @Published private(set) var available: AvailableVersion?
@@ -246,8 +248,6 @@ struct UpdatesView: View {
                     Label(L("SideStore et AltStore ne sont pas installés sur cet iPhone."), systemImage: "exclamationmark.triangle")
                         .foregroundColor(.orange)
                 }
-            } footer: {
-                Text(L("Avec SideStore ou AltStore, l'app se met à jour toute seule dès qu'une nouvelle version est publiée sur GitHub. Avec Sideloadly : téléchargez l'IPA, envoyez-la sur l'ordinateur (AirDrop, Fichiers…) puis installez-la par-dessus : vos fichiers sont conservés."))
             }
         }
         .navigationTitle(L("Mises à jour"))

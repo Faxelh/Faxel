@@ -1,6 +1,7 @@
 package com.faxel.app.ui
 
 import android.content.Context
+import com.faxel.app.data.str
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import android.widget.Toast
@@ -12,6 +13,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +23,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.faxel.app.data.SeriesStore
+import com.faxel.app.data.IntroFinder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -164,11 +168,15 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     val model = LibraryModel
     val context = LocalContext.current
     val selection = model.selection
-    BackHandler(enabled = model.folder != null || model.playlist != null || model.gallery != null || selection.active) {
+    BackHandler(
+        enabled = model.folder != null || model.playlist != null || model.gallery != null ||
+            model.series != null || selection.active,
+    ) {
         when {
             selection.active -> selection.finish()
             model.gallery != null -> model.gallery = null
             model.playlist != null -> model.playlist = null
+            model.series != null -> model.series = null
             else -> model.folder = null
         }
     }
@@ -198,6 +206,10 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     // Ce que « Tout sélectionner » prend dans la vue actuelle.
     val selectable = when (model.section) {
         Section.Videos -> all.filter { it.isVideo && (model.folder == null || it.folderPath == model.folder) }
+        Section.Series -> {
+            val groups = SeriesStore.groups(all.filter { it.isVideo })
+            groups.firstOrNull { it.name == model.series }?.episodes?.map { it.entry } ?: emptyList()
+        }
         Section.Music -> all.filter { it.isAudio }
         Section.Favorites -> all.filter { it.path in Engine.favorites }
         Section.Playlists -> model.playlist?.let { id ->
@@ -286,11 +298,11 @@ private fun LibrarySelectionBar(selectable: List<Entry>, favoritesOnly: Boolean,
         AlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text(if (favoritesOnly) "Retirer ${chosen.size} favori(s) ?" else stringResource(R.string.sel_delete_title, chosen.size)) },
-            text = { Text(if (favoritesOnly) "Les fichiers resteront dans votre bibliothèque." else stringResource(R.string.sel_delete_text)) },
+            text = { Text(if (favoritesOnly) str(R.string.lb_stay) else stringResource(R.string.sel_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     if (favoritesOnly) chosen.forEach { Engine.toggleFavorite(it) } else chosen.forEach { Engine.delete(it) }
-                    Toast.makeText(context, if (favoritesOnly) "Favoris retirés" else context.getString(R.string.sel_deleted, chosen.size), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, if (favoritesOnly) str(R.string.lb_fav_removed) else context.getString(R.string.sel_deleted, chosen.size), Toast.LENGTH_SHORT).show()
                     confirm = false
                     selection.finish()
                 }) { Text(stringResource(R.string.sel_delete), color = Color(0xFFFF5252)) }
@@ -311,13 +323,14 @@ private fun Header(context: Context, canSelect: Boolean) {
     var layoutMenu by remember { mutableStateOf(false) }
     Column {
         val title = when {
+            model.series != null -> model.series!!
             model.folder != null -> File(model.folder!!).name
             model.playlist != null -> Engine.playlists.firstOrNull { it.id == model.playlist }?.name ?: ""
             else -> stringResource(R.string.tab_library)
         }
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (model.folder != null || model.playlist != null) {
-                IconButton(onClick = { model.folder = null; model.playlist = null }) {
+            if (model.folder != null || model.playlist != null || model.series != null) {
+                IconButton(onClick = { model.folder = null; model.playlist = null; model.series = null }) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = accent)
                 }
             }
@@ -359,8 +372,8 @@ private fun Header(context: Context, canSelect: Boolean) {
     if (layoutMenu) {
         ModalBottomSheet(onDismissRequest = { layoutMenu = false }, containerColor = Color(0xFF17171B)) {
             Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-                Text("Trier par", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
-                listOf("recent" to "Ajout récent", "title" to "Titre", "size" to "Taille", "duration" to "Durée").forEach { (sort, label) ->
+                Text(str(R.string.lb_sort_by), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+                listOf("recent" to str(R.string.lb_recent), "title" to "Titre", "size" to "Taille", "duration" to str(R.string.lb_duration)).forEach { (sort, label) ->
                     Text("${if (model.videoSort == sort) "✓  " else "    "}$label", color = if (model.videoSort == sort) accent else Color.White,
                         fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { model.videoSort = sort; layoutMenu = false }.padding(vertical = 15.dp))
                 }
@@ -384,6 +397,61 @@ private fun Header(context: Context, canSelect: Boolean) {
 // MARK: Vidéos rangées par dossier
 
 /** Onglet Séries : les séries reconnues au nom du fichier, puis leurs saisons et épisodes. */
+/** Repère le générique commun à deux épisodes, comme le « Passer l'intro » de Netflix. */
+@Composable
+private fun IntroRow(name: String, files: List<File>) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var searching by remember(name) { mutableStateOf(false) }
+    var intro by remember(name) { mutableStateOf(SeriesStore.intro(name)) }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val label = when {
+            searching -> stringResourceSafe(R.string.intro_searching)
+            intro != null -> stringResourceSafe(R.string.intro_found, fmtClock(intro!!.first), fmtClock(intro!!.second))
+            else -> stringResourceSafe(R.string.intro_search)
+        }
+        TextButton(
+            enabled = !searching && files.size >= 2,
+            onClick = {
+                searching = true
+                scope.launch {
+                    val found = withContext(Dispatchers.IO) {
+                        var result: LongArray? = null
+                        for (pair in 0 until minOf(3, files.size - 1)) {
+                            result = IntroFinder.common(files[pair], files[pair + 1])
+                            if (result != null) break
+                        }
+                        result
+                    }
+                    searching = false
+                    if (found != null) {
+                        SeriesStore.setIntro(name, found[0], found[1])
+                        intro = SeriesStore.intro(name)
+                        Toast.makeText(context, context.getString(R.string.intro_ok, fmtClock(found[0]), fmtClock(found[1])), Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(context, context.getString(R.string.intro_none), Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+        ) { Text(label, color = accent, fontSize = 13.sp) }
+        if (intro != null && !searching) {
+            TextButton(onClick = {
+                SeriesStore.forgetIntro(name)
+                intro = null
+            }) { Text(stringResourceSafe(R.string.intro_forget), color = Muted, fontSize = 13.sp) }
+        }
+    }
+}
+
+/** Minutes:secondes à partir de millisecondes. */
+private fun fmtClock(ms: Long): String {
+    val total = (ms / 1000).toInt()
+    return "%d:%02d".format(total / 60, total % 60)
+}
+
 private fun LazyGridScope.series(all: List<Entry>, context: Context) {
     val model = LibraryModel
     val videos = all.filter { it.isVideo }
@@ -427,6 +495,7 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
             Thumb(preview.thumbnail, preview.path, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
             Spacer(Modifier.height(8.dp))
             Text(preview.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            IntroRow(open.name, open.episodes.map { File(it.entry.path) })
             if (seasons.size > 1) {
                 Spacer(Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -451,22 +520,18 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
             open.episodes(season).forEach { episode ->
                 val seen = episode.entry.path in SeriesStore.watched
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).combinedClickable(
-                        onClick = {
-                            // Un seul toucher montre l'épisode ; le bouton Lire le lance.
-                            preview = episode.entry
-                        },
-                        onLongClick = {
-                            SeriesStore.markWatched(episode.entry.path, !seen)
-                        },
-                    ).padding(vertical = 8.dp),
+                    // Un seul toucher montre l'épisode ; le bouton Lire le lance.
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .clickable { preview = episode.entry }
+                        .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${episode.number}",
+                        if (seen) "✓" else "${episode.number}",
                         color = if (seen) Muted else accent,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(34.dp),
+                        modifier = Modifier.width(34.dp)
+                            .clickable { SeriesStore.markWatched(episode.entry.path, !seen) },
                     )
                     Text(
                         episode.entry.title,
@@ -688,13 +753,13 @@ private fun EntryMenu(entry: Entry, open: Boolean, playlistId: String? = null, o
                 Text(entry.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                     overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 8.dp))
                 if (entry.isAudio) MenuAction(stringResource(R.string.play_next)) { AudioConnection.playNext(entry); onClose() }
-                if (entry.isAudio) MenuAction("Modifier l'audio…") { editRequested = true; onClose() }
+                if (entry.isAudio) MenuAction(str(R.string.lb_edit_audio)) { editRequested = true; onClose() }
                 val fav = entry.path in Engine.favorites
                 MenuAction(stringResource(if (fav) R.string.remove_favorite else R.string.add_favorite)) { Engine.toggleFavorite(entry); onClose() }
                 MenuAction(stringResource(R.string.add_to_playlist)) { picking = true; onClose() }
                 if (playlistId != null) MenuAction(stringResource(R.string.remove_from_playlist)) { Engine.removeFromPlaylist(playlistId, entry.path); onClose() }
                 MenuAction(stringResource(R.string.share)) { share(context, entry); onClose() }
-                if (entry.isVideo) MenuAction("Convertir en audio…") { convertRequested = true; onClose() }
+                if (entry.isVideo) MenuAction(str(R.string.lb_to_audio)) { convertRequested = true; onClose() }
                 if (entry.isVideo) MenuAction(stringResource(R.string.wm_title) + "…") { LibraryModel.watermark = entry.path; onClose() }
                 MenuAction(stringResource(R.string.delete), Color(0xFFFF6B6B)) { deleting = true; onClose() }
                 Spacer(Modifier.height(18.dp))

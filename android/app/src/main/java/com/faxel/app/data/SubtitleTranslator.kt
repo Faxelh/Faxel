@@ -1,5 +1,7 @@
 package com.faxel.app.data
 
+import com.faxel.app.R
+
 import android.content.Context
 import com.google.mlkit.nl.translate.TranslateLanguage
 import com.google.mlkit.nl.translate.Translation
@@ -16,14 +18,14 @@ object SubtitleTranslator {
     )
 
     fun translate(context: Context, source: File, sourceLanguage: String?, targetLanguage: String): File {
-        require(source.isFile) { "Fichier de sous-titres introuvable." }
+        require(source.isFile) { str(R.string.st_no_file) }
         val text = source.readText(Charsets.UTF_8).removePrefix("\uFEFF")
         val blocks = text.split(Regex("\\r?\\n\\s*\\r?\\n")).filter { it.isNotBlank() }
         val from = TranslateLanguage.fromLanguageTag(sourceLanguage ?: "en")
             ?: TranslateLanguage.ENGLISH
         val to = TranslateLanguage.fromLanguageTag(targetLanguage)
-            ?: error("Langue cible non prise en charge.")
-        require(from != to) { "Choisissez une langue différente de la langue source." }
+            ?: error(str(R.string.st_lang_unsupported))
+        require(from != to) { str(R.string.st_same_lang) }
         val translator = Translation.getClient(
             TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build(),
         )
@@ -39,7 +41,7 @@ object SubtitleTranslator {
                 if (cueText.isEmpty()) block.trim()
                 else cueHead.plus(Tasks.await(translator.translate(cueText))).joinToString("\n")
             }
-            require(translated.isNotEmpty()) { "Aucun sous-titre exploitable n'a été trouvé." }
+            require(translated.isNotEmpty()) { str(R.string.st_no_cues) }
             val outputDir = File(context.filesDir, "translated_subtitles").apply { mkdirs() }
             val safeName = source.nameWithoutExtension.replace(Regex("[^\\p{L}\\p{N}._-]"), "_")
             val output = File(outputDir, "$safeName.$targetLanguage.srt")

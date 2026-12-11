@@ -39,7 +39,7 @@ struct SubtitleTranslationView: View {
                     }
                 }
                 Section {
-                    Text("La traduction s’effectue sur cet iPhone. Le fichier traduit garde les horaires et sera ajouté au lecteur.")
+                    Text(L("La traduction s'effectue sur cet iPhone. Le fichier traduit garde les horaires et sera ajouté au lecteur."))
                         .font(.footnote).foregroundStyle(.secondary)
                     if translating {
                         ProgressView("Traduction en cours…")
@@ -59,12 +59,12 @@ struct SubtitleTranslationView: View {
                             target: Locale.Language(identifier: targetLanguage)
                         )
                     } label: {
-                        Label("Traduire les sous-titres", systemImage: "sparkles")
+                        Label(L("Traduire les sous-titres"), systemImage: "sparkles")
                     }
                     .disabled(translating)
                 }
             }
-            .navigationTitle("Traduction IA")
+            .navigationTitle(L("Traduction IA"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

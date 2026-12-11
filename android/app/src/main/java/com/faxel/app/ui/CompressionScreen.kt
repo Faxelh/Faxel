@@ -1,6 +1,7 @@
 package com.faxel.app.ui
 
 import android.content.Context
+import com.faxel.app.data.str
 import android.content.ContentValues
 import android.net.Uri
 import android.os.Build
@@ -165,7 +166,7 @@ fun CompressionScreen(onClose: () -> Unit) {
                     error = null
                 }
             }
-            CompressionSourceTab("Vidéos de l'app", sourceTab == 1, Modifier.weight(1f)) {
+            CompressionSourceTab(str(R.string.cp_app_videos), sourceTab == 1, Modifier.weight(1f)) {
                 if (sourceTab != 1) {
                     sourceTab = 1
                     selected = null
@@ -185,12 +186,12 @@ fun CompressionScreen(onClose: () -> Unit) {
             if (sourceTab == 0) {
                 OutlinedButton(onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Icon(Icons.Rounded.VideoLibrary, null); Spacer(Modifier.size(8.dp)); Text("Choisir une vidéo dans Photos")
+                    Icon(Icons.Rounded.VideoLibrary, null); Spacer(Modifier.size(8.dp)); Text(str(R.string.cp_pick_photos))
                 }
-                Text("Sélectionnez une vidéo de votre galerie pour la compresser.", color = Muted, fontSize = 13.sp,
+                Text(str(R.string.cp_pick_desc), color = Muted, fontSize = 13.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
             }
-            Text(if (sourceTab == 0) "Votre vidéo sélectionnée" else "Choisissez une vidéo", color = Muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            Text(if (sourceTab == 0) str(R.string.cp_your_video) else str(R.string.cp_choose), color = Muted, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
     // Ne jamais réutiliser un élément Photos quand l'onglet « Vidéos de l'app »
     // est actif : sinon le bouton pouvait compresser un fichier différent de
@@ -198,7 +199,7 @@ fun CompressionScreen(onClose: () -> Unit) {
     val picked = selected?.takeIf { if (sourceTab == 1) !photoSource else photoSource }
             if (picked != null) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Taille estimée : ${formatSize((sourceSize * quality.estimate).toDouble())}", color = Muted, fontSize = 13.sp)
+                    Text(str(R.string.cp_estimate, formatSize((sourceSize * quality.estimate).toDouble())), color = Muted, fontSize = 13.sp)
                     if (running) {
                         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth(), color = accent)
                         Text("Compression… ${(progress * 100).toInt()} %", color = Muted, fontSize = 12.sp)
@@ -219,7 +220,7 @@ fun CompressionScreen(onClose: () -> Unit) {
             }
             if (videos.isEmpty()) {
                 if (sourceTab == 1) EmptyState(stringResource(R.string.no_videos), stringResource(R.string.no_videos_hint))
-                else Text("Aucune vidéo sélectionnée.", color = Muted, modifier = Modifier.padding(16.dp))
+                else Text(str(R.string.cp_none_selected), color = Muted, modifier = Modifier.padding(16.dp))
             } else {
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(videos, key = { it.path }) { entry ->
@@ -242,19 +243,19 @@ fun CompressionScreen(onClose: () -> Unit) {
             }
         } else {
             Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Compression terminée", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text("Nouvelle taille : ${formatSize(outputSize.toDouble())}", color = Muted)
+                Text(str(R.string.cp_done_title), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(str(R.string.cp_new_size, formatSize(outputSize.toDouble())), color = Muted)
                 val gain = if (sourceSize > 0) (100 - outputSize * 100 / sourceSize).toInt() else 0
                 Text("Gain : ${gain.coerceAtLeast(0)} %", color = accent, fontWeight = FontWeight.SemiBold)
-                Text("L’original est conservé. La copie compressée est enregistrée à côté de la vidéo.", color = Muted)
+                Text(str(R.string.cp_kept), color = Muted)
                 if (photoSource) {
                     Button(onClick = { gallerySaveAttempted = true; output?.let { file -> scope.launch { savedToGallery = withContext(Dispatchers.IO) { saveVideoToGallery(context, file) } } } },
                         colors = ButtonDefaults.buttonColors(containerColor = accent)) {
-                        Text(if (savedToGallery) "Enregistrée dans Photos" else "Enregistrer dans Photos")
+                        Text(if (savedToGallery) str(R.string.cp_saved_photos) else str(R.string.cp_save_photos))
                     }
-                    if (gallerySaveAttempted && !savedToGallery) Text("Impossible d'enregistrer dans Photos.", color = Color(0xFFFF6B6B))
+                    if (gallerySaveAttempted && !savedToGallery) Text(str(R.string.cp_save_failed), color = Color(0xFFFF6B6B))
                 }
-                Button(onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text("Terminé") }
+                Button(onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = accent)) { Text(str(R.string.cp_finished)) }
             }
         }
     }
@@ -283,8 +284,8 @@ private fun startCompression(
     reportError: (String) -> Unit,
 ) {
     val input = File(entry.path)
-    if (!input.isFile) { reportError("Vidéo introuvable."); return }
-    val stem = input.nameWithoutExtension + " (compressée)"
+    if (!input.isFile) { reportError(str(R.string.cp_no_video2)); return }
+    val stem = input.nameWithoutExtension + str(R.string.cp_suffix)
     var destination = File(input.parentFile, "$stem.mp4")
     var suffix = 2
     while (destination.exists()) destination = File(input.parentFile, "$stem ${suffix++}.mp4")
@@ -302,7 +303,7 @@ private fun startCompression(
                 }
                 override fun onError(composition: androidx.media3.transformer.Composition, result: ExportResult, exception: ExportException) {
                     destination.delete()
-                    reportError(exception.localizedMessage ?: "La compression a échoué.")
+                    reportError(exception.localizedMessage ?: str(R.string.cp_failed))
                 }
             })
             .build()
@@ -312,7 +313,7 @@ private fun startCompression(
         built.start(edited, destination.absolutePath)
     } catch (failure: Exception) {
         destination.delete()
-        reportError(failure.localizedMessage ?: "Impossible de compresser cette vidéo.")
+        reportError(failure.localizedMessage ?: str(R.string.cp_cannot))
     }
 }
 
@@ -324,7 +325,7 @@ private fun copyPickedVideo(context: Context, uri: Uri): Entry? = runCatching {
     } ?: return null
     Entry(
         uid = "photo-${UUID.randomUUID()}", path = output.absolutePath,
-        title = uri.lastPathSegment?.substringAfterLast('/')?.substringBefore('?')?.ifBlank { null } ?: "Vidéo de Photos",
+        title = uri.lastPathSegment?.substringAfterLast('/')?.substringBefore('?')?.ifBlank { null } ?: str(R.string.cp_from_photos),
         duration = null, filesize = output.length().toDouble(), thumbnail = null, date = "", uploader = "",
         platformName = "Photos", sourceUrl = uri.toString(), mediaType = "video", isFolder = false, exists = true,
     )
@@ -342,7 +343,7 @@ private fun saveVideoToGallery(context: Context, file: File): Boolean = runCatch
         val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values) ?: return false
         try {
             resolver.openOutputStream(uri)?.use { output -> file.inputStream().use { it.copyTo(output) } }
-                ?: throw IllegalStateException("Impossible d'ouvrir la galerie")
+                ?: throw IllegalStateException(str(R.string.cp_no_gallery))
             values.clear(); values.put(MediaStore.Video.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)
         } catch (error: Throwable) {

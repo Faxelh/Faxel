@@ -1,6 +1,8 @@
 package com.faxel.app.ui
 
+import com.faxel.app.R
 import android.media.MediaCodec
+import com.faxel.app.data.str
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
@@ -54,20 +56,20 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = { if (!working) onClose() }, containerColor = Color(0xFF17171B)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Modifier l'audio", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(str(R.string.va_edit_audio), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(entry.title, color = Color.LightGray, fontSize = 14.sp)
             Text("L'original reste intact. Le montage sans perte accepte les fichiers MP3 et AAC/M4A.", color = accent, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                Text(if (removePart) "Supprimer la partie" else "Garder seulement l'extrait", color = Color.White)
+                Text(if (removePart) str(R.string.va_remove_part) else str(R.string.va_keep_part), color = Color.White)
                 Switch(checked = removePart, onCheckedChange = { removePart = it })
             }
-            Text(if (removePart) "La plage sera retirée, puis les deux parties restantes seront réunies." else "Seule la plage choisie sera exportée dans un nouveau fichier.", color = Color.LightGray, fontSize = 13.sp)
-            Text("Début : ${clock(start)}", color = Color.LightGray)
+            Text(if (removePart) str(R.string.va_remove_desc) else str(R.string.va_keep_desc), color = Color.LightGray, fontSize = 13.sp)
+            Text(str(R.string.va_start_at, clock(start)), color = Color.LightGray)
             Slider(value = start, onValueChange = { start = it.coerceAtMost(end - 0.25f) }, valueRange = 0f..(duration - 0.25f).coerceAtLeast(0.25f))
             Text("Fin : ${clock(end)}", color = Color.LightGray)
             Slider(value = end, onValueChange = { end = it.coerceAtLeast(start + 0.25f) }, valueRange = (start + 0.25f).coerceAtMost(duration)..duration)
             error?.let { Text(it, color = Color(0xFFFF7373), fontSize = 13.sp) }
-            result?.let { Text("Fichier créé : ${it.name}", color = Color(0xFF7BE0A3), fontSize = 13.sp) }
+            result?.let { Text(str(R.string.va_file_created, it.name), color = Color(0xFF7BE0A3), fontSize = 13.sp) }
             if (working) LinearProgressIndicator(Modifier.fillMaxWidth(), color = accent)
             Button(
                 onClick = {
@@ -79,12 +81,12 @@ fun AudioEdit(entry: Entry, onClose: () -> Unit) {
                         }
                         working = false
                         edited.onSuccess { file -> result = file; Engine.rescan() }
-                            .onFailure { error = it.localizedMessage ?: "La modification audio a échoué." }
+                            .onFailure { error = it.localizedMessage ?: str(R.string.va_edit_failed) }
                     }
                 },
                 enabled = !working && end > start && (!removePart || duration - (end - start) > 0.25f),
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (working) "Modification…" else if (removePart) "Supprimer cette partie" else "Créer l'extrait") }
+            ) { Text(if (working) "Modification…" else if (removePart) str(R.string.va_remove_this) else str(R.string.va_make_clip)) }
             TextButton(onClick = onClose, enabled = !working, modifier = Modifier.fillMaxWidth()) { Text("Fermer", color = Color.LightGray) }
             Spacer(Modifier.height(16.dp))
         }
@@ -106,7 +108,7 @@ private fun readAudioDurationSeconds(path: String): Float = runCatching {
 
 private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: Boolean): Result<File> = runCatching {
     val input = File(path)
-    require(input.isFile) { "Fichier audio introuvable." }
+    require(input.isFile) { str(R.string.va_no_audio_file) }
     val extractor = MediaExtractor()
     var muxer: MediaMuxer? = null
     var mp3Output: FileOutputStream? = null
@@ -116,7 +118,7 @@ private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: 
         extractor.setDataSource(input.absolutePath)
         val trackIndex = (0 until extractor.trackCount).firstOrNull { index ->
             extractor.getTrackFormat(index).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-        } ?: error("Aucune piste audio dans ce fichier.")
+        } ?: error(str(R.string.va_no_track_file))
         val format = extractor.getTrackFormat(trackIndex)
         val mime = format.getString(MediaFormat.KEY_MIME)
         require(mime == "audio/mp4a-latm" || mime == "audio/mpeg") {
@@ -124,8 +126,8 @@ private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: 
         }
         val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else endUs
         val cutEnd = minOf(endUs, durationUs)
-        require(startUs >= 0 && cutEnd > startUs && cutEnd - startUs >= 250_000L) { "La plage audio sélectionnée n'est pas valide." }
-        require(!removePart || durationUs - (cutEnd - startUs) >= 250_000L) { "Il faut conserver au moins une partie du fichier." }
+        require(startUs >= 0 && cutEnd > startUs && cutEnd - startUs >= 250_000L) { str(R.string.va_bad_range) }
+        require(!removePart || durationUs - (cutEnd - startUs) >= 250_000L) { str(R.string.va_keep_some) }
         val outputTrack = if (mime == "audio/mp4a-latm") {
             muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
             muxer.addTrack(format).also { muxer.start(); started = true }
@@ -162,7 +164,7 @@ private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: 
         }
         mp3Output?.flush()
         if (started) { muxer?.stop(); started = false }
-        require(output.isFile && output.length() > 0) { "Aucun son n'a été exporté." }
+        require(output.isFile && output.length() > 0) { str(R.string.va_nothing_out) }
         output
     } catch (failure: Throwable) {
         output.delete()
@@ -176,7 +178,7 @@ private fun editAudioFile(path: String, startUs: Long, endUs: Long, removePart: 
 }
 
 private fun uniqueEditedAudioFile(input: File, removePart: Boolean): File {
-    val parent = input.parentFile ?: input.absoluteFile.parentFile ?: error("Dossier de destination introuvable.")
+    val parent = input.parentFile ?: input.absoluteFile.parentFile ?: error(str(R.string.va_no_folder))
     val base = "${input.nameWithoutExtension} (${if (removePart) "audio modifié" else "extrait"})"
     val extension = if (input.extension.equals("mp3", ignoreCase = true)) "mp3" else "m4a"
     var file = File(parent, "$base.$extension")
@@ -200,21 +202,21 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
 
     ModalBottomSheet(onDismissRequest = { if (!working) onClose() }, containerColor = Color(0xFF17171B)) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Convertir en audio", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(str(R.string.va_convert), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(entry.title, color = Color.LightGray, fontSize = 14.sp)
             Text("Sortie : M4A (AAC, audio MP4)", color = accent, fontSize = 13.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Toute la vidéo", color = Color.White)
+                Text(str(R.string.va_whole_video), color = Color.White)
                 Switch(checked = whole, onCheckedChange = { whole = it })
             }
             if (!whole) {
-                Text("Début : ${clock(start)}", color = Color.LightGray)
+                Text(str(R.string.va_start_at, clock(start)), color = Color.LightGray)
                 Slider(value = start, onValueChange = { start = it.coerceAtMost(end - 0.25f) }, valueRange = 0f..(duration - 0.25f).coerceAtLeast(0.25f))
                 Text("Fin : ${clock(end)}", color = Color.LightGray)
                 Slider(value = end, onValueChange = { end = it.coerceAtLeast(start + 0.25f) }, valueRange = (start + 0.25f).coerceAtMost(duration)..duration)
             }
             error?.let { Text(it, color = Color(0xFFFF7373), fontSize = 13.sp) }
-            result?.let { Text("Audio créé : ${it.name}", color = Color(0xFF7BE0A3), fontSize = 13.sp) }
+            result?.let { Text(str(R.string.va_audio_created, it.name), color = Color(0xFF7BE0A3), fontSize = 13.sp) }
             if (working) LinearProgressIndicator(Modifier.fillMaxWidth(), color = accent)
             Button(
                 onClick = {
@@ -226,7 +228,7 @@ fun VideoAudioConversion(entry: Entry, onClose: () -> Unit) {
                         }
                         working = false
                         converted.onSuccess { file -> result = file; Engine.rescan() }
-                            .onFailure { error = it.localizedMessage ?: "La conversion a échoué." }
+                            .onFailure { error = it.localizedMessage ?: str(R.string.va_convert_failed) }
                     }
                 },
                 enabled = !working && (whole || end > start),
@@ -253,7 +255,7 @@ private fun readDurationSeconds(path: String): Float = runCatching {
 
 private fun extractAudio(path: String, startUs: Long, requestedEndUs: Long): Result<File> = runCatching {
     val input = File(path)
-    require(input.isFile) { "Vidéo introuvable." }
+    require(input.isFile) { str(R.string.va_no_video) }
     val extractor = MediaExtractor()
     var muxer: MediaMuxer? = null
     var started = false
@@ -262,14 +264,14 @@ private fun extractAudio(path: String, startUs: Long, requestedEndUs: Long): Res
         extractor.setDataSource(input.absolutePath)
         val trackIndex = (0 until extractor.trackCount).firstOrNull { index ->
             extractor.getTrackFormat(index).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-        } ?: error("Aucune piste audio dans cette vidéo.")
+        } ?: error(str(R.string.va_no_track_video))
         val format = extractor.getTrackFormat(trackIndex)
         require(format.getString(MediaFormat.KEY_MIME) == "audio/mp4a-latm") {
-            "Cette vidéo utilise un codec audio qui ne peut pas être copié sans réencodage."
+            str(R.string.va_codec)
         }
         val actualEnd = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else requestedEndUs
         val endUs = minOf(requestedEndUs, actualEnd)
-        require(endUs > startUs) { "La durée de coupe est invalide." }
+        require(endUs > startUs) { str(R.string.va_bad_cut) }
         muxer = MediaMuxer(output.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
         val outputTrack = muxer.addTrack(format)
         muxer.start(); started = true
@@ -291,7 +293,7 @@ private fun extractAudio(path: String, startUs: Long, requestedEndUs: Long): Res
             if (!extractor.advance()) break
         }
         muxer.stop(); started = false
-        require(output.isFile && output.length() > 0) { "Aucun son n'a pu être extrait." }
+        require(output.isFile && output.length() > 0) { str(R.string.va_no_sound) }
         output
     } catch (failure: Throwable) {
         output.delete()
@@ -304,7 +306,7 @@ private fun extractAudio(path: String, startUs: Long, requestedEndUs: Long): Res
 }
 
 private fun uniqueAudioFile(input: File): File {
-    val parent = input.parentFile ?: input.absoluteFile.parentFile ?: error("Dossier de destination introuvable.")
+    val parent = input.parentFile ?: input.absoluteFile.parentFile ?: error(str(R.string.va_no_folder))
     val base = "${input.nameWithoutExtension} (audio)"
     var file = File(parent, "$base.m4a")
     var suffix = 2

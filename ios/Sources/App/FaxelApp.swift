@@ -44,6 +44,10 @@ struct FaxelApp: App {
                 .preferredColorScheme(scheme)
                 .id(language + accentHex)
                 .onAppear {
+                    // Une icône choisie dans une version précédente peut ne plus exister ici.
+                    AppIconOption.repairIfNeeded()
+                }
+                .onAppear {
                     model.attach(player)
                     model.attach(video)
                 }

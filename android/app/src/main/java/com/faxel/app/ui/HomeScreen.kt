@@ -1,6 +1,7 @@
 package com.faxel.app.ui
 
 import androidx.compose.foundation.clickable
+import com.faxel.app.data.str
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,10 +43,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
@@ -93,69 +97,93 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box {
-                    IconButton(onClick = { toolsExpanded = true }, modifier = Modifier.size(44.dp).clip(CircleShape).background(Surface2)) {
-                        Icon(Icons.Rounded.Build, "Outils audio et vidéo", tint = accent, modifier = Modifier.size(23.dp))
-                    }
-                    DropdownMenu(expanded = toolsExpanded, onDismissRequest = { toolsExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { Text("Convertir une vidéo en audio") },
-                            onClick = { toolsExpanded = false; conversionSearch = ""; chooseVideo = true },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Compresser une vidéo") },
-                            onClick = { toolsExpanded = false; onCompression() },
-                        )
-                    }
-                }
-                Spacer(Modifier.size(8.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date()).uppercase(Locale.getDefault()),
-                        color = Muted, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                    )
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
+                // La date a sa propre ligne : plus rien ne vient la serrer.
+                Text(
+                    SimpleDateFormat("EEEE d MMMM", Locale.getDefault()).format(Date()).uppercase(Locale.getDefault()),
+                    color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.size(6.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
                     val greetingRes = when {
                         hour < 5 || hour >= 18 -> R.string.home_greeting_evening
                         hour >= 12 -> R.string.home_greeting_afternoon
                         else -> R.string.home_greeting_morning
                     }
-                    val greeting = stringResource(greetingRes)
-                    val displayName = Prefs.profileName.value.trim().ifBlank { "Faxel" }
-                    Text("$greeting\n$displayName", color = androidx.compose.ui.graphics.Color.White,
-                        fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
-                }
-                IconButton(onClick = onSearch, modifier = Modifier.size(58.dp).clip(CircleShape).background(Surface2)) {
-                    Icon(Icons.Rounded.Search, stringResource(R.string.search_title), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
-                }
-                Spacer(Modifier.size(10.dp))
-                Box(Modifier.size(66.dp).clip(CircleShape).background(Surface2).clickable { onNavigate(Tab.Settings) }, contentAlignment = Alignment.Center) {
-                    if (Prefs.profilePhoto.value.isNotBlank()) AsyncImage(Prefs.profilePhoto.value, null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().clip(CircleShape))
-                    else Icon(Icons.Rounded.Person, null, tint = Muted, modifier = Modifier.size(38.dp))
+                    val greeting = stringResource(greetingRes).trimEnd(',', ' ')
+                    val displayName = Prefs.profileName.value.trim()
+                    val size = Prefs.homeTitleSize.value
+                    Text(
+                        if (displayName.isBlank()) greeting else "$greeting, $displayName",
+                        color = androidx.compose.ui.graphics.Color.White,
+                        fontSize = size.sp,
+                        lineHeight = (size * 1.2f).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
+                    )
+                    IconButton(onClick = onSearch, modifier = Modifier.size(44.dp).clip(CircleShape).background(Surface2)) {
+                        Icon(Icons.Rounded.Search, stringResource(R.string.search_title), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(22.dp))
+                    }
+                    Spacer(Modifier.size(8.dp))
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(Surface2).clickable { onNavigate(Tab.Settings) }, contentAlignment = Alignment.Center) {
+                        if (Prefs.profilePhoto.value.isNotBlank()) AsyncImage(Prefs.profilePhoto.value, null, contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape))
+                        else Icon(Icons.Rounded.Person, null, tint = Muted, modifier = Modifier.size(26.dp))
+                    }
                 }
             }
         }
-        item { HomeAction(Icons.Rounded.Download, stringResource(R.string.tab_download), stringResource(R.string.home_download_hint)) { onNavigate(Tab.Download) } }
-        item { HomeAction(Icons.Rounded.VideoLibrary, stringResource(R.string.tab_library), stringResource(R.string.home_library_hint)) { onNavigate(Tab.Library) } }
-        item { HomeAction(Icons.Rounded.Language, stringResource(R.string.tab_browser), stringResource(R.string.home_browser_hint)) { onNavigate(Tab.Browser) } }
-        item { HomeAction(Icons.Rounded.Settings, stringResource(R.string.tab_settings), stringResource(R.string.home_settings_hint)) { onNavigate(Tab.Settings) } }
-        item { HomeAction(Icons.Rounded.AutoFixHigh, stringResource(R.string.home_compress), stringResource(R.string.home_compress_hint), onCompression) }
+        // Des tuiles colorées plutôt qu'une liste grise : deux par ligne.
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(Icons.Rounded.Download, stringResource(R.string.tab_download),
+                    listOf(Color(0xFFFF2D60), Color(0xFFFF6B8B)), Modifier.weight(1f)) { onNavigate(Tab.Download) }
+                HomeTile(Icons.Rounded.VideoLibrary, stringResource(R.string.tab_library),
+                    listOf(Color(0xFF6C4BFF), Color(0xFF9B7BFF)), Modifier.weight(1f)) { onNavigate(Tab.Library) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(Icons.Rounded.Language, stringResource(R.string.tab_browser),
+                    listOf(Color(0xFF0EA5E9), Color(0xFF58CCF5)), Modifier.weight(1f)) { onNavigate(Tab.Browser) }
+                HomeTile(Icons.Rounded.Settings, stringResource(R.string.tab_settings),
+                    listOf(Color(0xFF14B8A6), Color(0xFF5BD6C8)), Modifier.weight(1f)) { onNavigate(Tab.Settings) }
+            }
+        }
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(Icons.Rounded.AutoFixHigh, stringResource(R.string.home_compress),
+                    listOf(Color(0xFFF59E0B), Color(0xFFFFC75A)), Modifier.weight(1f), onClick = onCompression)
+                Box(Modifier.weight(1f)) {
+                    HomeTile(Icons.Rounded.Build, str(R.string.hm_tools),
+                        listOf(Color(0xFF64748B), Color(0xFF94A3B8)), Modifier.fillMaxWidth()) { toolsExpanded = true }
+                    DropdownMenu(expanded = toolsExpanded, onDismissRequest = { toolsExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text(str(R.string.hm_convert)) },
+                            onClick = { toolsExpanded = false; conversionSearch = ""; chooseVideo = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(str(R.string.hm_compress)) },
+                            onClick = { toolsExpanded = false; onCompression() },
+                        )
+                    }
+                }
+            }
+        }
         if (heavyVideos.isNotEmpty()) {
             item {
-                HomeAction(
-                    Icons.Rounded.Storage, "Libérer de l'espace",
-                    "${heavyVideos.size} vidéo(s) de plus de 150 Mo · ${formatSize(heavyVideos.sumOf { it.filesize ?: 0.0 })}",
-                    onCompression,
-                )
+                HomeTile(Icons.Rounded.Storage, str(R.string.hm_free_space),
+                    listOf(Color(0xFF334155), Color(0xFF475569)), Modifier.fillMaxWidth(), onClick = onCompression)
             }
         }
     }
     if (chooseVideo) {
         AlertDialog(
             onDismissRequest = { chooseVideo = false },
-            title = { Text("Choisir une vidéo") },
+            title = { Text(str(R.string.hm_choose_video)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
@@ -163,13 +191,13 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                         onValueChange = { conversionSearch = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("Rechercher une vidéo ou un dossier") },
+                        label = { Text(str(R.string.hm_search_video)) },
                         leadingIcon = { Icon(Icons.Rounded.Search, null) },
                     )
                     if (videos.isEmpty()) {
-                        Text("Aucune vidéo disponible dans la bibliothèque.")
+                        Text(str(R.string.hm_no_video))
                     } else if (conversionGroups.isEmpty()) {
-                        Text("Aucun résultat.", color = Muted)
+                        Text(str(R.string.hm_no_result), color = Muted)
                     } else {
                         LazyColumn(Modifier.heightIn(max = 360.dp)) {
                             conversionGroups.forEach { (folderPath, folderName, entries) ->
@@ -179,7 +207,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                                     Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp)) {
                                         Text("📁 $folderName", color = accent, fontWeight = FontWeight.Bold)
                                         if (parent.isNotBlank()) Text("$parent › ${folder.name}", color = Muted, fontSize = 11.sp)
-                                        Text("${entries.size} vidéo(s)", color = Muted, fontSize = 11.sp)
+                                        Text(str(R.string.hm_videos_count, entries.size), color = Muted, fontSize = 11.sp)
                                     }
                                 }
                                 items(entries, key = { it.key }) { entry ->
@@ -203,23 +231,30 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { chooseVideo = false }) { Text("Fermer") } },
+            confirmButton = { TextButton(onClick = { chooseVideo = false }) { Text(str(R.string.hm_close)) } },
         )
     }
 }
 
+/** Tuile colorée de l'accueil : une icône, un titre, un dégradé. */
 @Composable
-private fun HomeAction(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+private fun HomeTile(
+    icon: ImageVector,
+    title: String,
+    colors: List<Color>,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(colors))
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        Icon(icon, null, tint = accent, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.size(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(detail, color = Muted, fontSize = 13.sp)
-        }
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
+        Text(title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+             maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
