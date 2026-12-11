@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-11T07:20:58Z",
+    "titre": "Correction : l'app qui ne s'ouvrait plus",
+    "items": [
+      {
+        "texte": "Une optimisation de la compilation réutilisait le moteur Python d'un build à l'autre. Repris incomplet, il empêchait l'app de démarrer. L'optimisation est retirée et la compilation vérifie maintenant que le moteur est complet avant de fabriquer l'app.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T07:02:13Z",
     "titre": "Corrections",
     "items": [

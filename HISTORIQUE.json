@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-11T07:20:58Z",
+    "titre": "App qui ne s'ouvrait plus : cache du Python pour iPhone retiré",
+    "items": [
+      {
+        "texte": "Le cache actions/cache de ios/Support/Python.xcframework et de app_packages est supprimé : un framework restauré incomplet donne une app qui s'installe mais que dyld ne peut pas charger, donc qui ne s'ouvre pas. Une étape « Vérifier Python pour iPhone » contrôle désormais la tranche ios-arm64, la taille du binaire et la présence de yt_dlp avant de compiler.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "AppIconOption.repairIfNeeded() passe de didFinishLaunching à l'apparition de l'écran racine.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T07:02:13Z",
     "titre": "À propos corrigé, et garde-fou sur l'icône",
     "items": [
