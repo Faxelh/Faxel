@@ -1296,7 +1296,7 @@ private fun TrackChips(onAction: () -> Unit) {
         if (audio.size > 1) {
             items(audio.size) { i ->
                 val choice = audio[i]
-                Chip(choice.label, choice.selected) {
+                TrackChip(choice.label, choice.selected) {
                     VideoState.select(C.TRACK_TYPE_AUDIO, choice)
                     onAction()
                 }
@@ -1304,14 +1304,14 @@ private fun TrackChips(onAction: () -> Unit) {
         }
         if (subs.isNotEmpty()) {
             item {
-                Chip(stringResource(R.string.v_subs_off), !subsOn) {
+                TrackChip(stringResource(R.string.v_subs_off), !subsOn) {
                     VideoState.select(C.TRACK_TYPE_TEXT, null)
                     onAction()
                 }
             }
             items(subs.size) { i ->
                 val choice = subs[i]
-                Chip(stringResource(R.string.v_subs_with, choice.label), choice.selected) {
+                TrackChip(stringResource(R.string.v_subs_with, choice.label), choice.selected) {
                     VideoState.select(C.TRACK_TYPE_TEXT, choice)
                     onAction()
                 }
@@ -1321,7 +1321,7 @@ private fun TrackChips(onAction: () -> Unit) {
 }
 
 @Composable
-private fun Chip(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun TrackChip(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier.clip(RoundedCornerShape(50))
             .background(if (selected) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.10f))

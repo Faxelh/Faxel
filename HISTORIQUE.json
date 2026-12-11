@@ -1,5 +1,15 @@
 [
  {
+  "date": "2026-12-11T18:36:55Z",
+  "titre": "Correction : nom de composable en conflit",
+  "items": [
+   {
+    "texte": "Le composable Chip ajouté dans VideoScreen.kt portait le même nom que le Chip public de Components.kt, dans le même paquet : ambiguïté de résolution à chaque appel. Renommé TrackChip. Contrôle ajouté (collide_pkg) pour repérer un nom de fonction partagé entre deux fichiers d'un même paquet.",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
   "date": "2026-12-11T18:27:58Z",
   "titre": "Transcription Android : cause réelle, et lecteur façon plateforme",
   "items": [
