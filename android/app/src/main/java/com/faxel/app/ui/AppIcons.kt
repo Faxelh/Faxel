@@ -55,19 +55,19 @@ object AppIcons {
     val all = listOf(
         Option("Original", R.string.icon_original, R.drawable.ic_launcher_artwork),
         Option("Bleu", R.string.icon_bleu, R.drawable.ic_icone_bleu),
+        Option("Degrade", R.string.icon_degrade, R.drawable.ic_icone_degrade),
+        Option("Halo", R.string.icon_halo, R.drawable.ic_icone_halo),
+        Option("Contour", R.string.icon_contour, R.drawable.ic_icone_contour),
         Option("Cercle", R.string.icon_cercle, R.drawable.ic_icone_cercle),
         Option("Anneau", R.string.icon_anneau, R.drawable.ic_icone_anneau),
-        Option("Pellicule", R.string.icon_pellicule, R.drawable.ic_icone_pellicule),
-        Option("Clap", R.string.icon_clap, R.drawable.ic_icone_clap),
-        Option("Bobine", R.string.icon_bobine, R.drawable.ic_icone_bobine),
-        Option("Camera", R.string.icon_camera, R.drawable.ic_icone_camera),
-        Option("Ecran", R.string.icon_ecran, R.drawable.ic_icone_ecran),
-        Option("Direct", R.string.icon_direct, R.drawable.ic_icone_direct),
-        Option("Avance", R.string.icon_avance, R.drawable.ic_icone_avance),
-        Option("Telecharger", R.string.icon_telecharger, R.drawable.ic_icone_telecharger),
         Option("Neon", R.string.icon_neon, R.drawable.ic_icone_neon),
-        Option("Contour", R.string.icon_contour, R.drawable.ic_icone_contour),
+        Option("Pellicule", R.string.icon_pellicule, R.drawable.ic_icone_pellicule),
+        Option("Ondes", R.string.icon_ondes, R.drawable.ic_icone_ondes),
+        Option("Duo", R.string.icon_duo, R.drawable.ic_icone_duo),
         Option("Corail", R.string.icon_corail, R.drawable.ic_icone_corail),
+        Option("Rose", R.string.icon_rose, R.drawable.ic_icone_rose),
+        Option("Or", R.string.icon_or, R.drawable.ic_icone_or),
+        Option("Foret", R.string.icon_foret, R.drawable.ic_icone_foret),
         Option("Graphite", R.string.icon_graphite, R.drawable.ic_icone_graphite),
         Option("Clair", R.string.icon_clair, R.drawable.ic_icone_clair),
     )
@@ -175,6 +175,12 @@ fun AppIconDialog(onClose: () -> Unit) {
                         }
                     }
                 }
+                Text(
+                    stringResource(R.string.icon_hint),
+                    color = Muted,
+                    fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
             }
         },
     )

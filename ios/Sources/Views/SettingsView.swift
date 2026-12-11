@@ -222,6 +222,8 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text(L("Lecture"))
+                } footer: {
+                    Text(L("Les sous-titres .srt ou .vtt portant le même nom que la vidéo (ex. Film.mp4 et Film.srt) sont chargés automatiquement."))
                 }
 
                 Section {
@@ -251,6 +253,8 @@ struct SettingsView: View {
                     .foregroundColor(.primary)
                 } header: {
                     Text(L("Bibliothèque"))
+                } footer: {
+                    Text(L("« Importer depuis Fichiers » : choisissez un ou plusieurs fichiers, ou un dossier entier (avec ses sous-dossiers) à copier dans Cinevo. Avec 3uTools : Apps › Cinevo › Documents (partage de fichiers), puis glissez vos musiques et vidéos. Cinevo les affiche à la prochaine ouverture ou en tirant vers le bas."))
                 }
 
                 Section {
@@ -335,6 +339,8 @@ struct SettingsView: View {
                     .foregroundColor(.primary)
                 } header: {
                     Text(L("Navigateur"))
+                } footer: {
+                    Text(L("Connectez-vous à vos comptes dans le Navigateur : Cinevo réutilise ces connexions pour les contenus réservés aux abonnés."))
                 }
 
                 Section {
@@ -355,6 +361,8 @@ struct SettingsView: View {
                     .foregroundColor(.primary)
                 } header: {
                     Text(L("Confidentialité"))
+                } footer: {
+                    Text(L("Cinevo demandera Face ID à chaque ouverture. Le Coffre est toujours protégé, même si cette option est désactivée."))
                 }
 
                 Section {
@@ -378,6 +386,8 @@ struct SettingsView: View {
                     .foregroundColor(.primary)
                 } header: {
                     Text(L("Stockage"))
+                } footer: {
+                    Text(storage)
                 }
 
                 Section {
@@ -426,6 +436,8 @@ struct SettingsView: View {
                     } label: {
                         SettingsLabel(title: L("À propos"), icon: "info.circle.fill", color: .gray)
                     }
+                } footer: {
+                    Text(L("Cinevo télécharge uniquement les contenus publics, ou ceux auxquels vous avez légitimement accès. Respectez le droit d'auteur et les règles des plateformes."))
                 }
             }
             .dockClearance()
@@ -564,7 +576,7 @@ struct AboutView: View {
                         .foregroundColor(.secondary)
                     Text(L("Votre musique et vos vidéos, partout, hors ligne."))
                         .font(.system(size: 16))
-                    Text(L("par Faxel Kwadio"))
+                    Text(L("par Cinevo"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                 }
@@ -578,6 +590,12 @@ struct AboutView: View {
                 LabeledContent(L("JavaScript (YouTube)"), value: model.engineInfo["javascript"] == "1" ? "JavaScriptCore" : "—")
             } header: {
                 Text(L("Moteur de téléchargement"))
+            } footer: {
+                if let error = model.engineError {
+                    Text(error)
+                        .font(.system(size: 11, design: .monospaced))
+                        .textSelection(.enabled)
+                }
             }
             Section {
                 Text(L("Toutes les nouveautés et tous les correctifs, de la plus récente à la plus ancienne."))

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
@@ -196,10 +195,9 @@ fun FaxelRoot() {
                         )
                     }
                 }
-                // Tablette / paysage : rien sous la barre de navigation d'Android, et le contenu
-                // reste dans une colonne centrée de largeur lisible plutôt qu'étiré sur tout l'écran.
-                Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding(), contentAlignment = Alignment.TopCenter) {
-                    content(Modifier.fillMaxHeight().widthIn(max = 760.dp))
+                // Tablette / paysage : rien sous la barre de navigation d'Android.
+                Column(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) {
+                    content(Modifier.weight(1f).fillMaxWidth())
                 }
             }
         } else {

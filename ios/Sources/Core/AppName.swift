@@ -10,7 +10,7 @@ import UIKit
 /// une icône à ce nom : un petit profil « raccourci » qui ouvre l'app, installé depuis Réglages.
 enum AppName {
     private static let iconDataKey = "appName.homeIconData"
-    static var defaultName: String { Updater.displayName }
+    static var defaultName: String { Updater.appName }
     /// Adresse qui ouvre l'app (déclarée dans project.yml).
     static var urlScheme: String { Updater.appName == "Faxel" ? "faxel" : "faxelmusic" }
 
@@ -230,6 +230,8 @@ struct AppNameView: View {
                         save()
                     }
                 }
+            } footer: {
+                Text(saved ? L("Nom enregistré.") : L("Le nom est utilisé dans l'app."))
             }
 
             Section {
@@ -260,6 +262,9 @@ struct AppNameView: View {
                 .padding(.vertical, 4)
             } header: {
                 Text(L("Sur l'écran d'accueil"))
+            } footer: {
+                Text(failed ? L("Impossible d'ouvrir Safari. Réessayez.")
+                     : L("iOS ne permet pas de remplacer l'icône native. Choisissez une image puis créez un raccourci personnalisé sur l'écran d'accueil."))
             }
         }
         .navigationTitle(L("Nom de l'application"))

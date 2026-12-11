@@ -20,20 +20,6 @@ class StringPref(private val key: String, default: String) {
     }
 }
 
-class FloatPref(private val key: String, default: Float) {
-    private val state = mutableStateOf(default)
-    var value: Float
-        get() = state.value
-        set(v) {
-            state.value = v
-            Prefs.prefs.edit().putFloat(key, v).apply()
-        }
-
-    fun load(p: SharedPreferences) {
-        state.value = p.getFloat(key, state.value)
-    }
-}
-
 class BoolPref(private val key: String, default: Boolean) {
     private val state = mutableStateOf(default)
     var value: Boolean
@@ -75,8 +61,6 @@ object Prefs {
     /** Mise en forme soignée des sous-titres (deux lignes, typographie, minutage). */
     val subtitlePolish = BoolPref("subtitlePolish", true)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
-    /** Taille du titre de l'accueil, réglable comme sur iPhone. */
-    val homeTitleSize = FloatPref("homeTitleSize", 22f)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
@@ -98,7 +82,6 @@ object Prefs {
         }
         listOf(defaultMedia, defaultQuality, accent, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
-        homeTitleSize.load(prefs)
         listOf(askDownload, oneTapShare, autoSubtitles, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")

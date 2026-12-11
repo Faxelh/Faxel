@@ -10,33 +10,22 @@ struct AppIconOption: Identifiable {
     static let all: [AppIconOption] = [
         AppIconOption(id: "", name: "Original"),
         AppIconOption(id: "IconBleu", name: "Bleu"),
+        AppIconOption(id: "IconDegrade", name: "Dégradé"),
+        AppIconOption(id: "IconHalo", name: "Halo"),
+        AppIconOption(id: "IconContour", name: "Contour"),
         AppIconOption(id: "IconCercle", name: "Cercle"),
         AppIconOption(id: "IconAnneau", name: "Anneau"),
-        AppIconOption(id: "IconPellicule", name: "Pellicule"),
-        AppIconOption(id: "IconClap", name: "Clap"),
-        AppIconOption(id: "IconBobine", name: "Bobine"),
-        AppIconOption(id: "IconCamera", name: "Caméra"),
-        AppIconOption(id: "IconEcran", name: "Écran"),
-        AppIconOption(id: "IconDirect", name: "Direct"),
-        AppIconOption(id: "IconAvance", name: "Avance"),
-        AppIconOption(id: "IconTelecharger", name: "Téléchargement"),
         AppIconOption(id: "IconNeon", name: "Néon"),
-        AppIconOption(id: "IconContour", name: "Contour"),
+        AppIconOption(id: "IconPellicule", name: "Pellicule"),
+        AppIconOption(id: "IconOndes", name: "Ondes"),
+        AppIconOption(id: "IconDuo", name: "Duo"),
         AppIconOption(id: "IconCorail", name: "Corail"),
+        AppIconOption(id: "IconRose", name: "Rose"),
+        AppIconOption(id: "IconOr", name: "Or"),
+        AppIconOption(id: "IconForet", name: "Forêt"),
         AppIconOption(id: "IconGraphite", name: "Graphite"),
         AppIconOption(id: "IconClair", name: "Clair")
     ]
-}
-
-extension AppIconOption {
-    /// Après une mise à jour, l'icône choisie autrefois peut ne plus exister : iOS garde
-    /// son nom et l'app peut refuser de s'ouvrir. On revient alors à l'icône d'origine.
-    static func repairIfNeeded() {
-        guard UIApplication.shared.supportsAlternateIcons,
-              let current = UIApplication.shared.alternateIconName else { return }
-        guard !all.contains(where: { $0.id == current }) else { return }
-        UIApplication.shared.setAlternateIconName(nil) { _ in }
-    }
 }
 
 /// Réglages › Icône de l'application : grille d'icônes, comme SideStore.

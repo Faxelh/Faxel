@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -188,6 +187,7 @@ fun SettingsScreen() {
                     listOf("bars" to stringResource(R.string.visualizer_bars), "wave" to stringResource(R.string.visualizer_wave), "none" to stringResource(R.string.visualizer_none)),
                     Prefs.visualizerStyle.value,
                 ) { Prefs.visualizerStyle.value = it }
+                Text(stringResource(R.string.visualizer_permission_hint), color = Muted, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             }
             item { Toggle(stringResource(R.string.dim_player_background), "", Prefs.dimPlayerBackground.value) { Prefs.dimPlayerBackground.value = it } }
             item { Toggle(stringResource(R.string.auto_subtitles), stringResource(R.string.auto_subtitles_hint), Prefs.autoSubtitles.value) { Prefs.autoSubtitles.value = it } }
@@ -201,6 +201,7 @@ fun SettingsScreen() {
                     Text(stringResource(R.string.storage_folder), color = Color.White, fontSize = 16.sp)
                     Text(Engine.root?.absolutePath ?: "—", color = Muted, fontSize = 13.sp)
                     if (!full) {
+                        Text(stringResource(R.string.storage_private_hint), color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                         Text(
                             stringResource(R.string.storage_allow), color = accent, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.padding(top = 8.dp).clickable {
@@ -225,7 +226,6 @@ fun SettingsScreen() {
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(com.faxel.app.update.AppName.get(androidx.compose.ui.platform.LocalContext.current) + " " + com.faxel.app.update.Updater.currentVersion, color = Color.White, fontSize = 16.sp)
-                    Text(stringResource(R.string.by_author), color = Muted, fontSize = 13.sp)
                     Text("Python ${Engine.python} · yt-dlp ${Engine.ytdlp}", color = Muted, fontSize = 13.sp)
                     Text(
                         stringResource(R.string.js_engine) + " : " + stringResource(if (Engine.javascript) R.string.yes else R.string.no),
@@ -271,25 +271,6 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
             label = { Text(stringResource(R.string.profile_name)) },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
         )
-        // Taille du titre de l'accueil, comme sur iPhone.
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.home_title_size), color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                Text("${Prefs.homeTitleSize.value.toInt()}", color = Muted, fontSize = 15.sp)
-            }
-            Slider(
-                value = Prefs.homeTitleSize.value,
-                onValueChange = { Prefs.homeTitleSize.value = it },
-                valueRange = 18f..40f,
-                steps = 21,
-            )
-            if (Prefs.homeTitleSize.value != 22f) {
-                Text(
-                    stringResource(R.string.home_title_size_reset), color = accent, fontSize = 14.sp,
-                    modifier = Modifier.clickable { Prefs.homeTitleSize.value = 22f }.padding(vertical = 8.dp),
-                )
-            }
-        }
         if (photo.isNotBlank()) {
             Text(
                 stringResource(R.string.profile_remove_photo), color = Color(0xFFFF596C), fontSize = 14.sp,
@@ -318,7 +299,10 @@ private fun Row2(title: String, value: String, onClick: () -> Unit) {
 @Composable
 private fun Toggle(title: String, hint: String, value: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!value) }.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontSize = 16.sp)
+            if (hint.isNotBlank()) Text(hint, color = Muted, fontSize = 13.sp)
+        }
         Spacer(Modifier.width(8.dp))
         Switch(value, onChange)
     }

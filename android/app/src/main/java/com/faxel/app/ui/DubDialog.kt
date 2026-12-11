@@ -28,8 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.faxel.app.data.SubtitleTranslator
-import com.faxel.app.data.SpeechSubtitles
-import com.faxel.app.data.SubtitleFile
 import com.faxel.app.data.Subtitles
 import com.faxel.app.playback.VideoDubber
 import com.faxel.app.playback.VideoState
@@ -51,11 +49,6 @@ fun DubDialog(onClose: () -> Unit) {
     var sourceMenu by remember { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    // Sous-titres fabriqués à partir de la voix de la vidéo, sur ce téléphone.
-    var madeSubtitle by remember(current) { mutableStateOf<SubtitleFile?>(null) }
-    var transcribing by remember { mutableStateOf(0f) }
-    val canTranscribe = remember { SpeechSubtitles.available(context) }
-    val usable = madeSubtitle ?: subtitle
 
     AlertDialog(
         onDismissRequest = { if (!working) onClose() },
@@ -66,47 +59,13 @@ fun DubDialog(onClose: () -> Unit) {
                     Text("Le doublage est actif : la voix d'origine est coupée.", color = accent, fontSize = 13.sp)
                     OutlinedButton(onClick = { VideoDubber.stop() }) { Text("Arrêter le doublage") }
                 }
-                if (usable == null) {
-                    if (canTranscribe) {
-                        Text(
-                            "Aucun fichier de sous-titres pour cette vidéo. Cinevo peut écouter la voix et l'écrire " +
-                                "lui-même sur ce téléphone, puis la doubler. Comptez quelques minutes pour un film.",
-                            fontSize = 13.sp, color = Color(0xFFFFB84D),
-                        )
-                        OutlinedButton(
-                            enabled = !working,
-                            onClick = {
-                                working = true
-                                error = null
-                                transcribing = 0.01f
-                                scope.launch {
-                                    val made = withContext(Dispatchers.IO) {
-                                        current?.let { video ->
-                                            SpeechSubtitles.generate(context, video, sourceLanguage) { value ->
-                                                transcribing = value
-                                            }
-                                        }
-                                    }
-                                    working = false
-                                    transcribing = 0f
-                                    if (made == null) {
-                                        error = "La transcription n'a rien donné sur cette vidéo."
-                                    } else {
-                                        madeSubtitle = SubtitleFile(made, sourceLanguage, "Transcription", false)
-                                        VideoState.attachTranslatedSubtitle(made)
-                                    }
-                                }
-                            },
-                        ) { Text("Écrire les sous-titres depuis la voix") }
-                    } else {
-                        Text(
-                            "Aucun fichier de sous-titres trouvé, et ce téléphone n'a pas de reconnaissance vocale hors ligne. " +
-                                "Ajoutez un fichier .srt (même nom que la vidéo), puis relancez le doublage.",
-                            fontSize = 13.sp, color = Color(0xFFFFB84D),
-                        )
-                    }
-                }
-                if (usable != null) {
+                if (subtitle == null) {
+                    Text(
+                        "Aucun fichier de sous-titres trouvé pour cette vidéo. Sur Android, la voix n'est pas encore transcrite " +
+                            "toute seule : ajoutez un fichier .srt (même nom que la vidéo), puis relancez le doublage.",
+                        fontSize = 13.sp, color = Color(0xFFFFB84D),
+                    )
+                } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("Langue de la vidéo", fontSize = 13.sp)
                         Box {
@@ -131,19 +90,15 @@ fun DubDialog(onClose: () -> Unit) {
                 if (working) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp), color = accent, strokeWidth = 2.dp)
-                        Text(
-                            if (transcribing > 0f) "Écoute de la vidéo : ${(transcribing * 100).toInt()} %"
-                            else "Traduction en français…",
-                            fontSize = 12.sp,
-                        )
+                        Text("Traduction en français…", fontSize = 12.sp)
                     }
                 }
                 error?.let { Text(it, color = Color(0xFFFF7373), fontSize = 12.sp) }
             }
         },
         confirmButton = {
-            TextButton(enabled = !working && usable != null, onClick = {
-                val source = usable ?: return@TextButton
+            TextButton(enabled = !working && subtitle != null, onClick = {
+                val source = subtitle ?: return@TextButton
                 working = true
                 error = null
                 scope.launch {

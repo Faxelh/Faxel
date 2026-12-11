@@ -313,23 +313,4 @@
     <string name="intro_start_here">Intro starts here</string>
     <string name="intro_end_here">Intro ends here</string>
     <string name="intro_saved">Intro saved for this series</string>
-    <string name="v_find_line">Find a line</string>
-    <string name="v_find_line_hint">Word or line from the film</string>
-    <string name="v_find_no_subtitles">This video has no subtitle file. Create subtitles from the voice, then try again.</string>
-    <string name="icon_clap">Clapperboard</string>
-    <string name="icon_bobine">Reel</string>
-    <string name="icon_camera">Camera</string>
-    <string name="icon_ecran">Screen</string>
-    <string name="icon_direct">Live</string>
-    <string name="icon_avance">Fast forward</string>
-    <string name="icon_telecharger">Download</string>
-    <string name="by_author">by Faxel Kwadio</string>
-    <string name="intro_search">Find the intro automatically</string>
-    <string name="intro_searching">Looking for the intro…</string>
-    <string name="intro_found">Intro: %1$s → %2$s</string>
-    <string name="intro_forget">Forget</string>
-    <string name="intro_ok">Intro found: from %1$s to %2$s. The “Skip intro” button will appear during playback.</string>
-    <string name="intro_none">No shared intro found. You can mark it by hand during playback.</string>
-    <string name="home_title_size">Title size</string>
-    <string name="home_title_size_reset">Reset to the default size</string>
 </resources>

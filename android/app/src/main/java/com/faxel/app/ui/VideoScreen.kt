@@ -83,7 +83,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -131,7 +130,6 @@ import com.faxel.app.MainActivity
 import com.faxel.app.R
 import com.faxel.app.data.Prefs
 import com.faxel.app.data.SeriesStore
-import com.faxel.app.data.SubtitleFormat
 import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleTranslator
 import com.faxel.app.playback.VideoState
@@ -187,16 +185,6 @@ fun VideoScreen(onClose: () -> Unit) {
     // Aperçu de l'image pendant le défilement, et chapitres trouvés sur la vidéo.
     var preview by remember(player) { mutableStateOf<ImageBitmap?>(null) }
     var chaptersOpen by remember { mutableStateOf(false) }
-    var searchOpen by remember { mutableStateOf(false) }
-    // Répliques du fichier de sous-titres de la vidéo : sert à nommer les chapitres
-    // et à chercher une phrase dans le film.
-    val cues = remember(VideoState.current?.absolutePath) {
-        VideoState.current?.let { file ->
-            Subtitles.find(file).firstOrNull()?.file?.let { sub ->
-                runCatching { SubtitleFormat.parse(sub.readText(Charsets.UTF_8)) }.getOrDefault(emptyList())
-            }
-        } ?: emptyList()
-    }
     val scanScope = rememberCoroutineScope()
     // Série de la vidéo en cours, pour « Passer l'intro ».
     val seriesName = remember(VideoState.current?.absolutePath) {
@@ -225,53 +213,6 @@ fun VideoScreen(onClose: () -> Unit) {
         preview = bitmap?.asImageBitmap()
     }
 
-    if (searchOpen) {
-        var query by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { searchOpen = false },
-            confirmButton = { TextButton({ searchOpen = false }) { Text(stringResource(R.string.close)) } },
-            title = { Text(stringResource(R.string.v_find_line)) },
-            text = {
-                Column(Modifier.heightIn(max = 380.dp)) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        singleLine = true,
-                        label = {  },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    if (cues.isEmpty()) {
-                        Text(stringResource(R.string.v_find_no_subtitles), color = Muted, fontSize = 13.sp)
-                    } else {
-                        val needle = query.trim().lowercase()
-                        val found = if (needle.length < 2) emptyList() else {
-                            cues.filter { it.text.lowercase().contains(needle) }.take(60)
-                        }
-                        Column(Modifier.verticalScroll(rememberScrollState())) {
-                            found.forEach { cue ->
-                                Column(
-                                    Modifier.fillMaxWidth()
-                                        .clickable { VideoState.seekTo(cue.start); searchOpen = false }
-                                        .padding(vertical = 8.dp),
-                                ) {
-                                    Text(formatMs(cue.start), color = accent, fontSize = 12.sp)
-                                    Text(
-                                        cue.text.replace("\n", " "),
-                                        color = Color.White,
-                                        fontSize = 14.sp,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-        )
-    }
-
     if (chaptersOpen) {
         val path = VideoState.current?.absolutePath
         AlertDialog(
@@ -297,26 +238,13 @@ fun VideoScreen(onClose: () -> Unit) {
                         Text(stringResource(R.string.v_chapters_none), color = Muted)
                     }
                     SceneScan.chapters.forEachIndexed { number, at ->
-                        Column(
-                            Modifier.fillMaxWidth()
+                        Text(
+                            stringResource(R.string.v_chapter_line, number + 1, formatMs(at)),
+                            color = Color.White,
+                            modifier = Modifier.fillMaxWidth()
                                 .clickable { VideoState.seekTo(at); chaptersOpen = false }
                                 .padding(vertical = 10.dp),
-                        ) {
-                            Text(
-                                stringResource(R.string.v_chapter_line, number + 1, formatMs(at)),
-                                color = Color.White,
-                            )
-                            // Première réplique de la scène : un titre qui dit de quoi il s'agit.
-                            cues.firstOrNull { it.start >= at - 500 && it.start < at + 45_000 }?.let { cue ->
-                                Text(
-                                    cue.text.replace("\n", " ").trim('-', '–', ' '),
-                                    color = Muted,
-                                    fontSize = 13.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
+                        )
                     }
                 }
             },
@@ -700,7 +628,6 @@ fun VideoScreen(onClose: () -> Unit) {
                                 Prefs.setVideoNight(it)
                             },
                             onChapters = { chaptersOpen = true },
-                            onFindLine = { searchOpen = true },
                             seriesIntro = seriesName != null,
                             introStarted = introStart >= 0,
                             onIntroStart = { introStart = VideoState.player?.currentPosition ?: 0L },
@@ -1164,7 +1091,6 @@ private fun MoreMenu(
     night: Float,
     onNight: (Float) -> Unit,
     onChapters: () -> Unit,
-    onFindLine: () -> Unit,
     seriesIntro: Boolean,
     introStarted: Boolean,
     onIntroStart: () -> Unit,
@@ -1255,7 +1181,6 @@ private fun MoreMenu(
                 }
                 HorizontalDivider()
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_chapters) + "…") }, onClick = { onClose(); onChapters() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.v_find_line) + "…") }, onClick = { onClose(); onFindLine() })
                 if (seriesIntro) {
                     DropdownMenuItem(
                         text = { Text(stringResource(if (introStarted) R.string.intro_end_here else R.string.intro_start_here)) },

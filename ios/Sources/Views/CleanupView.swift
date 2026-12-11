@@ -88,6 +88,8 @@ struct CleanupView: View {
                         }
                     } header: {
                         Text(L("Fichiers en double"))
+                    } footer: {
+                        Text(L("La plus ancienne copie est gardée ; seules les copies en trop sont proposées."))
                     }
                 }
                 if !broken.isEmpty {
@@ -104,6 +106,8 @@ struct CleanupView: View {
                         }
                     } header: {
                         Text(L("Gros fichiers jamais ouverts"))
+                    } footer: {
+                        Text(L("Plus de 200 Mo et jamais lus dans Cinevo. À vous de voir."))
                     }
                 }
             }

@@ -167,6 +167,8 @@ struct WhatsNewView: View {
                     } label: {
                         Label(L("Historique des nouveautés"), systemImage: "clock.arrow.circlepath")
                     }
+                } footer: {
+                    Text(L("Nom actuel : {name}", ["name": AppName.current]))
                 }
             }
             .toolbar {

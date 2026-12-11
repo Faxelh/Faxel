@@ -89,6 +89,8 @@ struct HomeShortcutsEditor: View {
                 }
             } header: {
                 Text(L("Affichés"))
+            } footer: {
+                Text(L("Glisse les poignées pour changer l'ordre. Les raccourcis apparaissent sous le titre de l'accueil."))
             }
             if !hidden.isEmpty {
                 Section(L("Disponibles")) {

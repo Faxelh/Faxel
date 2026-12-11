@@ -638,6 +638,7 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                 Text(stringResource(R.string.wm_title), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             }
             Column(Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.wm_hint), color = Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(12.dp))
 
                 val shown = if (showOriginal) frame else (preview ?: frame)
@@ -891,6 +892,7 @@ fun WatermarkScreen(file: File, onClose: () -> Unit) {
                     Chip(stringResource(R.string.wm_pixels), mode == WmMode.PIXELS) { mode = WmMode.PIXELS }
                 }
                 Spacer(Modifier.height(6.dp))
+                Text(stringResource(R.string.wm_erase_hint), color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.wm_strength), color = Color.White, fontWeight = FontWeight.SemiBold)
                 Slider(strength, { strength = it })

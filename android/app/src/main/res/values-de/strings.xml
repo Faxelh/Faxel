@@ -313,23 +313,4 @@
     <string name="intro_start_here">Intro beginnt hier</string>
     <string name="intro_end_here">Intro endet hier</string>
     <string name="intro_saved">Intro für diese Serie gespeichert</string>
-    <string name="v_find_line">Satz suchen</string>
-    <string name="v_find_line_hint">Wort oder Satz aus dem Film</string>
-    <string name="v_find_no_subtitles">Dieses Video hat keine Untertiteldatei. Erzeuge sie aus der Stimme und versuche es erneut.</string>
-    <string name="icon_clap">Filmklappe</string>
-    <string name="icon_bobine">Filmrolle</string>
-    <string name="icon_camera">Kamera</string>
-    <string name="icon_ecran">Bildschirm</string>
-    <string name="icon_direct">Live</string>
-    <string name="icon_avance">Vorlauf</string>
-    <string name="icon_telecharger">Download</string>
-    <string name="by_author">von Faxel Kwadio</string>
-    <string name="intro_search">Intro automatisch finden</string>
-    <string name="intro_searching">Intro wird gesucht…</string>
-    <string name="intro_found">Intro: %1$s → %2$s</string>
-    <string name="intro_forget">Verwerfen</string>
-    <string name="intro_ok">Intro gefunden: von %1$s bis %2$s. Die Schaltfläche „Intro überspringen“ erscheint bei der Wiedergabe.</string>
-    <string name="intro_none">Kein gemeinsames Intro gefunden. Sie können es während der Wiedergabe selbst markieren.</string>
-    <string name="home_title_size">Titelgröße</string>
-    <string name="home_title_size_reset">Standardgröße wiederherstellen</string>
 </resources>
