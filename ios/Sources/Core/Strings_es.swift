@@ -990,4 +990,5 @@ let ES: [String: String] = [
     "Spectre": "Espectro",
     "Micro": "Micro",
     "Double croche": "Semicorchea",
+    "par Faxel Kwadio": "por Faxel Kwadio",
 ]

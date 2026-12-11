@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-11T07:02:13Z",
+    "titre": "Corrections",
+    "items": [
+      {
+        "texte": "L'écran À propos affichait « Faxel par Cinevo » : c'est maintenant « Cinevo » et « par Faxel Kwadio »."
+      },
+      {
+        "texte": "Si une icône choisie dans une version précédente n'existe plus, l'app revient à l'icône d'origine au lieu de refuser de s'ouvrir.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T05:38:36Z",
     "titre": "Des icônes vraiment différentes",
     "items": [

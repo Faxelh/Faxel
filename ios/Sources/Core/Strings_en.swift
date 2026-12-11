@@ -991,4 +991,5 @@ let EN: [String: String] = [
     "Spectre": "Spectrum",
     "Micro": "Mic",
     "Double croche": "Sixteenth note",
+    "par Faxel Kwadio": "by Faxel Kwadio",
 ]

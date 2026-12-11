@@ -323,4 +323,5 @@
     <string name="icon_direct">Live</string>
     <string name="icon_avance">Vorlauf</string>
     <string name="icon_telecharger">Download</string>
+    <string name="by_author">von Faxel Kwadio</string>
 </resources>

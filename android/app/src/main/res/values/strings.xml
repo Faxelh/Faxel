@@ -325,4 +325,5 @@
     <string name="icon_direct">Direct</string>
     <string name="icon_avance">Avance</string>
     <string name="icon_telecharger">Téléchargement</string>
+    <string name="by_author">par Faxel Kwadio</string>
 </resources>

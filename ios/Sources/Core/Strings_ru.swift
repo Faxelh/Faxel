@@ -991,4 +991,5 @@ let RU: [String: String] = [
     "Spectre": "Спектр",
     "Micro": "Микрофон",
     "Double croche": "Шестнадцатая",
+    "par Faxel Kwadio": "от Faxel Kwadio",
 ]

@@ -10,7 +10,7 @@ import UIKit
 /// une icône à ce nom : un petit profil « raccourci » qui ouvre l'app, installé depuis Réglages.
 enum AppName {
     private static let iconDataKey = "appName.homeIconData"
-    static var defaultName: String { Updater.appName }
+    static var defaultName: String { Updater.displayName }
     /// Adresse qui ouvre l'app (déclarée dans project.yml).
     static var urlScheme: String { Updater.appName == "Faxel" ? "faxel" : "faxelmusic" }
 

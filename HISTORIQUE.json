@@ -1,5 +1,18 @@
 [
   {
+    "date": "2026-12-11T07:02:13Z",
+    "titre": "À propos corrigé, et garde-fou sur l'icône",
+    "items": [
+      {
+        "texte": "Updater.displayName = « Cinevo » (le nom de fichier de l'IPA reste « Faxel ») ; l'écran À propos affiche « Cinevo » et « par Faxel Kwadio », iOS et Android."
+      },
+      {
+        "texte": "AppIconOption.repairIfNeeded() au lancement : une icône choisie dans une version précédente et absente de celle-ci est remise à l'icône d'origine (iOS garde son nom et peut empêcher l'app de s'ouvrir).",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T05:38:36Z",
     "titre": "Icônes : un dessin par icône",
     "items": [

@@ -576,7 +576,7 @@ struct AboutView: View {
                         .foregroundColor(.secondary)
                     Text(L("Votre musique et vos vidéos, partout, hors ligne."))
                         .font(.system(size: 16))
-                    Text(L("par Cinevo"))
+                    Text(L("par Faxel Kwadio"))
                         .font(.system(size: 14))
                         .foregroundColor(.secondary)
                 }
