@@ -330,4 +330,6 @@
     <string name="intro_forget">Verwerfen</string>
     <string name="intro_ok">Intro gefunden: von %1$s bis %2$s. Die Schaltfläche „Intro überspringen“ erscheint bei der Wiedergabe.</string>
     <string name="intro_none">Kein gemeinsames Intro gefunden. Sie können es während der Wiedergabe selbst markieren.</string>
+    <string name="home_title_size">Titelgröße</string>
+    <string name="home_title_size_reset">Standardgröße wiederherstellen</string>
 </resources>

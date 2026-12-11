@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.text.SimpleDateFormat
@@ -123,8 +124,19 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                     }
                     val greeting = stringResource(greetingRes)
                     val displayName = Prefs.profileName.value.trim().ifBlank { "Faxel" }
-                    Text("$greeting\n$displayName", color = androidx.compose.ui.graphics.Color.White,
-                        fontSize = 34.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
+                    // Taille réglable (Réglages), et jamais de mot coupé : le titre se réduit
+                    // tout seul quand le prénom est long ou l'écran étroit.
+                    val size = Prefs.homeTitleSize.value
+                    val fitted = if (displayName.length > 12) size * 0.8f else size
+                    Text(
+                        "$greeting $displayName",
+                        color = androidx.compose.ui.graphics.Color.White,
+                        fontSize = fitted.sp,
+                        lineHeight = (fitted * 1.15f).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 IconButton(onClick = onSearch, modifier = Modifier.size(58.dp).clip(CircleShape).background(Surface2)) {
                     Icon(Icons.Rounded.Search, stringResource(R.string.search_title), tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(28.dp))
@@ -137,18 +149,14 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
                 }
             }
         }
-        item { HomeAction(Icons.Rounded.Download, stringResource(R.string.tab_download), stringResource(R.string.home_download_hint)) { onNavigate(Tab.Download) } }
-        item { HomeAction(Icons.Rounded.VideoLibrary, stringResource(R.string.tab_library), stringResource(R.string.home_library_hint)) { onNavigate(Tab.Library) } }
-        item { HomeAction(Icons.Rounded.Language, stringResource(R.string.tab_browser), stringResource(R.string.home_browser_hint)) { onNavigate(Tab.Browser) } }
-        item { HomeAction(Icons.Rounded.Settings, stringResource(R.string.tab_settings), stringResource(R.string.home_settings_hint)) { onNavigate(Tab.Settings) } }
-        item { HomeAction(Icons.Rounded.AutoFixHigh, stringResource(R.string.home_compress), stringResource(R.string.home_compress_hint), onCompression) }
+        item { HomeAction(Icons.Rounded.Download, stringResource(R.string.tab_download)) { onNavigate(Tab.Download) } }
+        item { HomeAction(Icons.Rounded.VideoLibrary, stringResource(R.string.tab_library)) { onNavigate(Tab.Library) } }
+        item { HomeAction(Icons.Rounded.Language, stringResource(R.string.tab_browser)) { onNavigate(Tab.Browser) } }
+        item { HomeAction(Icons.Rounded.Settings, stringResource(R.string.tab_settings)) { onNavigate(Tab.Settings) } }
+        item { HomeAction(Icons.Rounded.AutoFixHigh, stringResource(R.string.home_compress), onCompression) }
         if (heavyVideos.isNotEmpty()) {
             item {
-                HomeAction(
-                    Icons.Rounded.Storage, "Libérer de l'espace",
-                    "${heavyVideos.size} vidéo(s) de plus de 150 Mo · ${formatSize(heavyVideos.sumOf { it.filesize ?: 0.0 })}",
-                    onCompression,
-                )
+                HomeAction(Icons.Rounded.Storage, "Libérer de l'espace", onCompression)
             }
         }
     }
@@ -209,7 +217,7 @@ fun HomeScreen(onNavigate: (Tab) -> Unit, onSearch: () -> Unit, onCompression: (
 }
 
 @Composable
-private fun HomeAction(icon: ImageVector, title: String, detail: String, onClick: () -> Unit) {
+private fun HomeAction(icon: ImageVector, title: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 18.dp),
@@ -217,9 +225,7 @@ private fun HomeAction(icon: ImageVector, title: String, detail: String, onClick
     ) {
         Icon(icon, null, tint = accent, modifier = Modifier.size(28.dp))
         Spacer(Modifier.size(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            Text(detail, color = Muted, fontSize = 13.sp)
-        }
+        Text(title, color = androidx.compose.ui.graphics.Color.White, fontSize = 17.sp,
+             fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
     }
 }

@@ -237,7 +237,7 @@ fun VideoScreen(onClose: () -> Unit) {
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        label = { Text(stringResource(R.string.v_find_line_hint)) },
+                        label = {  },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(8.dp))

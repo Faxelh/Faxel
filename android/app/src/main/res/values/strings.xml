@@ -332,4 +332,6 @@
     <string name="intro_forget">Oublier</string>
     <string name="intro_ok">Intro trouvée : de %1$s à %2$s. Le bouton « Passer l'intro » apparaîtra pendant la lecture.</string>
     <string name="intro_none">Aucune intro commune trouvée. Vous pouvez la marquer à la main pendant la lecture.</string>
+    <string name="home_title_size">Taille du titre</string>
+    <string name="home_title_size_reset">Rétablir la taille par défaut</string>
 </resources>

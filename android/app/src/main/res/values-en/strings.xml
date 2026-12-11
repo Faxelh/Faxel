@@ -330,4 +330,6 @@
     <string name="intro_forget">Forget</string>
     <string name="intro_ok">Intro found: from %1$s to %2$s. The “Skip intro” button will appear during playback.</string>
     <string name="intro_none">No shared intro found. You can mark it by hand during playback.</string>
+    <string name="home_title_size">Title size</string>
+    <string name="home_title_size_reset">Reset to the default size</string>
 </resources>

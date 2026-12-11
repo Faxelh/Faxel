@@ -1,5 +1,53 @@
 [
  {
+  "date": "2026-12-11T16:33:25Z",
+  "titre": "Interface épurée, titre réglable et mise en page tablette",
+  "items": [
+   {
+    "texte": "HomeScreen : les petits textes sous chaque entrée sont retirés, le titre ne force plus de retour à la ligne (une seule chaîne, maxLines 2, ellipsis) et suit Prefs.homeTitleSize, réduit de 20 % quand le prénom dépasse 12 caractères.",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Prefs.FloatPref ajouté ; homeTitleSize (défaut 26) avec curseur 18–40 dans les Réglages, comme le réglage iOS homeTitleSize.",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Root : en mode large (≥ 600 dp), le contenu est centré dans une colonne de 760 dp maximum au lieu d'être étiré sur toute la largeur de la tablette.",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Toggle des Réglages : le paramètre hint n'est plus affiché. Textes d'explication retirés (ask_download, auto_subtitles, browser_cookies, one_tap_share, storage_private, subtitle_polish, visualizer_permission, wm, wm_erase, icon, v_find_line).",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Les 29 blocs « footer » des Section SwiftUI (petits textes d'explication) sont supprimés de tous les écrans.",
+    "plateforme": "ios"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T16:22:22Z",
+  "titre": "Sous-titres : lecture du son réparée, résultat vide expliqué",
+  "items": [
+   {
+    "texte": "AudioPrep.speechClip lisait le son en Float 32 avec alwaysCopiesSampleData = false : sur beaucoup de fichiers AVAssetReader ne fournit pas ce format de façon fiable, l'extrait restait vide et tous les segments échouaient (long traitement, zéro ligne). Retour au PCM 16 bits avec copie garantie, conversion en Float faite ensuite pour les filtres.",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "AudioPrep.fallbackClip : ancien chemin AVAssetExportSession (.m4a, attente par sémaphore, 60 s max) utilisé quand la lecture directe échoue, pour la génération comme pour la détection de langue. Le nom du fichier suit le format écrit (.wav ou .m4a).",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "Failure.tooQuiet : si la moitié des segments au moins ont été écartés comme sans parole, le message le dit et renvoie vers la transcription en ligne. Messages de noSpeech et audioExtraction rendus actionnables.",
+    "plateforme": "ios"
+   },
+   {
+    "texte": "La carte du son (AudioSilence.levels) n'est plus relevée au-delà de 45 min de vidéo : elle coûtait une passe de décodage complète avant la première ligne. Découpage régulier dans ce cas.",
+    "plateforme": "ios"
+   }
+  ]
+ },
+ {
   "date": "2026-12-11T16:17:35Z",
   "titre": "Détection automatique du générique des séries",
   "items": [

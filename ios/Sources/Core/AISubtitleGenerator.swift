@@ -76,16 +76,21 @@ enum AISubtitleGenerator {
         case permissionDenied
         case audioExtraction
         case noSpeech
+        case tooQuiet
 
         var errorDescription: String? {
             switch self {
             case .unsupportedLanguage: return "Le modèle de reconnaissance hors ligne n'est pas disponible pour cette langue sur cet iPhone."
             case .permissionDenied: return "Autorisez la reconnaissance vocale de Cinevo dans Réglages pour générer les sous-titres."
-            case .audioExtraction: return "Cinevo n'a pas pu extraire le son de cette vidéo."
-            case .noSpeech: return "Aucune parole n'a été reconnue dans cette vidéo."
+            case .audioExtraction: return "Cinevo n'a pas pu lire le son de cette vidéo. Essayez une autre piste audio dans le lecteur."
+            case .noSpeech: return "Aucune parole n'a été reconnue. Vérifiez la langue choisie, et essayez « Transcription plus précise (Internet) » dans les réglages."
+            case .tooQuiet: return "Le son de cette vidéo a été pris pour de la musique ou du silence. Essayez « Transcription plus précise (Internet) » dans les réglages."
             }
         }
     }
+
+    /// Segments écartés parce qu'ils semblaient sans parole : sert à expliquer un résultat vide.
+    private static var skippedSilent = 0
 
     /// Une seule génération à la fois (un second appui ne doit pas écraser la première).
     private static var running = false
@@ -96,6 +101,7 @@ enum AISubtitleGenerator {
                          progress: ((Int, Int) -> Void)? = nil,
                          completion: @escaping (Result<URL, Error>) -> Void) {
         currentLanguage = localeIdentifier
+        skippedSilent = 0
         recent = []
         titleWords = videoURL.deletingPathExtension().lastPathComponent
             .replacingOccurrences(of: "_", with: " ")
@@ -154,7 +160,9 @@ enum AISubtitleGenerator {
                 }
                 // Carte du son : on coupe les segments dans les silences, jamais au milieu
                 // d'un mot, et on saute les passages sans parole.
-                levels = AudioSilence.levels(of: asset)
+                // Au-delà de 45 minutes, relever la carte du son coûterait une longue attente
+                // avant la première ligne : on garde alors le découpage régulier.
+                levels = duration <= 2_700 ? AudioSilence.levels(of: asset) : []
                 silenceThreshold = AudioSilence.threshold(levels)
                 starts = boundaries(duration: duration)
                 let count = starts.count
@@ -204,7 +212,11 @@ enum AISubtitleGenerator {
             if parts.isEmpty {
                 // « Aucune parole détectée » (code 1110 de Speech) : message clair plutôt que l'erreur système.
                 let code = (lastError as NSError?)?.code
-                finish(.failure(lastError == nil || code == 1110 ? Failure.noSpeech : lastError!))
+                if skippedSilent >= max(2, count / 2) {
+                    finish(.failure(Failure.tooQuiet))
+                } else {
+                    finish(.failure(lastError == nil || code == 1110 ? Failure.noSpeech : lastError!))
+                }
             } else {
                 // Terminé : on efface la reprise, le fichier de sous-titres suffit.
                 forget(source)
@@ -248,16 +260,23 @@ enum AISubtitleGenerator {
         }
         // Passage sans parole (musique seule, silence) : inutile de l'extraire et de le transcrire.
         if AudioSilence.isSilent(from: start, length: length, levels: levels, threshold: silenceThreshold) {
+            skippedSilent += 1
             next([], nil)
             return
         }
         // Le son est ramené en 16 kHz mono, débarrassé des graves de la musique et du souffle,
         // puis remonté au bon niveau : la reconnaissance comprend bien mieux.
-        let output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-audio-\(UUID().uuidString).wav")
-        guard AudioPrep.speechClip(from: asset, start: start, length: length, to: output) else {
+        var output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-audio-\(UUID().uuidString).wav")
+        if !AudioPrep.speechClip(from: asset, start: start, length: length, to: output) {
+            // Ce fichier résiste à la lecture directe : on repasse par l'extraction classique.
             try? FileManager.default.removeItem(at: output)
-            retryOrSkip(Failure.audioExtraction)
-            return
+            let backup = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-audio-\(UUID().uuidString).m4a")
+            guard AudioPrep.fallbackClip(from: asset, start: start, length: length, to: backup) else {
+                try? FileManager.default.removeItem(at: backup)
+                retryOrSkip(Failure.audioExtraction)
+                return
+            }
+            output = backup
         }
         transcribe(output, offset: start, recognizer: recognizer) { segmentParts, error in
             try? FileManager.default.removeItem(at: output)
@@ -497,15 +516,22 @@ enum AISubtitleGenerator {
                 // Un extrait pris au tiers de la vidéo : le générique du début est souvent muet.
                 let start = min(max(0, duration / 3), max(0, duration - 25))
                 let length = min(25, duration - start)
-                let output = FileManager.default.temporaryDirectory
+                var output = FileManager.default.temporaryDirectory
                     .appendingPathComponent("faxel-lang-\(UUID().uuidString).wav")
-                guard AudioPrep.speechClip(from: asset, start: start, length: length, to: output) else {
+                if !AudioPrep.speechClip(from: asset, start: start, length: length, to: output) {
                     try? FileManager.default.removeItem(at: output)
-                    DispatchQueue.main.async { completion(nil) }
-                    return
+                    let backup = FileManager.default.temporaryDirectory
+                        .appendingPathComponent("faxel-lang-\(UUID().uuidString).m4a")
+                    guard AudioPrep.fallbackClip(from: asset, start: start, length: length, to: backup) else {
+                        try? FileManager.default.removeItem(at: backup)
+                        DispatchQueue.main.async { completion(nil) }
+                        return
+                    }
+                    output = backup
                 }
-                score(output, candidates: candidates, index: 0, best: nil, bestScore: 0) { winner in
-                    try? FileManager.default.removeItem(at: output)
+                let clip = output
+                score(clip, candidates: candidates, index: 0, best: nil, bestScore: 0) { winner in
+                    try? FileManager.default.removeItem(at: clip)
                     DispatchQueue.main.async { completion(winner) }
                 }
             }

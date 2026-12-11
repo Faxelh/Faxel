@@ -710,8 +710,6 @@ struct VideoPlayerView: View {
                             Label(L("Refaire la recherche"), systemImage: "arrow.clockwise")
                         }
                     }
-                } footer: {
-                    Text(L("Cinevo repère les changements de scène dans la vidéo et en fait des chapitres. Tout est calculé sur l'iPhone."))
                 }
                 if !scenes.chapters.isEmpty {
                     Section(L("Chapitres")) {
@@ -778,8 +776,6 @@ struct VideoPlayerView: View {
                         .buttonStyle(.borderedProminent)
                         .disabled(path.isEmpty)
                     }
-                } footer: {
-                    Text(L("Le repère est posé à l'endroit où vous en êtes : {time}.", ["time": Fmt.clock(video.currentTime)]))
                 }
                 if list.isEmpty {
                     Text(L("Aucun repère dans cette vidéo."))
@@ -827,12 +823,6 @@ struct VideoPlayerView: View {
                 Section {
                     TextField(L("Une phrase ou quelques mots…"), text: $searchText)
                         .autocorrectionDisabled(true)
-                } footer: {
-                    if video.currentCues.isEmpty {
-                        Text(L("Cette vidéo n'a pas de sous-titres chargés. Activez-les ou générez-les, puis revenez ici."))
-                    } else {
-                        Text(L("Recherche dans les {count} lignes de sous-titres de cette vidéo.", ["count": "\(video.currentCues.count)"]))
-                    }
                 }
                 if !found.isEmpty {
                     Section(L("{count} passage(s) trouvé(s)", ["count": "\(found.count)"])) {
@@ -1156,8 +1146,6 @@ struct VideoPlayerView: View {
                 }
                 Section {
                     Toggle(L("Afficher automatiquement"), isOn: $autoSubtitles)
-                } footer: {
-                    Text(L("Dès qu'une vidéo a des sous-titres (fichier à côté ou intégrés), Cinevo les active, dans la langue de l'app si possible."))
                 }
                 Section {
                     Button {
@@ -1176,8 +1164,6 @@ struct VideoPlayerView: View {
                         }
                     } header: {
                         Text(L("Deuxième langue (sous-titres bilingues)"))
-                    } footer: {
-                        Text(L("Les deux langues s'affichent l'une sous l'autre : pratique pour apprendre, ou pour vérifier une traduction."))
                     }
                 }
                 Section {
@@ -1192,8 +1178,6 @@ struct VideoPlayerView: View {
                     }
                 } header: {
                     Text(L("Mode nuit"))
-                } footer: {
-                    Text(L("Va plus loin que la luminosité minimale de l'iPhone, pour regarder dans le noir sans être ébloui."))
                 }
                 Section(L("Apparence")) {
                     Picker(L("Taille du texte"), selection: $subtitleSize) {
@@ -1269,9 +1253,6 @@ struct VideoPlayerView: View {
                     }
                 } header: {
                     Text(L("1. Transcrire la voix"))
-                } footer: {
-                    Text(L("La voix est transcrite en texte directement sur cet iPhone, sans envoyer la vidéo sur Internet."))
-                    Text(L("« Transcription plus précise » envoie le son à Apple pour le faire reconnaître : le texte est nettement meilleur et ponctué, mais le passage sort de l'iPhone."))
                 }
                 Section {
                     Picker(L("Traduire en"), selection: $subtitleTargetLanguage) {
@@ -1303,8 +1284,6 @@ struct VideoPlayerView: View {
                     }
                 } header: {
                     Text(L("2. Traduire (facultatif)"))
-                } footer: {
-                    Text(L("Le texte est traduit, la voix d'origine reste inchangée. Les sous-titres créés sont ajoutés à la vidéo et affichés tout de suite."))
                 }
                 Section {
                     Button {
@@ -1467,8 +1446,6 @@ struct VideoPlayerView: View {
                         video.setSleep(minutes: minutes)
                     }
                 }
-            } footer: {
-                Text(L("La lecture se met en pause à l'heure choisie."))
             }
         }
         .navigationTitle(L("Minuterie"))
@@ -1483,8 +1460,6 @@ struct VideoPlayerView: View {
                         video.selectAudio(option)
                     }
                 }
-            } footer: {
-                Text(L("Cinevo choisit la piste d'origine du fichier. Tu peux en changer ici."))
             }
         }
         .navigationTitle(L("Piste audio"))
@@ -1502,8 +1477,6 @@ struct VideoPlayerView: View {
                     get: { rotationLocked },
                     set: { _ in toggleRotationLock() }
                 ))
-            } footer: {
-                Text(L("Remplir l'écran recadre l'image pour supprimer les bandes noires."))
             }
             Section {
                 Button {
@@ -1525,8 +1498,6 @@ struct VideoPlayerView: View {
             Section {
                 Toggle(L("Répéter cette vidéo"), isOn: $video.repeatOne)
                 Toggle(L("Vidéo suivante automatique"), isOn: $autoNextVideo)
-            } footer: {
-                Text(L("À la fin d'une vidéo, la suivante de la liste démarre après un court compte à rebours."))
             }
         }
         .navigationTitle(L("Lecture"))

@@ -17,15 +17,16 @@ enum AudioPrep {
                                        duration: CMTime(seconds: length, preferredTimescale: 600))
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
-            AVLinearPCMBitDepthKey: 32,
+            AVLinearPCMBitDepthKey: 16,
             AVLinearPCMIsBigEndianKey: false,
-            AVLinearPCMIsFloatKey: true,
+            AVLinearPCMIsFloatKey: false,
             AVLinearPCMIsNonInterleaved: false,
             AVSampleRateKey: rate,
             AVNumberOfChannelsKey: 1,
         ]
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: settings)
-        output.alwaysCopiesSampleData = false
+        // Copie garantie : sans elle, certains fichiers renvoient un bloc non contigu et illisible.
+        output.alwaysCopiesSampleData = true
         guard reader.canAdd(output) else { return false }
         reader.add(output)
         guard reader.startReading() else { return false }
@@ -35,18 +36,34 @@ enum AudioPrep {
         while reader.status == .reading, let buffer = output.copyNextSampleBuffer() {
             guard let block = CMSampleBufferGetDataBuffer(buffer) else { continue }
             let bytes = CMBlockBufferGetDataLength(block)
-            var chunk = [Float](repeating: 0, count: bytes / 4)
-            _ = chunk.withUnsafeMutableBytes { raw -> Int32 in
-                guard let base = raw.baseAddress else { return 0 }
+            guard bytes >= 2 else { continue }
+            var chunk = [Int16](repeating: 0, count: bytes / 2)
+            let copied = chunk.withUnsafeMutableBytes { raw -> Int32 in
+                guard let base = raw.baseAddress else { return -1 }
                 return CMBlockBufferCopyDataBytes(block, atOffset: 0, dataLength: bytes, destination: base)
             }
-            samples.append(contentsOf: chunk)
+            guard copied == noErr else { continue }
+            samples.append(contentsOf: chunk.map { Float($0) / 32_768.0 })
         }
         if reader.status == .reading { reader.cancelReading() }
         guard samples.count > Int(rate / 4) else { return false }
 
         clean(&samples)
         return writeWav(samples, to: url)
+    }
+
+    /// Extrait de secours, sans nettoyage : l'ancien chemin, au cas où la lecture directe
+    /// du son échoue sur un fichier particulier. Mieux vaut une transcription moyenne que rien.
+    static func fallbackClip(from asset: AVAsset, start: Double, length: Double, to url: URL) -> Bool {
+        guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else { return false }
+        export.outputURL = url
+        export.outputFileType = .m4a
+        export.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
+                                       duration: CMTime(seconds: length, preferredTimescale: 600))
+        let wait = DispatchSemaphore(value: 0)
+        export.exportAsynchronously { wait.signal() }
+        _ = wait.wait(timeout: .now() + 60)
+        return export.status == .completed
     }
 
     /// Passe-haut 120 Hz (coupe les basses de la musique), passe-bas 6 kHz (coupe le souffle),

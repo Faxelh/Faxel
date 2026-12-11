@@ -330,4 +330,6 @@
     <string name="intro_forget">Забыть</string>
     <string name="intro_ok">Вступление найдено: с %1$s до %2$s. Кнопка «Пропустить вступление» появится при воспроизведении.</string>
     <string name="intro_none">Общее вступление не найдено. Его можно отметить вручную при воспроизведении.</string>
+    <string name="home_title_size">Размер заголовка</string>
+    <string name="home_title_size_reset">Вернуть размер по умолчанию</string>
 </resources>

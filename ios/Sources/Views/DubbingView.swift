@@ -54,8 +54,6 @@ struct DubbingView: View {
                         } label: {
                             Label(L("Arrêter le doublage"), systemImage: "stop.circle")
                         }
-                    } footer: {
-                        Text(L("La voix d'origine est coupée pendant le doublage. Il s'arrête quand tu changes de vidéo."))
                     }
                 }
                 Section {
@@ -77,8 +75,6 @@ struct DubbingView: View {
                     }
                 } header: {
                     Text(L("Source"))
-                } footer: {
-                    Text(L("Sans sous-titres affichés, la voix est d'abord transcrite sur cet iPhone."))
                 }
                 Section {
                     Picker(L("Voix française"), selection: $voiceId) {
@@ -97,8 +93,6 @@ struct DubbingView: View {
                         }
                         Slider(value: $originalVolume, in: 0...0.5, step: 0.05)
                     }
-                } footer: {
-                    Text(L("Pour une voix plus naturelle : Réglages iOS › Accessibilité › Contenu énoncé › Voix › Français. La voix d'origine peut être gardée très basse pour entendre la musique et les bruits du film."))
                 }
                 Section {
                     if working {

@@ -1,5 +1,35 @@
 [
  {
+  "date": "2026-12-11T16:33:25Z",
+  "titre": "Écrans allégés et taille du titre réglable",
+  "items": [
+   {
+    "texte": "Les petites lignes d'explication sous les titres et sous les réglages sont retirées partout, sur iPhone comme sur Android. Les explications restent ici, dans l'historique des nouveautés."
+   },
+   {
+    "texte": "Sur Android, le titre de l'accueil ne se coupe plus au milieu d'un mot, et sa taille se règle dans les Réglages, comme sur iPhone."
+   },
+   {
+    "texte": "Sur tablette et en paysage, le contenu reste dans une colonne centrée au lieu d'être étiré sur toute la largeur."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T16:22:22Z",
+  "titre": "Sous-titres : la génération qui ne donnait rien est réparée",
+  "items": [
+   {
+    "texte": "La génération pouvait tourner longtemps puis ne rien produire : l'app n'arrivait plus à lire le son de la vidéo. La lecture du son est corrigée, et un second chemin prend le relais si un fichier résiste."
+   },
+   {
+    "texte": "Sur un film de plus de 45 minutes, l'app ne fait plus la longue analyse préalable du son : les premières lignes arrivent beaucoup plus vite."
+   },
+   {
+    "texte": "Quand rien n'est trouvé, le message dit pourquoi : langue à vérifier, son pris pour de la musique, ou son illisible. Il propose aussi la transcription plus précise par Internet."
+   }
+  ]
+ },
+ {
   "date": "2026-12-11T16:17:35Z",
   "titre": "Passer l'intro des séries, trouvée toute seule",
   "items": [
