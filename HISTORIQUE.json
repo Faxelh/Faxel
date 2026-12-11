@@ -1,5 +1,27 @@
 [
   {
+    "date": "2026-12-11T11:53:10Z",
+    "titre": "Sous-titres générés : son préparé et contexte donné à la reconnaissance",
+    "items": [
+      {
+        "texte": "Nouveau AudioPrep.swift : l'extrait est lu par AVAssetReader en 16 kHz mono, passe-haut 120 Hz, passe-bas 6 kHz, niveau remonté vers une cible RMS sans saturer, puis écrit en WAV 16 bits. Remplace l'export AVAssetExportSession brut, pour la transcription comme pour la détection de langue.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "contextualStrings : mots du nom du fichier et 18 derniers mots reconnus, pour les noms propres et la continuité d'un segment à l'autre.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "On retient la transcription dont la confiance moyenne est la plus haute, pas simplement bestTranscription.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Android : même nettoyage du son (passe-haut, passe-bas, niveau) avant chaque réplique envoyée au moteur.",
+        "plateforme": "Android"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T09:32:24Z",
     "titre": "App qui ne s'ouvre pas : XcodeGen 2.43.0 mis en cause",
     "items": [

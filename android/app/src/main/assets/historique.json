@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-11T11:53:10Z",
+    "titre": "Sous-titres : le son est nettoyé avant d'être écouté",
+    "items": [
+      {
+        "texte": "Avant de transcrire, l'app ramène le son à la fréquence que la reconnaissance préfère, coupe les graves de la musique et le souffle des aigus, et remonte le niveau pour que les dialogues faibles soient bien audibles. C'est ce qui change le plus la justesse du texte."
+      },
+      {
+        "texte": "Le titre du film et les mots qui viennent d'être dits sont donnés en contexte : les noms propres et les phrases à cheval sur deux passages sont bien mieux reconnus.",
+        "plateforme": "iOS"
+      },
+      {
+        "texte": "Quand plusieurs écritures sont possibles, l'app garde celle dont les mots sont les plus sûrs.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T07:20:58Z",
     "titre": "Correction : l'app qui ne s'ouvrait plus",
     "items": [

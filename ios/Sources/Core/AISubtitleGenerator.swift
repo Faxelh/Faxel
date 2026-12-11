@@ -51,6 +51,10 @@ enum AISubtitleGenerator {
     private static var cancelled = false
     /// Langue de la transcription en cours (pour la typographie).
     private static var currentLanguage = "fr"
+    /// Mots déjà reconnus juste avant : donnés en contexte pour la suite.
+    private static var recent: [String] = []
+    /// Mots du nom du fichier (titre, noms propres) : la reconnaissance les retrouve mieux.
+    private static var titleWords: [String] = []
     /// Niveaux sonores du film (une valeur toutes les 250 ms) et seuil de silence.
     private static var levels: [Float] = []
     private static var silenceThreshold: Float = 0.01
@@ -92,6 +96,14 @@ enum AISubtitleGenerator {
                          progress: ((Int, Int) -> Void)? = nil,
                          completion: @escaping (Result<URL, Error>) -> Void) {
         currentLanguage = localeIdentifier
+        recent = []
+        titleWords = videoURL.deletingPathExtension().lastPathComponent
+            .replacingOccurrences(of: "_", with: " ")
+            .replacingOccurrences(of: ".", with: " ")
+            .replacingOccurrences(of: "-", with: " ")
+            .split(separator: " ")
+            .map(String.init)
+            .filter { $0.count > 2 && Int($0) == nil }
         guard !running else { return }
         running = true
         cancelled = false
@@ -239,29 +251,22 @@ enum AISubtitleGenerator {
             next([], nil)
             return
         }
-        let output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-audio-\(UUID().uuidString).m4a")
-        guard let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
-            finish(.failure(Failure.audioExtraction))
+        // Le son est ramené en 16 kHz mono, débarrassé des graves de la musique et du souffle,
+        // puis remonté au bon niveau : la reconnaissance comprend bien mieux.
+        let output = FileManager.default.temporaryDirectory.appendingPathComponent("faxel-audio-\(UUID().uuidString).wav")
+        guard AudioPrep.speechClip(from: asset, start: start, length: length, to: output) else {
+            try? FileManager.default.removeItem(at: output)
+            retryOrSkip(Failure.audioExtraction)
             return
         }
-        exporter.outputURL = output
-        exporter.outputFileType = .m4a
-        exporter.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
-                                         duration: CMTime(seconds: length, preferredTimescale: 600))
-        exporter.exportAsynchronously {
-            guard exporter.status == .completed else {
-                try? FileManager.default.removeItem(at: output)
-                // Un segment illisible ne doit pas faire échouer tout le film.
-                retryOrSkip(exporter.error ?? Failure.audioExtraction)
-                return
-            }
-            transcribe(output, offset: start, recognizer: recognizer) { segmentParts, error in
-                try? FileManager.default.removeItem(at: output)
-                if segmentParts.isEmpty, error != nil {
-                    retryOrSkip(error)
-                } else {
-                    next(segmentParts, error)
-                }
+        transcribe(output, offset: start, recognizer: recognizer) { segmentParts, error in
+            try? FileManager.default.removeItem(at: output)
+            if segmentParts.isEmpty, error != nil {
+                retryOrSkip(error)
+            } else {
+                // Les derniers mots servent de contexte au segment suivant.
+                recent = (recent + segmentParts.map(\.text)).suffix(18).map { $0 }
+                next(segmentParts, error)
             }
         }
     }
@@ -276,6 +281,10 @@ enum AISubtitleGenerator {
         // Ponctuation : des phrases qui se terminent vraiment, donc des sous-titres mieux coupés.
         request.addsPunctuation = true
         request.taskHint = .dictation
+        // Contexte : le titre du film et les mots qui viennent d'être dits. La reconnaissance
+        // s'en sert pour les noms propres et pour ne pas repartir de zéro à chaque segment.
+        let context = (titleWords + recent).filter { !$0.isEmpty }
+        if !context.isEmpty { request.contextualStrings = Array(context.suffix(60)) }
         let lock = NSLock()
         var finished = false
         var task: SFSpeechRecognitionTask?
@@ -289,9 +298,19 @@ enum AISubtitleGenerator {
         }
         task = recognizer.recognitionTask(with: request) { result, error in
             if let result = result, result.isFinal {
+                // Plusieurs transcriptions sont proposées : on garde celle dont les mots
+                // sont les plus sûrs, pas simplement la première.
+                let best = result.transcriptions.max { left, right in
+                    func score(_ t: SFTranscription) -> Float {
+                        let known = t.segments.filter { $0.confidence > 0 }
+                        guard !known.isEmpty else { return 0 }
+                        return known.reduce(0) { $0 + $1.confidence } / Float(known.count)
+                    }
+                    return score(left) < score(right)
+                } ?? result.bestTranscription
                 // On écarte les mots dont la reconnaissance doute vraiment (confiance connue
                 // et très basse) : mieux vaut un mot manquant qu'un contresens à l'écran.
-                let parts = result.bestTranscription.segments
+                let parts = best.segments
                     .filter { $0.confidence == 0 || $0.confidence >= 0.2 }
                     .map { CuePart(start: offset + $0.timestamp, duration: $0.duration, text: $0.substring) }
                 complete(parts, nil)
@@ -479,25 +498,15 @@ enum AISubtitleGenerator {
                 let start = min(max(0, duration / 3), max(0, duration - 25))
                 let length = min(25, duration - start)
                 let output = FileManager.default.temporaryDirectory
-                    .appendingPathComponent("faxel-lang-\(UUID().uuidString).m4a")
-                guard let exporter = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
+                    .appendingPathComponent("faxel-lang-\(UUID().uuidString).wav")
+                guard AudioPrep.speechClip(from: asset, start: start, length: length, to: output) else {
+                    try? FileManager.default.removeItem(at: output)
                     DispatchQueue.main.async { completion(nil) }
                     return
                 }
-                exporter.outputURL = output
-                exporter.outputFileType = .m4a
-                exporter.timeRange = CMTimeRange(start: CMTime(seconds: start, preferredTimescale: 600),
-                                                 duration: CMTime(seconds: length, preferredTimescale: 600))
-                exporter.exportAsynchronously {
-                    guard exporter.status == .completed else {
-                        try? FileManager.default.removeItem(at: output)
-                        DispatchQueue.main.async { completion(nil) }
-                        return
-                    }
-                    score(output, candidates: candidates, index: 0, best: nil, bestScore: 0) { winner in
-                        try? FileManager.default.removeItem(at: output)
-                        DispatchQueue.main.async { completion(winner) }
-                    }
+                score(output, candidates: candidates, index: 0, best: nil, bestScore: 0) { winner in
+                    try? FileManager.default.removeItem(at: output)
+                    DispatchQueue.main.async { completion(winner) }
                 }
             }
         }

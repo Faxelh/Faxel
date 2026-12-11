@@ -68,7 +68,9 @@ object SpeechSubtitles {
         val cues = mutableListOf<SubtitleFormat.Cue>()
         for ((index, segment) in speech.withIndex()) {
             if (cancelled) break
-            val text = recognize(context, segment.samples, language)
+            // Son nettoyé avant la reconnaissance : graves de la musique coupés, souffle
+            // coupé, niveau remonté. C'est ce qui change le plus la justesse du texte.
+            val text = recognize(context, clean(segment.samples), language)
             if (!text.isNullOrBlank()) {
                 cues.add(SubtitleFormat.Cue(segment.start, segment.end, text.trim()))
             }
@@ -229,6 +231,51 @@ object SpeechSubtitles {
         val floorLevel = sorted[(sorted.size * 0.25).toInt().coerceAtMost(sorted.size - 1)]
         val high = sorted[(sorted.size * 0.9).toInt().coerceAtMost(sorted.size - 1)]
         return max(150.0, min(floorLevel * 2.2 + 60, high * 0.45))
+    }
+
+    /**
+     * Passe-haut 120 Hz, passe-bas 6 kHz et remontée du niveau : la voix ressort de la
+     * musique et des bruits, et la reconnaissance se trompe beaucoup moins.
+     */
+    private fun clean(samples: ShortArray): ShortArray {
+        val n = samples.size
+        if (n < 32) return samples
+        val x = FloatArray(n) { samples[it] / 32_768f }
+        // Passe-haut
+        val dt = 1f / RATE
+        var rc = (1.0 / (2 * Math.PI * 120)).toFloat()
+        var alpha = rc / (rc + dt)
+        var prevIn = x[0]
+        var prevOut = 0f
+        for (i in 0 until n) {
+            val input = x[i]
+            val out = alpha * (prevOut + input - prevIn)
+            prevIn = input
+            prevOut = out
+            x[i] = out
+        }
+        // Passe-bas
+        rc = (1.0 / (2 * Math.PI * 6_000)).toFloat()
+        alpha = dt / (rc + dt)
+        var prev = x[0]
+        for (i in 0 until n) {
+            prev += alpha * (x[i] - prev)
+            x[i] = prev
+        }
+        // Niveau
+        var sum = 0.0
+        var peak = 0f
+        for (v in x) {
+            sum += (v * v).toDouble()
+            if (abs(v) > peak) peak = abs(v)
+        }
+        val rms = Math.sqrt(sum / n).toFloat()
+        if (rms > 0.00001f) {
+            var gain = min(12f, 0.12f / rms)
+            if (peak * gain > 0.97f) gain = 0.97f / max(peak, 0.0001f)
+            if (gain > 1.02f || gain < 0.98f) for (i in 0 until n) x[i] *= gain
+        }
+        return ShortArray(n) { (max(-1f, min(1f, x[it])) * 32_767).toInt().toShort() }
     }
 
     // ---------- Reconnaissance d'une réplique ----------
