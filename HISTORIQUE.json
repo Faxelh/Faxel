@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-11T09:32:24Z",
+    "titre": "App qui ne s'ouvre pas : XcodeGen 2.43.0 mis en cause",
+    "items": [
+      {
+        "texte": "Le test du simulateur du workflow est vert jusqu'au build #61 (2026.12.45) et échoue dès #66 (2026.12.57) avec FBSOpenApplicationServiceErrorDomain code 3. Le seul changement de chaîne entre les deux est le passage de « brew install xcodegen » à XcodeGen 2.43.0 téléchargé : retour à brew dans faxel.yml et music.yml.",
+        "plateforme": "iOS"
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T07:20:58Z",
     "titre": "App qui ne s'ouvrait plus : cache du Python pour iPhone retiré",
     "items": [
