@@ -90,8 +90,11 @@ object VideoDubber {
     }
 
     private fun speak(cue: Cue) {
-        val text = cue.text.replace("\n", " ").replace("♪", "").trim()
+        val other = cue.text.trimStart().startsWith("-") || cue.text.trimStart().startsWith("–")
+        val text = cue.text.replace("\n", " ").replace("♪", "").trimStart('-', '–', ' ').trim()
         if (text.isEmpty()) return
+        // Deux voix : un sous-titre qui commence par un tiret est une autre personne qui parle.
+        tts?.setPitch(if (other) 1.18f else 1.0f)
         // La voix s'adapte à la durée du sous-titre : plus rapide si la phrase est longue.
         val seconds = ((cue.end - cue.start) / 1000.0).coerceAtLeast(0.8)
         val factor = (text.length / seconds / 14.0).coerceIn(0.9, 1.5)

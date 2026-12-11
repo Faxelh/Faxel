@@ -91,9 +91,21 @@ final class VoiceDubber: ObservableObject {
         }
         let utterance = AVSpeechUtterance(string: text)
         let saved = UserDefaults.standard.string(forKey: "dubVoiceId") ?? ""
-        utterance.voice = AVSpeechSynthesisVoice(identifier: saved)
+        let main = AVSpeechSynthesisVoice(identifier: saved)
             ?? Self.voices(for: languageCode).first
             ?? AVSpeechSynthesisVoice(language: languageCode)
+        // Deux voix : un sous-titre qui commence par un tiret est une autre personne qui parle,
+        // comme au cinéma. On alterne alors vers une deuxième voix pour suivre le dialogue.
+        let other = cue.text.hasPrefix("-") || cue.text.hasPrefix("–")
+        if other, UserDefaults.standard.object(forKey: "dubTwoVoices") as? Bool ?? true {
+            let all = Self.voices(for: languageCode)
+            utterance.voice = all.first { $0.identifier != main?.identifier } ?? main
+            // Même voix de secours : on la distingue par la hauteur.
+            utterance.pitchMultiplier = utterance.voice?.identifier == main?.identifier ? 1.18 : 1.05
+        } else {
+            utterance.voice = main
+            utterance.pitchMultiplier = 1
+        }
         // La voix s'adapte à la durée du sous-titre, et suit la vitesse de la vidéo.
         let duration = max(0.8, cue.end - cue.start)
         let needed = Double(text.count) / duration

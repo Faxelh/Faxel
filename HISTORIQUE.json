@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-11T05:14:06Z",
+    "titre": "Android : transcription de la voix, et deux voix au doublage",
+    "items": [
+      {
+        "texte": "data/SpeechSubtitles.kt : décodage MediaCodec en 16 kHz mono, découpage en répliques par détection de parole (seuil glissant, silence de 450 ms, 14 s maxi), puis chaque réplique est donnée au moteur du système par un tuyau (EXTRA_AUDIO_SOURCE, Android 12+). Le minutage vient du découpage, pas du moteur.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "Le résultat passe par SubtitleFormat et s'écrit en .srt à côté de la vidéo ; la fenêtre Doublage propose « Écrire les sous-titres depuis la voix » quand aucun fichier n'existe.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "Doublage à deux voix : un sous-titre commençant par un tiret est lu avec une autre voix (iOS) ou une autre hauteur (Android)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T04:48:15Z",
     "titre": "Génération des sous-titres : découpe sur les silences",
     "items": [

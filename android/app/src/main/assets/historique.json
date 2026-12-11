@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-11T05:14:06Z",
+    "titre": "Android transcrit la voix, et le doublage parle à deux voix",
+    "items": [
+      {
+        "texte": "Android sait enfin écrire les sous-titres à partir de la voix de la vidéo, sur le téléphone. L'app découpe le film réplique par réplique, aux silences, puis fait reconnaître chacune : le minutage tombe juste, phrase par phrase.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "La fenêtre Doublage le propose quand aucun fichier de sous-titres n'existe : plus besoin d'apporter un .srt.",
+        "plateforme": "Android"
+      },
+      {
+        "texte": "Doublage à deux voix : quand un sous-titre commence par un tiret, c'est quelqu'un d'autre qui parle, et la voix change. Les dialogues deviennent suivables."
+      }
+    ]
+  },
+  {
     "date": "2026-12-11T04:48:15Z",
     "titre": "Sous-titres générés : plus justes et plus rapides",
     "items": [
