@@ -324,4 +324,10 @@
     <string name="icon_avance">Перемотка</string>
     <string name="icon_telecharger">Загрузка</string>
     <string name="by_author">от Faxel Kwadio</string>
+    <string name="intro_search">Найти вступление автоматически</string>
+    <string name="intro_searching">Поиск вступления…</string>
+    <string name="intro_found">Вступление: %1$s → %2$s</string>
+    <string name="intro_forget">Забыть</string>
+    <string name="intro_ok">Вступление найдено: с %1$s до %2$s. Кнопка «Пропустить вступление» появится при воспроизведении.</string>
+    <string name="intro_none">Общее вступление не найдено. Его можно отметить вручную при воспроизведении.</string>
 </resources>

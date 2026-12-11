@@ -10,9 +10,14 @@ enum AudioSilence {
     static let step = 0.25
 
     /// Niveaux sonores de 0 à 1, une valeur toutes les 250 ms. Vide si la lecture échoue.
-    static func levels(of asset: AVAsset) -> [Float] {
+    /// `limit` en secondes (0 = tout le film) : utile pour ne lire que le début.
+    static func levels(of asset: AVAsset, limit: Double = 0) -> [Float] {
         guard let track = asset.tracks(withMediaType: .audio).first,
               let reader = try? AVAssetReader(asset: asset) else { return [] }
+        if limit > 0 {
+            reader.timeRange = CMTimeRange(start: .zero,
+                                           duration: CMTime(seconds: limit, preferredTimescale: 600))
+        }
         let settings: [String: Any] = [
             AVFormatIDKey: kAudioFormatLinearPCM,
             AVLinearPCMBitDepthKey: 16,
@@ -34,7 +39,9 @@ enum AudioSilence {
         var counted = 0
         var leftover: [Int16] = []
 
-        while reader.status == .reading, let buffer = output.copyNextSampleBuffer() {
+        let maxSlots = limit > 0 ? Int(limit / step) + 1 : Int.max
+        while reader.status == .reading, out.count < maxSlots,
+              let buffer = output.copyNextSampleBuffer() {
             guard let block = CMSampleBufferGetDataBuffer(buffer) else { continue }
             let length = CMBlockBufferGetDataLength(block)
             var bytes = [Int16](repeating: 0, count: length / 2)

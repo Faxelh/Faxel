@@ -388,6 +388,8 @@ struct SeriesDetailView: View {
     @State private var newName = ""
     @State private var editing: SeriesEpisode?
     @State private var selectedID: String?
+    @State private var searchingIntro = false
+    @State private var introMessage: String?
 
     var body: some View {
         if let group = store.groups(from: model.videos).first(where: { $0.id == id }) {
@@ -472,13 +474,40 @@ struct SeriesDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    newName = group.name
-                    renaming = true
+                Menu {
+                    Button {
+                        newName = group.name
+                        renaming = true
+                    } label: {
+                        Label(L("Renommer la série"), systemImage: "pencil")
+                    }
+                    Button {
+                        findIntro(group)
+                    } label: {
+                        Label(L("Chercher l'intro automatiquement"), systemImage: "wand.and.stars")
+                    }
+                    .disabled(searchingIntro || group.episodes.count < 2)
+                    if let intro = store.intro(for: group.name) {
+                        Button(role: .destructive) {
+                            store.forgetIntro(series: group.name)
+                        } label: {
+                            Label(L("Oublier l'intro ({a} → {b})",
+                                    ["a": Fmt.clock(intro.start), "b": Fmt.clock(intro.end)]),
+                                  systemImage: "trash")
+                        }
+                    }
                 } label: {
-                    Image(systemName: "pencil")
+                    Image(systemName: searchingIntro ? "hourglass" : "ellipsis.circle")
                 }
             }
+        }
+        .alert(L("Intro de la série"), isPresented: Binding(
+            get: { introMessage != nil },
+            set: { if !$0 { introMessage = nil } }
+        )) {
+            Button(L("Fermer"), role: .cancel) { introMessage = nil }
+        } message: {
+            Text(introMessage ?? "")
         }
         .alert(L("Renommer la série"), isPresented: $renaming) {
             TextField(L("Nom de la série"), text: $newName)
@@ -487,6 +516,34 @@ struct SeriesDetailView: View {
         }
         .sheet(item: $editing) { entry in
             EpisodeNumbersSheet(entry: entry)
+        }
+    }
+
+    /// Compare deux épisodes pour retrouver le générique commun, sans rien demander à l'utilisateur.
+    private func findIntro(_ group: SeriesGroup) {
+        let files = group.episodes.map { $0.track.fileURL }
+        guard files.count >= 2 else { return }
+        searchingIntro = true
+        let name = group.name
+        DispatchQueue.global(qos: .userInitiated).async {
+            var found: (start: Double, end: Double)?
+            // On essaie quelques couples : si deux épisodes sont trop abîmés, les suivants prennent le relais.
+            for pair in 0..<min(3, files.count - 1) {
+                if let intro = IntroFinder.common(between: files[pair], and: files[pair + 1]) {
+                    found = intro
+                    break
+                }
+            }
+            DispatchQueue.main.async {
+                searchingIntro = false
+                if let intro = found {
+                    SeriesStore.shared.setIntro(series: name, start: intro.start, end: intro.end)
+                    introMessage = L("Intro trouvée : de {a} à {b}. Le bouton « Passer l'intro » apparaîtra pendant la lecture.",
+                                     ["a": Fmt.clock(intro.start), "b": Fmt.clock(intro.end)])
+                } else {
+                    introMessage = L("Aucune intro commune trouvée. Vous pouvez la marquer à la main pendant la lecture.")
+                }
+            }
         }
     }
 

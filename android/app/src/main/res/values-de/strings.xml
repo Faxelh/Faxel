@@ -324,4 +324,10 @@
     <string name="icon_avance">Vorlauf</string>
     <string name="icon_telecharger">Download</string>
     <string name="by_author">von Faxel Kwadio</string>
+    <string name="intro_search">Intro automatisch finden</string>
+    <string name="intro_searching">Intro wird gesucht…</string>
+    <string name="intro_found">Intro: %1$s → %2$s</string>
+    <string name="intro_forget">Verwerfen</string>
+    <string name="intro_ok">Intro gefunden: von %1$s bis %2$s. Die Schaltfläche „Intro überspringen“ erscheint bei der Wiedergabe.</string>
+    <string name="intro_none">Kein gemeinsames Intro gefunden. Sie können es während der Wiedergabe selbst markieren.</string>
 </resources>

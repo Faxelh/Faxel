@@ -992,4 +992,9 @@ let EN: [String: String] = [
     "Micro": "Mic",
     "Double croche": "Sixteenth note",
     "par Faxel Kwadio": "by Faxel Kwadio",
+    "Chercher l'intro automatiquement": "Find the intro automatically",
+    "Oublier l'intro ({a} → {b})": "Forget the intro ({a} → {b})",
+    "Intro de la série": "Series intro",
+    "Intro trouvée : de {a} à {b}. Le bouton « Passer l'intro » apparaîtra pendant la lecture.": "Intro found: from {a} to {b}. The “Skip intro” button will appear during playback.",
+    "Aucune intro commune trouvée. Vous pouvez la marquer à la main pendant la lecture.": "No shared intro found. You can mark it by hand during playback.",
 ]

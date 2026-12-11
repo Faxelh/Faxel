@@ -1,328 +1,343 @@
 [
-  {
-    "date": "2026-12-11T11:53:10Z",
-    "titre": "Sous-titres : le son est nettoyé avant d'être écouté",
-    "items": [
-      {
-        "texte": "Avant de transcrire, l'app ramène le son à la fréquence que la reconnaissance préfère, coupe les graves de la musique et le souffle des aigus, et remonte le niveau pour que les dialogues faibles soient bien audibles. C'est ce qui change le plus la justesse du texte."
-      },
-      {
-        "texte": "Le titre du film et les mots qui viennent d'être dits sont donnés en contexte : les noms propres et les phrases à cheval sur deux passages sont bien mieux reconnus.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Quand plusieurs écritures sont possibles, l'app garde celle dont les mots sont les plus sûrs.",
-        "plateforme": "iOS"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T07:20:58Z",
-    "titre": "Correction : l'app qui ne s'ouvrait plus",
-    "items": [
-      {
-        "texte": "Une optimisation de la compilation réutilisait le moteur Python d'un build à l'autre. Repris incomplet, il empêchait l'app de démarrer. L'optimisation est retirée et la compilation vérifie maintenant que le moteur est complet avant de fabriquer l'app.",
-        "plateforme": "iOS"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T07:02:13Z",
-    "titre": "Corrections",
-    "items": [
-      {
-        "texte": "L'écran À propos affichait « Faxel par Cinevo » : c'est maintenant « Cinevo » et « par Faxel Kwadio »."
-      },
-      {
-        "texte": "Si une icône choisie dans une version précédente n'existe plus, l'app revient à l'icône d'origine au lieu de refuser de s'ouvrir.",
-        "plateforme": "iOS"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T05:38:36Z",
-    "titre": "Des icônes vraiment différentes",
-    "items": [
-      {
-        "texte": "Les 16 icônes sont redessinées, chacune avec son propre dessin : clap de cinéma, bobine, caméra, pellicule, écran, avance rapide, téléchargement, néon, contour… au lieu du même triangle en seize couleurs."
-      },
-      {
-        "texte": "Le choix se fait dans Réglages › Icône de l'application, sur iPhone comme sur Android."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T05:31:54Z",
-    "titre": "Des chapitres qui portent un nom",
-    "items": [
-      {
-        "texte": "Chaque chapitre affiche la première réplique de la scène, au lieu d'un simple numéro : on retrouve le passage voulu d'un coup d'œil."
-      },
-      {
-        "texte": "Android : « Chercher une phrase » retrouve n'importe quelle réplique du film et y saute directement.",
-        "plateforme": "Android"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T05:14:06Z",
-    "titre": "Android transcrit la voix, et le doublage parle à deux voix",
-    "items": [
-      {
-        "texte": "Android sait enfin écrire les sous-titres à partir de la voix de la vidéo, sur le téléphone. L'app découpe le film réplique par réplique, aux silences, puis fait reconnaître chacune : le minutage tombe juste, phrase par phrase.",
-        "plateforme": "Android"
-      },
-      {
-        "texte": "La fenêtre Doublage le propose quand aucun fichier de sous-titres n'existe : plus besoin d'apporter un .srt.",
-        "plateforme": "Android"
-      },
-      {
-        "texte": "Doublage à deux voix : quand un sous-titre commence par un tiret, c'est quelqu'un d'autre qui parle, et la voix change. Les dialogues deviennent suivables."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T04:48:15Z",
-    "titre": "Sous-titres générés : plus justes et plus rapides",
-    "items": [
-      {
-        "texte": "L'app écoute d'abord le film pour repérer les silences, puis découpe la transcription entre deux répliques : plus de mot coupé en deux ni de phrase perdue à la jointure.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Les passages de musique ou de silence sont sautés, ce qui raccourcit nettement la transcription d'un long film.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Les mots que la reconnaissance comprend mal ne sont plus écrits à l'écran.",
-        "plateforme": "iOS"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T04:44:17Z",
-    "titre": "Séries et « Passer l'intro »",
-    "items": [
-      {
-        "texte": "L'onglet Séries arrive sur Android : vos épisodes sont regroupés par série et par saison, un toucher affiche l'épisode, un appui long le marque comme vu.",
-        "plateforme": "Android"
-      },
-      {
-        "texte": "« Passer l'intro » : montrez une fois à l'app où commence et où finit le générique d'une série, et le bouton apparaît tout seul sur les épisodes suivants."
-      },
-      {
-        "texte": "Les épisodes d'une série n'encombrent plus l'onglet Vidéos.",
-        "plateforme": "Android"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-11T04:38:02Z",
-    "titre": "Le lecteur vidéo",
-    "items": [
-      {
-        "texte": "Pendant que vous déplacez la barre, l'image de l'endroit visé s'affiche : plus besoin de lâcher pour savoir où vous êtes."
-      },
-      {
-        "texte": "Chapitres : l'app repère les changements de scène, les marque sur la barre et permet de sauter de l'un à l'autre."
-      },
-      {
-        "texte": "Deux doigts pour agrandir l'image et la déplacer, et un mode nuit qui assombrit l'écran au-delà du minimum du téléphone."
-      },
-      {
-        "texte": "Le son continue quand l'écran s'éteint ou que vous quittez l'app, avec les commandes sur l'écran verrouillé.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Marque-pages dans une vidéo, capture de l'image affichée, et découpe d'un extrait à enregistrer ou partager.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Le geste vertical règle le volume du téléphone à droite et la luminosité à gauche ; l'orientation est retrouvée au retour dans l'app."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Sous-titres et doublage",
-    "items": [
-      {
-        "texte": "Tous les sous-titres sont maintenant mis en forme, pas seulement ceux générés par l'app : deux lignes équilibrées, ponctuation à la française et durée adaptée à la vitesse de lecture, sur iPhone comme sur Android. Vos fichiers d'origine ne sont pas modifiés, et le réglage se coupe dans les Réglages."
-      },
-      {
-        "texte": "Génération des sous-titres par reconnaissance de la voix, en neuf langues, avec détection automatique de la langue parlée.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Sur un long film, le travail est gardé en route : vous pouvez arrêter et reprendre là où vous en étiez sans rien perdre.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Minutage de qualité cinéma : chaque sous-titre reste le temps d'être lu, deux lignes au maximum, ponctuation ajoutée et hésitations retirées.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Doublage en français d'une vidéo en langue étrangère, avec la voix d'origine coupée ou gardée en fond."
-      },
-      {
-        "texte": "Affichage de deux langues à la fois, décalage réglable, et taille des sous-titres au choix."
-      },
-      {
-        "texte": "Mise en forme soignée : deux lignes équilibrées coupées au bon endroit, espaces et apostrophes à la française, majuscules en début de phrase, et plus de sous-titre d'un mot qui clignote.",
-        "plateforme": "iOS"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Cinevo : nouveau nom, nouvelles icônes",
-    "items": [
-      {
-        "texte": "L'application s'appelle désormais Cinevo, dans l'app comme dans SideStore."
-      },
-      {
-        "texte": "Dix-sept icônes au choix dans Réglages › Icône de l'application : triangle plein, en contour, dans un cercle, en néon, en pellicule, et plusieurs couleurs."
-      },
-      {
-        "texte": "Le nom affiché sous l'icône reste modifiable quand vous le souhaitez."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Navigateur plus sûr et plus rapide",
-    "items": [
-      {
-        "texte": "Bloqueur de publicités et de traqueurs : les requêtes vers une cinquantaine de régies ne partent jamais, les pages se chargent plus vite."
-      },
-      {
-        "texte": "Navigation privée, et effacement en un geste des cookies, caches et historique."
-      },
-      {
-        "texte": "Quand le verrouillage est actif, le contenu de l'app n'apparaît plus dans le sélecteur d'applications.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Les reels de Facebook et Instagram sont mieux cadrés, et le bouton de téléchargement vise bien la vidéo en cours."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Retirer un filigrane",
-    "items": [
-      {
-        "texte": "Jusqu'à trois zones déplaçables, avec un aperçu en direct et un début et une fin pour chacune."
-      },
-      {
-        "texte": "Détection automatique du logo, ou simple toucher dessus pour poser la zone."
-      },
-      {
-        "texte": "Deux modes : flouter, ou effacer en reconstituant le fond."
-      },
-      {
-        "texte": "Zones types pour TikTok, Instagram, Facebook, YouTube Shorts, Snapchat, CapCut, Kwai, Pinterest et les bandeaux de chaîne."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-10T12:00:00Z",
-    "titre": "Téléchargements",
-    "items": [
-      {
-        "texte": "Téléchargement depuis le navigateur intégré : un toucher ajoute la vidéo à la file et vous continuez à défiler."
-      },
-      {
-        "texte": "Moins d'échecs « format non disponible » : l'app se rabat sur le meilleur format réellement proposé."
-      },
-      {
-        "texte": "Option « seulement en Wi-Fi » : la file se met en pause en données mobiles et repart au retour du Wi-Fi.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Liens directs vers un fichier vidéo, et file d'attente avec pause générale."
-      }
-    ]
-  },
-  {
-    "date": "2026-12-09T12:00:00Z",
-    "titre": "Bibliothèque",
-    "items": [
-      {
-        "texte": "Les séries sont reconnues au nom du fichier et rangées par saison et par épisode.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "« Continuer à regarder » ramène à l'endroit exact où vous vous étiez arrêté."
-      },
-      {
-        "texte": "Sélection de plusieurs vidéos, sons ou photos pour les envoyer dans la galerie, dans Fichiers, les partager ou les supprimer."
-      },
-      {
-        "texte": "Ménage : doublons, fichiers vides ou abîmés et gros fichiers jamais ouverts, avec la place récupérée.",
-        "plateforme": "iOS"
-      },
-      {
-        "texte": "Recherche d'une phrase dans les sous-titres de toute la bibliothèque.",
-        "plateforme": "iOS"
-      }
-    ]
-  },
-  {
-    "date": "2026-12-09T12:00:00Z",
-    "titre": "Apparence",
-    "items": [
-      {
-        "texte": "Fond bleu ciel par défaut, mode clair revu partout, et barre du bas en verre où l'on glisse le doigt d'un onglet à l'autre."
-      },
-      {
-        "texte": "Espace ajusté sous la barre flottante pour que le dernier élément de chaque liste reste atteignable."
-      }
-    ]
-  },
-  {
-    "date": "2026-11-17T12:00:00Z",
-    "titre": "Compression et conversion",
-    "items": [
-      {
-        "texte": "Compression revue : tailles annoncées plus justes, vignettes uniformes et écran plus clair."
-      },
-      {
-        "texte": "Conversion d'une vidéo en audio, et montage audio intégré."
-      }
-    ]
-  },
-  {
-    "date": "2026-11-07T12:00:00Z",
-    "titre": "Accueil et navigation",
-    "items": [
-      {
-        "texte": "Accueil réorganisé, lecteur audio intégré et navigation unifiée entre les onglets."
-      }
-    ]
-  },
-  {
-    "date": "2026-10-15T12:00:00Z",
-    "titre": "Mises à jour dans l'application",
-    "items": [
-      {
-        "texte": "L'app signale elle-même une nouvelle version et affiche l'historique des nouveautés."
-      },
-      {
-        "texte": "Nom de l'application modifiable, et écran qui ne s'éteint plus pendant une lecture."
-      }
-    ]
-  },
-  {
-    "date": "2026-10-10T12:00:00Z",
-    "titre": "Les débuts",
-    "items": [
-      {
-        "texte": "Première version : téléchargement depuis les plateformes, navigateur intégré, bibliothèque et lecteur vidéo."
-      },
-      {
-        "texte": "Version Android, en plus de l'iPhone."
-      }
-    ]
-  }
+ {
+  "date": "2026-12-11T16:17:35Z",
+  "titre": "Passer l'intro des séries, trouvée toute seule",
+  "items": [
+   {
+    "texte": "Dans une série, un bouton « Chercher l'intro automatiquement » compare deux épisodes et repère le générique commun. Pendant la lecture, « Passer l'intro » apparaît alors au bon moment, comme sur les grandes plateformes."
+   },
+   {
+    "texte": "La recherche ne lit que les premières minutes de deux épisodes, elle prend quelques secondes. Si elle ne trouve rien, vous pouvez toujours marquer l'intro à la main pendant la lecture."
+   },
+   {
+    "texte": "Une intro trouvée se garde pour toute la série, et un bouton permet de l'oublier."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T11:53:10Z",
+  "titre": "Sous-titres : le son est nettoyé avant d'être écouté",
+  "items": [
+   {
+    "texte": "Avant de transcrire, l'app ramène le son à la fréquence que la reconnaissance préfère, coupe les graves de la musique et le souffle des aigus, et remonte le niveau pour que les dialogues faibles soient bien audibles. C'est ce qui change le plus la justesse du texte."
+   },
+   {
+    "texte": "Le titre du film et les mots qui viennent d'être dits sont donnés en contexte : les noms propres et les phrases à cheval sur deux passages sont bien mieux reconnus.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Quand plusieurs écritures sont possibles, l'app garde celle dont les mots sont les plus sûrs.",
+    "plateforme": "iOS"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T07:20:58Z",
+  "titre": "Correction : l'app qui ne s'ouvrait plus",
+  "items": [
+   {
+    "texte": "Une optimisation de la compilation réutilisait le moteur Python d'un build à l'autre. Repris incomplet, il empêchait l'app de démarrer. L'optimisation est retirée et la compilation vérifie maintenant que le moteur est complet avant de fabriquer l'app.",
+    "plateforme": "iOS"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T07:02:13Z",
+  "titre": "Corrections",
+  "items": [
+   {
+    "texte": "L'écran À propos affichait « Faxel par Cinevo » : c'est maintenant « Cinevo » et « par Faxel Kwadio »."
+   },
+   {
+    "texte": "Si une icône choisie dans une version précédente n'existe plus, l'app revient à l'icône d'origine au lieu de refuser de s'ouvrir.",
+    "plateforme": "iOS"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T05:38:36Z",
+  "titre": "Des icônes vraiment différentes",
+  "items": [
+   {
+    "texte": "Les 16 icônes sont redessinées, chacune avec son propre dessin : clap de cinéma, bobine, caméra, pellicule, écran, avance rapide, téléchargement, néon, contour… au lieu du même triangle en seize couleurs."
+   },
+   {
+    "texte": "Le choix se fait dans Réglages › Icône de l'application, sur iPhone comme sur Android."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T05:31:54Z",
+  "titre": "Des chapitres qui portent un nom",
+  "items": [
+   {
+    "texte": "Chaque chapitre affiche la première réplique de la scène, au lieu d'un simple numéro : on retrouve le passage voulu d'un coup d'œil."
+   },
+   {
+    "texte": "Android : « Chercher une phrase » retrouve n'importe quelle réplique du film et y saute directement.",
+    "plateforme": "Android"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T05:14:06Z",
+  "titre": "Android transcrit la voix, et le doublage parle à deux voix",
+  "items": [
+   {
+    "texte": "Android sait enfin écrire les sous-titres à partir de la voix de la vidéo, sur le téléphone. L'app découpe le film réplique par réplique, aux silences, puis fait reconnaître chacune : le minutage tombe juste, phrase par phrase.",
+    "plateforme": "Android"
+   },
+   {
+    "texte": "La fenêtre Doublage le propose quand aucun fichier de sous-titres n'existe : plus besoin d'apporter un .srt.",
+    "plateforme": "Android"
+   },
+   {
+    "texte": "Doublage à deux voix : quand un sous-titre commence par un tiret, c'est quelqu'un d'autre qui parle, et la voix change. Les dialogues deviennent suivables."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T04:48:15Z",
+  "titre": "Sous-titres générés : plus justes et plus rapides",
+  "items": [
+   {
+    "texte": "L'app écoute d'abord le film pour repérer les silences, puis découpe la transcription entre deux répliques : plus de mot coupé en deux ni de phrase perdue à la jointure.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Les passages de musique ou de silence sont sautés, ce qui raccourcit nettement la transcription d'un long film.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Les mots que la reconnaissance comprend mal ne sont plus écrits à l'écran.",
+    "plateforme": "iOS"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T04:44:17Z",
+  "titre": "Séries et « Passer l'intro »",
+  "items": [
+   {
+    "texte": "L'onglet Séries arrive sur Android : vos épisodes sont regroupés par série et par saison, un toucher affiche l'épisode, un appui long le marque comme vu.",
+    "plateforme": "Android"
+   },
+   {
+    "texte": "« Passer l'intro » : montrez une fois à l'app où commence et où finit le générique d'une série, et le bouton apparaît tout seul sur les épisodes suivants."
+   },
+   {
+    "texte": "Les épisodes d'une série n'encombrent plus l'onglet Vidéos.",
+    "plateforme": "Android"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-11T04:38:02Z",
+  "titre": "Le lecteur vidéo",
+  "items": [
+   {
+    "texte": "Pendant que vous déplacez la barre, l'image de l'endroit visé s'affiche : plus besoin de lâcher pour savoir où vous êtes."
+   },
+   {
+    "texte": "Chapitres : l'app repère les changements de scène, les marque sur la barre et permet de sauter de l'un à l'autre."
+   },
+   {
+    "texte": "Deux doigts pour agrandir l'image et la déplacer, et un mode nuit qui assombrit l'écran au-delà du minimum du téléphone."
+   },
+   {
+    "texte": "Le son continue quand l'écran s'éteint ou que vous quittez l'app, avec les commandes sur l'écran verrouillé.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Marque-pages dans une vidéo, capture de l'image affichée, et découpe d'un extrait à enregistrer ou partager.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Le geste vertical règle le volume du téléphone à droite et la luminosité à gauche ; l'orientation est retrouvée au retour dans l'app."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-10T12:00:00Z",
+  "titre": "Sous-titres et doublage",
+  "items": [
+   {
+    "texte": "Tous les sous-titres sont maintenant mis en forme, pas seulement ceux générés par l'app : deux lignes équilibrées, ponctuation à la française et durée adaptée à la vitesse de lecture, sur iPhone comme sur Android. Vos fichiers d'origine ne sont pas modifiés, et le réglage se coupe dans les Réglages."
+   },
+   {
+    "texte": "Génération des sous-titres par reconnaissance de la voix, en neuf langues, avec détection automatique de la langue parlée.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Sur un long film, le travail est gardé en route : vous pouvez arrêter et reprendre là où vous en étiez sans rien perdre.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Minutage de qualité cinéma : chaque sous-titre reste le temps d'être lu, deux lignes au maximum, ponctuation ajoutée et hésitations retirées.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Doublage en français d'une vidéo en langue étrangère, avec la voix d'origine coupée ou gardée en fond."
+   },
+   {
+    "texte": "Affichage de deux langues à la fois, décalage réglable, et taille des sous-titres au choix."
+   },
+   {
+    "texte": "Mise en forme soignée : deux lignes équilibrées coupées au bon endroit, espaces et apostrophes à la française, majuscules en début de phrase, et plus de sous-titre d'un mot qui clignote.",
+    "plateforme": "iOS"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-10T12:00:00Z",
+  "titre": "Cinevo : nouveau nom, nouvelles icônes",
+  "items": [
+   {
+    "texte": "L'application s'appelle désormais Cinevo, dans l'app comme dans SideStore."
+   },
+   {
+    "texte": "Dix-sept icônes au choix dans Réglages › Icône de l'application : triangle plein, en contour, dans un cercle, en néon, en pellicule, et plusieurs couleurs."
+   },
+   {
+    "texte": "Le nom affiché sous l'icône reste modifiable quand vous le souhaitez."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-10T12:00:00Z",
+  "titre": "Navigateur plus sûr et plus rapide",
+  "items": [
+   {
+    "texte": "Bloqueur de publicités et de traqueurs : les requêtes vers une cinquantaine de régies ne partent jamais, les pages se chargent plus vite."
+   },
+   {
+    "texte": "Navigation privée, et effacement en un geste des cookies, caches et historique."
+   },
+   {
+    "texte": "Quand le verrouillage est actif, le contenu de l'app n'apparaît plus dans le sélecteur d'applications.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Les reels de Facebook et Instagram sont mieux cadrés, et le bouton de téléchargement vise bien la vidéo en cours."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-10T12:00:00Z",
+  "titre": "Retirer un filigrane",
+  "items": [
+   {
+    "texte": "Jusqu'à trois zones déplaçables, avec un aperçu en direct et un début et une fin pour chacune."
+   },
+   {
+    "texte": "Détection automatique du logo, ou simple toucher dessus pour poser la zone."
+   },
+   {
+    "texte": "Deux modes : flouter, ou effacer en reconstituant le fond."
+   },
+   {
+    "texte": "Zones types pour TikTok, Instagram, Facebook, YouTube Shorts, Snapchat, CapCut, Kwai, Pinterest et les bandeaux de chaîne."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-10T12:00:00Z",
+  "titre": "Téléchargements",
+  "items": [
+   {
+    "texte": "Téléchargement depuis le navigateur intégré : un toucher ajoute la vidéo à la file et vous continuez à défiler."
+   },
+   {
+    "texte": "Moins d'échecs « format non disponible » : l'app se rabat sur le meilleur format réellement proposé."
+   },
+   {
+    "texte": "Option « seulement en Wi-Fi » : la file se met en pause en données mobiles et repart au retour du Wi-Fi.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Liens directs vers un fichier vidéo, et file d'attente avec pause générale."
+   }
+  ]
+ },
+ {
+  "date": "2026-12-09T12:00:00Z",
+  "titre": "Bibliothèque",
+  "items": [
+   {
+    "texte": "Les séries sont reconnues au nom du fichier et rangées par saison et par épisode.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "« Continuer à regarder » ramène à l'endroit exact où vous vous étiez arrêté."
+   },
+   {
+    "texte": "Sélection de plusieurs vidéos, sons ou photos pour les envoyer dans la galerie, dans Fichiers, les partager ou les supprimer."
+   },
+   {
+    "texte": "Ménage : doublons, fichiers vides ou abîmés et gros fichiers jamais ouverts, avec la place récupérée.",
+    "plateforme": "iOS"
+   },
+   {
+    "texte": "Recherche d'une phrase dans les sous-titres de toute la bibliothèque.",
+    "plateforme": "iOS"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-09T12:00:00Z",
+  "titre": "Apparence",
+  "items": [
+   {
+    "texte": "Fond bleu ciel par défaut, mode clair revu partout, et barre du bas en verre où l'on glisse le doigt d'un onglet à l'autre."
+   },
+   {
+    "texte": "Espace ajusté sous la barre flottante pour que le dernier élément de chaque liste reste atteignable."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-17T12:00:00Z",
+  "titre": "Compression et conversion",
+  "items": [
+   {
+    "texte": "Compression revue : tailles annoncées plus justes, vignettes uniformes et écran plus clair."
+   },
+   {
+    "texte": "Conversion d'une vidéo en audio, et montage audio intégré."
+   }
+  ]
+ },
+ {
+  "date": "2026-11-07T12:00:00Z",
+  "titre": "Accueil et navigation",
+  "items": [
+   {
+    "texte": "Accueil réorganisé, lecteur audio intégré et navigation unifiée entre les onglets."
+   }
+  ]
+ },
+ {
+  "date": "2026-10-15T12:00:00Z",
+  "titre": "Mises à jour dans l'application",
+  "items": [
+   {
+    "texte": "L'app signale elle-même une nouvelle version et affiche l'historique des nouveautés."
+   },
+   {
+    "texte": "Nom de l'application modifiable, et écran qui ne s'éteint plus pendant une lecture."
+   }
+  ]
+ },
+ {
+  "date": "2026-10-10T12:00:00Z",
+  "titre": "Les débuts",
+  "items": [
+   {
+    "texte": "Première version : téléchargement depuis les plateformes, navigateur intégré, bibliothèque et lecteur vidéo."
+   },
+   {
+    "texte": "Version Android, en plus de l'iPhone."
+   }
+  ]
+ }
 ]

@@ -12,6 +12,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import com.faxel.app.data.SeriesStore
+import com.faxel.app.data.IntroFinder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -393,6 +396,61 @@ private fun Header(context: Context, canSelect: Boolean) {
 // MARK: Vidéos rangées par dossier
 
 /** Onglet Séries : les séries reconnues au nom du fichier, puis leurs saisons et épisodes. */
+/** Repère le générique commun à deux épisodes, comme le « Passer l'intro » de Netflix. */
+@Composable
+private fun IntroRow(name: String, files: List<File>) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var searching by remember(name) { mutableStateOf(false) }
+    var intro by remember(name) { mutableStateOf(SeriesStore.intro(name)) }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val label = when {
+            searching -> stringResourceSafe(R.string.intro_searching)
+            intro != null -> stringResourceSafe(R.string.intro_found, fmtClock(intro!!.first), fmtClock(intro!!.second))
+            else -> stringResourceSafe(R.string.intro_search)
+        }
+        TextButton(
+            enabled = !searching && files.size >= 2,
+            onClick = {
+                searching = true
+                scope.launch {
+                    val found = withContext(Dispatchers.IO) {
+                        var result: LongArray? = null
+                        for (pair in 0 until minOf(3, files.size - 1)) {
+                            result = IntroFinder.common(files[pair], files[pair + 1])
+                            if (result != null) break
+                        }
+                        result
+                    }
+                    searching = false
+                    if (found != null) {
+                        SeriesStore.setIntro(name, found[0], found[1])
+                        intro = SeriesStore.intro(name)
+                        Toast.makeText(context, context.getString(R.string.intro_ok, fmtClock(found[0]), fmtClock(found[1])), Toast.LENGTH_LONG).show()
+                    } else {
+                        Toast.makeText(context, context.getString(R.string.intro_none), Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+        ) { Text(label, color = accent, fontSize = 13.sp) }
+        if (intro != null && !searching) {
+            TextButton(onClick = {
+                SeriesStore.forgetIntro(name)
+                intro = null
+            }) { Text(stringResourceSafe(R.string.intro_forget), color = Muted, fontSize = 13.sp) }
+        }
+    }
+}
+
+/** Minutes:secondes à partir de millisecondes. */
+private fun fmtClock(ms: Long): String {
+    val total = (ms / 1000).toInt()
+    return "%d:%02d".format(total / 60, total % 60)
+}
+
 private fun LazyGridScope.series(all: List<Entry>, context: Context) {
     val model = LibraryModel
     val videos = all.filter { it.isVideo }
@@ -436,6 +494,7 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
             Thumb(preview.thumbnail, preview.path, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
             Spacer(Modifier.height(8.dp))
             Text(preview.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            IntroRow(open.name, open.episodes.map { File(it.entry.path) })
             if (seasons.size > 1) {
                 Spacer(Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

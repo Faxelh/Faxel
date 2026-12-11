@@ -326,4 +326,10 @@
     <string name="icon_avance">Avance</string>
     <string name="icon_telecharger">Téléchargement</string>
     <string name="by_author">par Faxel Kwadio</string>
+    <string name="intro_search">Chercher l'intro automatiquement</string>
+    <string name="intro_searching">Recherche de l'intro…</string>
+    <string name="intro_found">Intro : %1$s → %2$s</string>
+    <string name="intro_forget">Oublier</string>
+    <string name="intro_ok">Intro trouvée : de %1$s à %2$s. Le bouton « Passer l'intro » apparaîtra pendant la lecture.</string>
+    <string name="intro_none">Aucune intro commune trouvée. Vous pouvez la marquer à la main pendant la lecture.</string>
 </resources>

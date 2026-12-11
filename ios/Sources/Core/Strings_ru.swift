@@ -992,4 +992,9 @@ let RU: [String: String] = [
     "Micro": "Микрофон",
     "Double croche": "Шестнадцатая",
     "par Faxel Kwadio": "от Faxel Kwadio",
+    "Chercher l'intro automatiquement": "Найти вступление автоматически",
+    "Oublier l'intro ({a} → {b})": "Забыть вступление ({a} → {b})",
+    "Intro de la série": "Вступление сериала",
+    "Intro trouvée : de {a} à {b}. Le bouton « Passer l'intro » apparaîtra pendant la lecture.": "Вступление найдено: с {a} до {b}. Кнопка «Пропустить вступление» появится при воспроизведении.",
+    "Aucune intro commune trouvée. Vous pouvez la marquer à la main pendant la lecture.": "Общее вступление не найдено. Его можно отметить вручную при воспроизведении.",
 ]

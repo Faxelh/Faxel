@@ -992,4 +992,9 @@ let DE: [String: String] = [
     "Micro": "Mikro",
     "Double croche": "Sechzehntelnote",
     "par Faxel Kwadio": "von Faxel Kwadio",
+    "Chercher l'intro automatiquement": "Intro automatisch finden",
+    "Oublier l'intro ({a} → {b})": "Intro verwerfen ({a} → {b})",
+    "Intro de la série": "Serien-Intro",
+    "Intro trouvée : de {a} à {b}. Le bouton « Passer l'intro » apparaîtra pendant la lecture.": "Intro gefunden: von {a} bis {b}. Die Schaltfläche „Intro überspringen“ erscheint bei der Wiedergabe.",
+    "Aucune intro commune trouvée. Vous pouvez la marquer à la main pendant la lecture.": "Kein gemeinsames Intro gefunden. Sie können es während der Wiedergabe selbst markieren.",
 ]

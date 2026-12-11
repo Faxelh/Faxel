@@ -324,4 +324,10 @@
     <string name="icon_avance">Fast forward</string>
     <string name="icon_telecharger">Download</string>
     <string name="by_author">by Faxel Kwadio</string>
+    <string name="intro_search">Find the intro automatically</string>
+    <string name="intro_searching">Looking for the intro…</string>
+    <string name="intro_found">Intro: %1$s → %2$s</string>
+    <string name="intro_forget">Forget</string>
+    <string name="intro_ok">Intro found: from %1$s to %2$s. The “Skip intro” button will appear during playback.</string>
+    <string name="intro_none">No shared intro found. You can mark it by hand during playback.</string>
 </resources>
