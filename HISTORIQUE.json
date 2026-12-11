@@ -1,5 +1,23 @@
 [
  {
+  "date": "2026-12-11T16:50:14Z",
+  "titre": "Accueil Android repensé : en-tête lisible et tuiles colorées",
+  "items": [
+   {
+    "texte": "HomeScreen : l'en-tête passe en Column. La date occupe sa propre ligne (plus de bouton Outils collé devant), puis une ligne titre + recherche + profil (ronds ramenés à 44 dp).",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Les six entrées de l'accueil deviennent des tuiles HomeTile en dégradé (Brush.linearGradient), deux par ligne, coins 20 dp, à la manière de l'accueil de Music. Le menu Outils est désormais une tuile avec son DropdownMenu ancré.",
+    "plateforme": "android"
+   },
+   {
+    "texte": "Prefs.homeTitleSize : défaut ramené de 26 à 22 (et le bouton de réinitialisation suit). Le prénom est collé au bonjour sur une même ligne, la virgule du texte de salutation est retirée côté code.",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
   "date": "2026-12-11T16:34:49Z",
   "titre": "Correction : apostrophes non échappées dans les textes Android",
   "items": [

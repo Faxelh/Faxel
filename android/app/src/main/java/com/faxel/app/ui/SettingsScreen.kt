@@ -283,10 +283,10 @@ private fun ProfileSection(onRemovePhoto: () -> Unit, onChoosePhoto: () -> Unit)
                 valueRange = 18f..40f,
                 steps = 21,
             )
-            if (Prefs.homeTitleSize.value != 26f) {
+            if (Prefs.homeTitleSize.value != 22f) {
                 Text(
                     stringResource(R.string.home_title_size_reset), color = accent, fontSize = 14.sp,
-                    modifier = Modifier.clickable { Prefs.homeTitleSize.value = 26f }.padding(vertical = 8.dp),
+                    modifier = Modifier.clickable { Prefs.homeTitleSize.value = 22f }.padding(vertical = 8.dp),
                 )
             }
         }

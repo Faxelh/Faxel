@@ -1,5 +1,20 @@
 [
  {
+  "date": "2026-12-11T16:50:14Z",
+  "titre": "Accueil Android : nouveau design",
+  "items": [
+   {
+    "texte": "La date a maintenant sa propre ligne, plus rien ne la serre, et le titre tient sur une ligne avec votre prénom."
+   },
+   {
+    "texte": "Les entrées de l'accueil deviennent des tuiles colorées, deux par ligne, comme dans Music. Les outils audio et vidéo sont l'une d'elles."
+   },
+   {
+    "texte": "Le titre est plus petit par défaut, et reste réglable dans les Réglages."
+   }
+  ]
+ },
+ {
   "date": "2026-12-11T16:33:25Z",
   "titre": "Écrans allégés et taille du titre réglable",
   "items": [

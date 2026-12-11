@@ -76,7 +76,7 @@ object Prefs {
     val subtitlePolish = BoolPref("subtitlePolish", true)
     val visualizerPermissionAsked = BoolPref("visualizerPermissionAsked", false)
     /** Taille du titre de l'accueil, réglable comme sur iPhone. */
-    val homeTitleSize = FloatPref("homeTitleSize", 26f)
+    val homeTitleSize = FloatPref("homeTitleSize", 22f)
 
     /** Mode nuit du lecteur vidéo : 0 = normal, jusqu'à 0,85 = très sombre. */
     fun videoNight(): Float = prefs.getFloat("videoNight", 0f)
