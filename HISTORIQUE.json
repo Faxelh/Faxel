@@ -1,5 +1,15 @@
 [
  {
+  "date": "2026-12-11T16:34:49Z",
+  "titre": "Correction : apostrophes non échappées dans les textes Android",
+  "items": [
+   {
+    "texte": "Les chaînes intro_search, intro_searching et intro_ok contenaient une apostrophe nue : aapt refuse de compiler les ressources (« Invalid unicode escape sequence »). Toutes les apostrophes et guillemets droits des strings.xml sont désormais échappés, et un contrôle (check_strings) les vérifie avant chaque livraison.",
+    "plateforme": "android"
+   }
+  ]
+ },
+ {
   "date": "2026-12-11T16:33:25Z",
   "titre": "Interface épurée, titre réglable et mise en page tablette",
   "items": [
