@@ -426,4 +426,5 @@
     <string name="sp_lang_missing">Выбранный язык не загружен на этом телефоне. Откройте настройки голосового ввода, чтобы добавить его.</string>
     <string name="sp_no_audio">Не удалось прочитать звук этого видео.</string>
     <string name="sp_nothing">В этом видео речь не распознана.</string>
+    <string name="lang_code">ru</string>
 </resources>

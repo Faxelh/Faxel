@@ -426,4 +426,5 @@
     <string name="sp_lang_missing">Die gewählte Sprache ist auf diesem Telefon nicht geladen. Öffnen Sie die Spracheingabe-Einstellungen, um sie hinzuzufügen.</string>
     <string name="sp_no_audio">Der Ton dieses Videos konnte nicht gelesen werden.</string>
     <string name="sp_nothing">In diesem Video wurde keine Sprache erkannt.</string>
+    <string name="lang_code">de</string>
 </resources>

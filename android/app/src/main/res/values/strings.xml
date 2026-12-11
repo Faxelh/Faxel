@@ -428,4 +428,5 @@
     <string name="sp_lang_missing">La langue choisie n\'est pas téléchargée sur ce téléphone. Ouvrez les réglages de la saisie vocale pour l\'ajouter.</string>
     <string name="sp_no_audio">Le son de cette vidéo n\'a pas pu être lu.</string>
     <string name="sp_nothing">Aucune parole n\'a été reconnue dans cette vidéo.</string>
+    <string name="lang_code">fr</string>
 </resources>

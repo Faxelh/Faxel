@@ -426,4 +426,5 @@
     <string name="sp_lang_missing">The chosen language is not downloaded on this phone. Open the voice input settings to add it.</string>
     <string name="sp_no_audio">The sound of this video could not be read.</string>
     <string name="sp_nothing">No speech was recognised in this video.</string>
+    <string name="lang_code">en</string>
 </resources>
