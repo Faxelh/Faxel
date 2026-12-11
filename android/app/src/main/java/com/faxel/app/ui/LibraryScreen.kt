@@ -164,11 +164,15 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     val model = LibraryModel
     val context = LocalContext.current
     val selection = model.selection
-    BackHandler(enabled = model.folder != null || model.playlist != null || model.gallery != null || selection.active) {
+    BackHandler(
+        enabled = model.folder != null || model.playlist != null || model.gallery != null ||
+            model.series != null || selection.active,
+    ) {
         when {
             selection.active -> selection.finish()
             model.gallery != null -> model.gallery = null
             model.playlist != null -> model.playlist = null
+            model.series != null -> model.series = null
             else -> model.folder = null
         }
     }
@@ -198,6 +202,10 @@ fun LibraryScreen(onOpenAudio: () -> Unit) {
     // Ce que « Tout sélectionner » prend dans la vue actuelle.
     val selectable = when (model.section) {
         Section.Videos -> all.filter { it.isVideo && (model.folder == null || it.folderPath == model.folder) }
+        Section.Series -> {
+            val groups = SeriesStore.groups(all.filter { it.isVideo })
+            groups.firstOrNull { it.name == model.series }?.episodes?.map { it.entry } ?: emptyList()
+        }
         Section.Music -> all.filter { it.isAudio }
         Section.Favorites -> all.filter { it.path in Engine.favorites }
         Section.Playlists -> model.playlist?.let { id ->
@@ -311,13 +319,14 @@ private fun Header(context: Context, canSelect: Boolean) {
     var layoutMenu by remember { mutableStateOf(false) }
     Column {
         val title = when {
+            model.series != null -> model.series!!
             model.folder != null -> File(model.folder!!).name
             model.playlist != null -> Engine.playlists.firstOrNull { it.id == model.playlist }?.name ?: ""
             else -> stringResource(R.string.tab_library)
         }
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (model.folder != null || model.playlist != null) {
-                IconButton(onClick = { model.folder = null; model.playlist = null }) {
+            if (model.folder != null || model.playlist != null || model.series != null) {
+                IconButton(onClick = { model.folder = null; model.playlist = null; model.series = null }) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, null, tint = accent)
                 }
             }
@@ -451,22 +460,18 @@ private fun LazyGridScope.series(all: List<Entry>, context: Context) {
             open.episodes(season).forEach { episode ->
                 val seen = episode.entry.path in SeriesStore.watched
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).combinedClickable(
-                        onClick = {
-                            // Un seul toucher montre l'épisode ; le bouton Lire le lance.
-                            preview = episode.entry
-                        },
-                        onLongClick = {
-                            SeriesStore.markWatched(episode.entry.path, !seen)
-                        },
-                    ).padding(vertical = 8.dp),
+                    // Un seul toucher montre l'épisode ; le bouton Lire le lance.
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                        .clickable { preview = episode.entry }
+                        .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${episode.number}",
+                        if (seen) "✓" else "${episode.number}",
                         color = if (seen) Muted else accent,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(34.dp),
+                        modifier = Modifier.width(34.dp)
+                            .clickable { SeriesStore.markWatched(episode.entry.path, !seen) },
                     )
                     Text(
                         episode.entry.title,
