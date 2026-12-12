@@ -450,4 +450,15 @@
     <string name="ai_lang_unsupported">Für diese Sprache gibt es noch keine Erkennungsstimme.</string>
     <string name="ai_download_failed">Download fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.</string>
     <string name="ai_download_cancelled">Download gestoppt.</string>
+    <string name="cv_title">Natürliche KI-Stimmen (online)</string>
+    <string name="cv_key_saved">Schlüssel gespeichert</string>
+    <string name="cv_remove">Entfernen</string>
+    <string name="cv_key_hint">OpenAI-Schlüssel (sk-…)</string>
+    <string name="cv_save_key">Schlüssel speichern</string>
+    <string name="cv_where">Den Schlüssel erstellen Sie auf platform.openai.com › API keys. Die Nutzung ist beim Dienst kostenpflichtig.</string>
+    <string name="cv_main">Hauptstimme</string>
+    <string name="cv_other">Zweite Person</string>
+    <string name="cv_key_refused">Schlüssel vom Dienst abgelehnt. Bitte prüfen.</string>
+    <string name="cv_quota">Kontingent des Dienstes erreicht. Später erneut versuchen.</string>
+    <string name="cv_error">Der Sprachdienst antwortete %1$d.</string>
 </resources>

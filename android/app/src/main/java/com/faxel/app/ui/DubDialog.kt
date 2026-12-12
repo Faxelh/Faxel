@@ -125,6 +125,7 @@ fun DubDialog(onClose: () -> Unit) {
                         }
                     }
                 }
+                CloudVoiceSettings(enabled = !working)
                 Text(
                     "À savoir\n" +
                         "• La voix de synthèse n'imite pas les acteurs : ce n'est pas un vrai doublage de film comme sur Netflix, qui demande un service en ligne.\n" +
@@ -173,4 +174,81 @@ fun DubDialog(onClose: () -> Unit) {
         },
         dismissButton = { TextButton(enabled = !working, onClick = onClose) { Text("Fermer") } },
     )
+}
+
+
+/** Réglages des voix IA en ligne : interrupteur, clé du service, voix principale et deuxième voix. */
+@Composable
+private fun CloudVoiceSettings(enabled: Boolean) {
+    var wanted by remember { mutableStateOf(com.faxel.app.playback.CloudVoice.wanted) }
+    var hasKey by remember { mutableStateOf(com.faxel.app.playback.CloudVoice.apiKey != null) }
+    var keyText by remember { mutableStateOf("") }
+    var main by remember { mutableStateOf(com.faxel.app.playback.CloudVoice.mainVoice) }
+    var other by remember { mutableStateOf(com.faxel.app.playback.CloudVoice.otherVoice) }
+    var mainMenu by remember { mutableStateOf(false) }
+    var otherMenu by remember { mutableStateOf(false) }
+    val voices = com.faxel.app.playback.CloudVoice.voices
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(str(R.string.cv_title), fontSize = 14.sp, modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(checked = wanted, enabled = enabled, onCheckedChange = {
+                wanted = it
+                com.faxel.app.playback.CloudVoice.wanted = it
+            })
+        }
+        if (wanted) {
+            if (hasKey) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(str(R.string.cv_key_saved), fontSize = 13.sp, color = accent, modifier = Modifier.weight(1f))
+                    TextButton(onClick = {
+                        com.faxel.app.playback.CloudVoice.apiKey = null
+                        hasKey = false
+                    }) { Text(str(R.string.cv_remove)) }
+                }
+            } else {
+                androidx.compose.material3.OutlinedTextField(
+                    value = keyText,
+                    onValueChange = { keyText = it },
+                    singleLine = true,
+                    label = { Text(str(R.string.cv_key_hint)) },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                )
+                TextButton(enabled = keyText.trim().length >= 20, onClick = {
+                    com.faxel.app.playback.CloudVoice.apiKey = keyText
+                    keyText = ""
+                    hasKey = com.faxel.app.playback.CloudVoice.apiKey != null
+                }) { Text(str(R.string.cv_save_key)) }
+                Text(str(R.string.cv_where), fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(str(R.string.cv_main), fontSize = 13.sp)
+                Box {
+                    OutlinedButton(onClick = { mainMenu = true }) { Text(voices.firstOrNull { it.first == main }?.second ?: main) }
+                    DropdownMenu(expanded = mainMenu, onDismissRequest = { mainMenu = false }) {
+                        voices.forEach { (id, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = {
+                                main = id; com.faxel.app.playback.CloudVoice.mainVoice = id; mainMenu = false
+                            })
+                        }
+                    }
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(str(R.string.cv_other), fontSize = 13.sp)
+                Box {
+                    OutlinedButton(onClick = { otherMenu = true }) { Text(voices.firstOrNull { it.first == other }?.second ?: other) }
+                    DropdownMenu(expanded = otherMenu, onDismissRequest = { otherMenu = false }) {
+                        voices.forEach { (id, label) ->
+                            DropdownMenuItem(text = { Text(label) }, onClick = {
+                                other = id; com.faxel.app.playback.CloudVoice.otherVoice = id; otherMenu = false
+                            })
+                        }
+                    }
+                }
+            }
+        }
+        com.faxel.app.playback.VideoDubber.cloudError?.let {
+            Text(it, fontSize = 12.sp, color = Color(0xFFFFB84D))
+        }
+    }
 }

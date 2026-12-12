@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-12T07:10:56Z",
+    "titre": "Doublage : voix IA naturelles et meilleures voix du téléphone",
+    "titre_en": "Dubbing: natural AI voices and the phone's best voices",
+    "titre_es": "Doblaje: voces IA naturales y las mejores voces del teléfono",
+    "titre_de": "Synchronisation: natürliche KI-Stimmen und die besten Stimmen des Telefons",
+    "titre_ru": "Озвучка: естественные голоса ИИ и лучшие голоса телефона",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Nouveau : voix IA naturelles pour le doublage, proches d'une vraie voix de film, avec une voix pour la personne principale et une autre pour celle qui répond. Elles demandent une clé du service OpenAI (payant à l'usage) à coller dans les réglages du doublage. Les répliques sont préparées à l'avance et accélérées légèrement si besoin pour suivre l'image.",
+        "en": "New: natural AI voices for dubbing, close to a real film voice, with one voice for the main speaker and another for the one replying. They need an OpenAI key (pay as you go) pasted into the dubbing settings. Lines are prepared ahead and slightly sped up if needed to follow the picture.",
+        "es": "Nuevo: voces IA naturales para el doblaje, cercanas a una voz de película real, con una voz para la persona principal y otra para quien responde. Necesitan una clave de OpenAI (de pago por uso) que se pega en los ajustes del doblaje. Las frases se preparan con antelación y se aceleran un poco si hace falta para seguir la imagen.",
+        "de": "Neu: natürliche KI-Stimmen für die Synchronisation, nah an einer echten Filmstimme, mit einer Stimme für die Hauptperson und einer anderen für die antwortende Person. Sie brauchen einen OpenAI-Schlüssel (nutzungsbasiert bezahlt) in den Synchronisationseinstellungen. Die Sätze werden vorab vorbereitet und bei Bedarf leicht beschleunigt, um dem Bild zu folgen.",
+        "ru": "Новое: естественные голоса ИИ для озвучки, близкие к настоящему киноголосу, с одним голосом для главного собеседника и другим для отвечающего. Нужен ключ OpenAI (оплата по факту), который вставляется в настройках озвучки. Реплики готовятся заранее и при необходимости слегка ускоряются, чтобы успевать за картинкой."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Sans clé, Cinevo prend la meilleure voix installée (Premium ou Améliorée sur iPhone), une voix de l'autre genre pour la personne qui répond, et accélère moins pour garder un son naturel. Les sons de la scène ([Acclamations]…) ne sont plus lus à voix haute.",
+        "en": "Without a key, Cinevo uses the best installed voice (Premium or Enhanced on iPhone), a voice of the other gender for the person replying, and speeds up less to keep it natural. Scene sounds ([Cheering]…) are no longer read aloud.",
+        "es": "Sin clave, Cinevo usa la mejor voz instalada (Premium o Mejorada en iPhone), una voz del otro género para quien responde, y acelera menos para que suene natural. Los sonidos de la escena ([Ovación]…) ya no se leen en voz alta.",
+        "de": "Ohne Schlüssel nimmt Cinevo die beste installierte Stimme (Premium oder Erweitert auf dem iPhone), eine Stimme des anderen Geschlechts für die antwortende Person, und beschleunigt weniger, damit es natürlich klingt. Geräusche der Szene ([Jubel]…) werden nicht mehr vorgelesen.",
+        "ru": "Без ключа Cinevo берёт лучший установленный голос (Premium или Улучшенный на iPhone), голос другого пола для отвечающего и меньше ускоряет речь, чтобы звучало естественно. Звуки сцены ([Ликование]…) больше не зачитываются."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T07:02:08Z",
     "titre": "Sous-titres IA : sons de la scène, deux langues lisibles, dossier « Mes sous-titres »",
     "titre_en": "AI subtitles: scene sounds, readable dual languages, “My subtitles” folder",

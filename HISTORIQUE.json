@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-12T07:10:56Z",
+    "titre": "Doublage : CloudVoice (OpenAI gpt-4o-mini-tts) + choix de voix locales",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "CloudVoice.swift (clé dans le trousseau, POST /v1/audio/speech, cache MP3 temporaire) ; VoiceDubber réécrit : préchargement 25 répliques / 3 requêtes, AVAudioPlayer avec enableRate (1–1,3×), repli voix locale, arrêt du cloud sur 401/429 ; voix locales filtrées (sans Eloquence/fantaisie), Premium puis région, deuxième voix de l'autre genre ; DubbingView : section Voix IA + conseil Premium."
+      },
+      {
+        "plateforme": "android",
+        "texte": "playback/CloudVoice.kt (clé dans les SharedPreferences privées), VideoDubber réécrit (coroutines IO, MediaPlayer + PlaybackParams, Voice la plus haute qualité fr-FR, deuxième voix), CloudVoiceSettings dans DubDialog, 11 chaînes cv_* dans les cinq langues. Non compilé."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T07:02:08Z",
     "titre": "Sous-titres IA : SoundAnalysis/YAMNet, bilingue séparé, dossier, moteur Vosk Android",
     "items": [

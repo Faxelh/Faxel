@@ -450,4 +450,15 @@
     <string name="ai_lang_unsupported">Este idioma aún no tiene voz de reconocimiento.</string>
     <string name="ai_download_failed">No se pudo descargar. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="ai_download_cancelled">Descarga detenida.</string>
+    <string name="cv_title">Voces IA naturales (en línea)</string>
+    <string name="cv_key_saved">Clave guardada</string>
+    <string name="cv_remove">Quitar</string>
+    <string name="cv_key_hint">Clave de OpenAI (sk-…)</string>
+    <string name="cv_save_key">Guardar la clave</string>
+    <string name="cv_where">La clave se crea en platform.openai.com › API keys. El uso lo cobra el servicio.</string>
+    <string name="cv_main">Voz principal</string>
+    <string name="cv_other">Segunda persona</string>
+    <string name="cv_key_refused">El servicio rechazó la clave. Compruébala.</string>
+    <string name="cv_quota">Cuota del servicio alcanzada. Inténtalo más tarde.</string>
+    <string name="cv_error">El servicio de voz respondió %1$d.</string>
 </resources>

@@ -450,4 +450,15 @@
     <string name="ai_lang_unsupported">This language has no recognition voice yet.</string>
     <string name="ai_download_failed">Download failed. Check the connection and try again.</string>
     <string name="ai_download_cancelled">Download stopped.</string>
+    <string name="cv_title">Natural AI voices (online)</string>
+    <string name="cv_key_saved">Key saved</string>
+    <string name="cv_remove">Remove</string>
+    <string name="cv_key_hint">OpenAI key (sk-…)</string>
+    <string name="cv_save_key">Save the key</string>
+    <string name="cv_where">Create the key on platform.openai.com › API keys. Usage is billed by the service.</string>
+    <string name="cv_main">Main voice</string>
+    <string name="cv_other">Second person</string>
+    <string name="cv_key_refused">Key rejected by the service. Please check it.</string>
+    <string name="cv_quota">Service quota reached. Try again later.</string>
+    <string name="cv_error">The voice service answered %1$d.</string>
 </resources>

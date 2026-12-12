@@ -452,4 +452,15 @@
     <string name="ai_lang_unsupported">Cette langue n\'a pas encore de voix de reconnaissance.</string>
     <string name="ai_download_failed">Téléchargement impossible. Vérifiez la connexion et réessayez.</string>
     <string name="ai_download_cancelled">Téléchargement arrêté.</string>
+    <string name="cv_title">Voix IA naturelles (en ligne)</string>
+    <string name="cv_key_saved">Clé enregistrée</string>
+    <string name="cv_remove">Retirer</string>
+    <string name="cv_key_hint">Clé OpenAI (sk-…)</string>
+    <string name="cv_save_key">Enregistrer la clé</string>
+    <string name="cv_where">La clé se crée sur platform.openai.com › API keys. L\'usage est payant chez le service.</string>
+    <string name="cv_main">Voix principale</string>
+    <string name="cv_other">Deuxième personne</string>
+    <string name="cv_key_refused">Clé refusée par le service. Vérifiez-la.</string>
+    <string name="cv_quota">Quota du service atteint. Réessayez plus tard.</string>
+    <string name="cv_error">Le service de voix a répondu %1$d.</string>
 </resources>

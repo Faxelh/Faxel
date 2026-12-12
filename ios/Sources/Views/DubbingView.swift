@@ -21,6 +21,11 @@ struct DubbingView: View {
     @AppStorage("videoSpeechLanguage") private var videoSpeechLanguage = "en-US"
     @AppStorage("dubVoiceId") private var voiceId = ""
     @AppStorage("dubOriginalVolume") private var originalVolume = 0.0
+    @AppStorage("dubCloud") private var cloud = false
+    @AppStorage("dubCloudVoice") private var cloudVoice = "onyx"
+    @AppStorage("dubCloudVoice2") private var cloudVoice2 = "nova"
+    @State private var keyText = ""
+    @State private var hasKey = CloudVoice.apiKey != nil
 
     @State private var useCurrentSubtitles = false
     @State private var working = false
@@ -77,6 +82,50 @@ struct DubbingView: View {
                     Text(L("Source"))
                 }
                 Section {
+                    Toggle(L("Voix IA naturelles (en ligne)"), isOn: $cloud)
+                    if cloud {
+                        if hasKey {
+                            HStack {
+                                Label(L("Clé enregistrée"), systemImage: "key.fill").foregroundStyle(Color.brand)
+                                Spacer()
+                                Button(L("Retirer"), role: .destructive) {
+                                    CloudVoice.apiKey = nil
+                                    hasKey = false
+                                }
+                            }
+                        } else {
+                            SecureField(L("Clé OpenAI (sk-…)"), text: $keyText)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+                            Button(L("Enregistrer la clé")) {
+                                CloudVoice.apiKey = keyText
+                                keyText = ""
+                                hasKey = CloudVoice.apiKey != nil
+                            }
+                            .disabled(keyText.trimmingCharacters(in: .whitespaces).count < 20)
+                            Link(L("Créer une clé sur platform.openai.com"),
+                                 destination: URL(string: "https://platform.openai.com/api-keys")!)
+                        }
+                        Picker(L("Voix principale"), selection: $cloudVoice) {
+                            ForEach(CloudVoice.voices, id: \.0) { Text($0.1).tag($0.0) }
+                        }
+                        Picker(L("Deuxième personne"), selection: $cloudVoice2) {
+                            ForEach(CloudVoice.voices, id: \.0) { Text($0.1).tag($0.0) }
+                        }
+                    }
+                    if let error = video.dubber.cloudError {
+                        Text(error).font(.footnote).foregroundStyle(.orange)
+                    }
+                } header: {
+                    Text(L("Voix IA"))
+                }
+                Section {
+                    if !VoiceDubber.hasNaturalVoice(for: "fr-FR") {
+                        Label(L("Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › Français."),
+                              systemImage: "arrow.down.circle")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                    }
                     Picker(L("Voix française"), selection: $voiceId) {
                         Text(L("Automatique (la plus naturelle)")).tag("")
                         ForEach(voices, id: \.identifier) { voice in

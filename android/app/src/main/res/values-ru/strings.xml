@@ -450,4 +450,15 @@
     <string name="ai_lang_unsupported">Для этого языка пока нет модели распознавания.</string>
     <string name="ai_download_failed">Не удалось загрузить. Проверьте подключение и повторите.</string>
     <string name="ai_download_cancelled">Загрузка остановлена.</string>
+    <string name="cv_title">Естественные голоса ИИ (онлайн)</string>
+    <string name="cv_key_saved">Ключ сохранён</string>
+    <string name="cv_remove">Удалить</string>
+    <string name="cv_key_hint">Ключ OpenAI (sk-…)</string>
+    <string name="cv_save_key">Сохранить ключ</string>
+    <string name="cv_where">Ключ создаётся на platform.openai.com › API keys. Использование оплачивается сервису.</string>
+    <string name="cv_main">Основной голос</string>
+    <string name="cv_other">Второй собеседник</string>
+    <string name="cv_key_refused">Сервис отклонил ключ. Проверьте его.</string>
+    <string name="cv_quota">Лимит сервиса исчерпан. Попробуйте позже.</string>
+    <string name="cv_error">Голосовой сервис ответил %1$d.</string>
 </resources>
