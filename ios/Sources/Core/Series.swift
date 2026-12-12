@@ -600,6 +600,7 @@ struct SeriesDetailView: View {
             .accessibilityLabel(L("Lecture"))
         }
         .listRowBackground(isSelected ? Color.brand.opacity(0.14) : nil)
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
             Button {
                 editing = entry

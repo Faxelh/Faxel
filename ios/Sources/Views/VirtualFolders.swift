@@ -386,6 +386,7 @@ struct VirtualFolderView: View {
                                         VideoTile(track: track, width: geometry.size.width)
                                     }
                                     .buttonStyle(.plain)
+                                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                                     .contextMenu {
                                         itemMenu(track, folder: folder)
                                     } preview: {

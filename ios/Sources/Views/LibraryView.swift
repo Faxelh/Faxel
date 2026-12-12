@@ -94,6 +94,7 @@ struct LibraryView: View {
                                     RecentTile(track: track)
                                 }
                                 .buttonStyle(.plain)
+                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .contextMenu {
                                     TrackActions(track: track, picking: $picking, deleting: $deleting)
                                 }
@@ -465,6 +466,7 @@ struct SongsView: View {
                             TrackActions(track: track, picking: $picking, deleting: $deleting)
                         }
                     }
+                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .contextMenu {
                         TrackActions(track: track, picking: $picking, deleting: $deleting)
                     }
@@ -597,6 +599,7 @@ struct VideosView: View {
                                         .opacity(selection.active && !selection.ids.contains(track.id) ? 0.75 : 1)
                                 }
                                 .buttonStyle(.plain)
+                                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 .contextMenu {
                                     TrackActions(track: track, picking: $picking, deleting: $deleting)
                                 } preview: {
@@ -631,6 +634,7 @@ struct VideosView: View {
                             .padding(.horizontal, 16)
                             .padding(.vertical, 6)
                             .background(Color(.systemBackground))
+                            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .contextMenu {
                                 TrackActions(track: track, picking: $picking, deleting: $deleting)
                             } preview: {
@@ -973,6 +977,7 @@ struct AlbumDetailView: View {
                          onTap: { model.play(tracks, start: index) }) {
                     TrackActions(track: track, picking: $picking, deleting: $deleting)
                 }
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .contextMenu {
                     TrackActions(track: track, picking: $picking, deleting: $deleting)
                 }
@@ -1035,6 +1040,7 @@ struct ArtistDetailView: View {
                     TrackRow(track: track, onTap: { model.play(tracks, start: index) }) {
                         TrackActions(track: track, picking: $picking, deleting: $deleting)
                     }
+                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .contextMenu {
                         TrackActions(track: track, picking: $picking, deleting: $deleting)
                     }
@@ -1111,6 +1117,7 @@ struct DownloadsListView: View {
                         TrackRow(track: track, onTap: { open(track, in: folderItems, at: index) }) {
                             TrackActions(track: track, picking: $picking, deleting: $deleting)
                         }
+                        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .contextMenu {
                             TrackActions(track: track, picking: $picking, deleting: $deleting)
                         }
@@ -1382,6 +1389,7 @@ struct CollectionView: View {
                 menu(for: track)
             }
         }
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu { menu(for: track) }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) { remove(track) } label: {

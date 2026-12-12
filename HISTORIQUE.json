@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T10:20:06Z",
+    "titre": "Correctif build #96 + aperçu de menu contextuel",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "optionName : variable « name » déclarée deux fois (erreur de compilation du build #96), renommée « display ». .contentShape(.contextMenuPreview, RoundedRectangle(12)) devant chaque .contextMenu (13). Texte d'aide supprimé de DownloadView."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T10:05:09Z",
     "titre": "Sous-titres intégrés via AVPlayerItemLegibleOutput, intro auto, ClipView rognage, VideoEditDialog",
     "items": [

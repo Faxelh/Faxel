@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-12T10:20:06Z",
+    "titre": "Appui long plus précis, écran Télécharger épuré",
+    "titre_en": "More precise long press, cleaner Download screen",
+    "titre_es": "Pulsación larga más precisa, pantalla Descargar más limpia",
+    "titre_de": "Präziseres langes Drücken, aufgeräumter Download-Bildschirm",
+    "titre_ru": "Точнее долгое нажатие, чище экран загрузки",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "En maintenant le doigt sur un élément, seul cet élément ressort pour afficher son menu, au lieu de toute la page qui rétrécissait.",
+        "en": "When you hold your finger on an item, only that item lifts to show its menu, instead of the whole page shrinking.",
+        "es": "Al mantener el dedo sobre un elemento, solo ese elemento se destaca para mostrar su menú, en lugar de encogerse toda la página.",
+        "de": "Wenn Sie den Finger auf einem Element halten, hebt sich nur dieses Element mit seinem Menü ab, statt dass die ganze Seite schrumpft.",
+        "ru": "При долгом нажатии выделяется только этот элемент с его меню, а не уменьшается вся страница."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "L'explication sous le bouton Télécharger est retirée.",
+        "en": "The explanation under the Download button is removed.",
+        "es": "Se quita la explicación bajo el botón Descargar.",
+        "de": "Die Erklärung unter der Download-Taste wurde entfernt.",
+        "ru": "Пояснение под кнопкой «Скачать» убрано."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T10:05:09Z",
     "titre": "Sous-titres intégrés fiables, intro passée toute seule, couper et rogner",
     "titre_en": "Reliable built-in subtitles, intro skipped automatically, cut and crop",

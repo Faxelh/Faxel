@@ -191,6 +191,7 @@ struct OnlineResultRow: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .onTapGesture(perform: download)
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
             Button {
                 model.quickDownload([["url": result.url, "title": result.title]], media: "audio", quality: "Meilleure")

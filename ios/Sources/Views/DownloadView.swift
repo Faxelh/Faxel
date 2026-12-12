@@ -116,12 +116,7 @@ struct DownloadView: View {
                         .padding(.top, 10)
                     }
 
-                    Text(L("Dans TikTok, YouTube, Instagram… touchez « Partager » puis « Copier le lien », revenez ici et touchez « Coller »."))
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 26)
-                        .padding(.bottom, 20)
+                    Spacer().frame(height: 20)
 
                     JobsSection(store: model.jobStore)
                 }

@@ -1273,6 +1273,7 @@ struct BrowserView: View {
                 }
                 .frame(width: 44, height: 40)
             }
+            .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contextMenu {
                 Button {
                     browser.newTab()
@@ -1637,6 +1638,7 @@ struct BookmarksHistoryView: View {
                 }
             }
         }
+        .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contextMenu {
             Button {
                 browser.newTab(entry.url)

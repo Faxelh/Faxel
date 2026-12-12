@@ -683,8 +683,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     }
 
     static func optionName(_ option: AVMediaSelectionOption) -> String {
-        let name = option.displayName
-        let base = name.isEmpty ? (option.extendedLanguageTag ?? L("Piste")) : name
+        let display = option.displayName
+        let base = display.isEmpty ? (option.extendedLanguageTag ?? L("Piste")) : display
         let cc = option.hasMediaCharacteristic(.transcribesSpokenDialogForAccessibility)
             || option.hasMediaCharacteristic(.describesMusicAndSoundForAccessibility)
         var name = cc && !base.contains("CC") && !base.contains("SDH") ? base + " CC" : base
