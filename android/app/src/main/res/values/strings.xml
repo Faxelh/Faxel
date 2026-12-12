@@ -429,4 +429,27 @@
     <string name="sp_no_audio">Le son de cette vidéo n\'a pas pu être lu.</string>
     <string name="sp_nothing">Aucune parole n\'a été reconnue dans cette vidéo.</string>
     <string name="lang_code">fr</string>
+    <string name="ai_title">Sous-titres IA</string>
+    <string name="ai_spoken">Langue parlée dans la vidéo</string>
+    <string name="ai_voice_missing">Pour écouter en %1$s, Cinevo télécharge une voix de reconnaissance (environ %2$d Mo, une seule fois). Ensuite tout se fait sans Internet.</string>
+    <string name="ai_downloading">Téléchargement… %1$d %%</string>
+    <string name="ai_download">Télécharger la voix</string>
+    <string name="ai_stop">Arrêter</string>
+    <string name="ai_voice_ready">Voix %1$s prête, hors ligne</string>
+    <string name="ai_sounds">Décrire les sons (acclamations, rires, musique…)</string>
+    <string name="ai_sounds_working">Ajout des sons de la scène…</string>
+    <string name="ai_generate">Générer les sous-titres</string>
+    <string name="ai_done">Sous-titres ajoutés à la vidéo et rangés dans « Mes sous-titres ».</string>
+    <string name="ai_translate_to">Traduire en</string>
+    <string name="ai_translate">Traduire</string>
+    <string name="ai_my_subtitles">Mes sous-titres</string>
+    <string name="ai_close">Fermer</string>
+    <string name="ai_library_empty">Aucun sous-titre généré pour l\'instant.</string>
+    <string name="ai_used">Sous-titres ajoutés à la vidéo.</string>
+    <string name="ai_use">Utiliser</string>
+    <string name="ai_menu">Générer avec l\'IA…</string>
+    <string name="ai_need_model">Téléchargez d\'abord la voix de cette langue dans « Sous-titres IA ».</string>
+    <string name="ai_lang_unsupported">Cette langue n\'a pas encore de voix de reconnaissance.</string>
+    <string name="ai_download_failed">Téléchargement impossible. Vérifiez la connexion et réessayez.</string>
+    <string name="ai_download_cancelled">Téléchargement arrêté.</string>
 </resources>

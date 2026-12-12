@@ -34,6 +34,11 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     @Published private(set) var selectedExternal: URL?
     @Published private(set) var selectedEmbedded: AVMediaSelectionOption?
     @Published private(set) var subtitleText: String?
+    /// Deuxième langue (sous-titres bilingues), affichée à part avec son propre style.
+    @Published private(set) var secondSubtitleText: String?
+    /// Largeur / hauteur de l'image (0 tant qu'elle n'est pas connue) : sert à poser
+    /// les sous-titres juste sous l'image en mode portrait.
+    @Published private(set) var videoAspect: CGFloat = 0
     /// Décalage des sous-titres, gardé pour chaque vidéo.
     @Published var subtitleDelay: Double = 0 {
         didSet {
@@ -186,6 +191,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         secondCues = []
         secondSubtitle = nil
         subtitleText = nil
+        secondSubtitleText = nil
+        videoAspect = 0
         let savedDelays = UserDefaults.standard.dictionary(forKey: "subtitleDelays") as? [String: Double] ?? [:]
         subtitleDelay = savedDelays[track.path] ?? 0
         selectedExternal = nil
@@ -492,6 +499,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
             duration = itemDuration
             updateNowPlaying()
         }
+        if let size = player.currentItem?.presentationSize, size.width > 1, size.height > 1 {
+            let aspect = size.width / size.height
+            if abs(aspect - videoAspect) > 0.01 { videoAspect = aspect }
+        }
         refreshSubtitle()
         dubber.tick(time: currentTime, playing: isPlaying, player: player)
         updateCountdown()
@@ -503,17 +514,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     // MARK: - Sous-titres et pistes
 
     private func refreshSubtitle() {
-        guard selectedExternal != nil, !cues.isEmpty else {
-            if subtitleText != nil { subtitleText = nil }
-            return
-        }
-        var text = SubtitleParser.text(at: currentTime - subtitleDelay, in: cues)
-        // Sous-titres bilingues : la deuxième langue s'affiche en dessous.
-        if !secondCues.isEmpty,
-           let other = SubtitleParser.text(at: currentTime - subtitleDelay, in: secondCues) {
-            text = text.map { $0 + "\n" + other } ?? other
-        }
+        let at = currentTime - subtitleDelay
+        let text = (selectedExternal != nil && !cues.isEmpty) ? SubtitleParser.text(at: at, in: cues) : nil
+        // Sous-titres bilingues : la deuxième langue a sa propre ligne et son propre style.
+        var other = secondCues.isEmpty ? nil : SubtitleParser.text(at: at, in: secondCues)
+        if other == text { other = nil }
         if text != subtitleText { subtitleText = text }
+        if other != secondSubtitleText { secondSubtitleText = other }
     }
 
     /// Choisit (ou retire) la deuxième langue affichée en même temps.
@@ -565,6 +572,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         selectedExternal = nil
         cues = []
         subtitleText = nil
+        secondSubtitleText = nil
         item.select(option, in: group)
         selectedEmbedded = option
     }
@@ -579,6 +587,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         secondCues = []
         secondSubtitle = nil
         subtitleText = nil
+        secondSubtitleText = nil
     }
 
     func selectAudio(_ option: AVMediaSelectionOption) {
@@ -589,7 +598,10 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     /// Fichier .srt / .vtt choisi dans l'app Fichiers : copié à côté de la vidéo
     /// (il sera retrouvé tout seul la prochaine fois).
-    func importSubtitle(_ url: URL) {
+    /// `tag` (« es.ia », « fr.ia ») : nom stable pour les sous-titres faits par Cinevo. Le fichier
+    /// s'appelle alors « Film.es.ia.srt », remplace l'ancien de même langue, et un double est
+    /// rangé dans le dossier « Sous-titres » de l'app (visible dans l'app Fichiers).
+    func importSubtitle(_ url: URL, tag: String? = nil) {
         guard let track = current else { return }
         let scoped = url.startAccessingSecurityScopedResource()
         defer {
@@ -602,6 +614,11 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         }
         let base = track.fileURL.deletingPathExtension()
         var target = base.appendingPathExtension(ext)
+        if let tag = tag {
+            target = URL(fileURLWithPath: base.path + "." + tag + "." + ext)
+            try? FileManager.default.removeItem(at: target)
+            SubtitleLibrary.keep(url, video: track.fileURL, tag: tag)
+        }
         var number = 2
         while FileManager.default.fileExists(atPath: target.path) {
             target = URL(fileURLWithPath: base.path + ".\(number)." + ext)

@@ -1005,4 +1005,10 @@ let RU: [String: String] = [
     "Cinevo n'a pas pu lire le son de cette vidéo. Essayez une autre piste audio dans le lecteur.": "Cinevo не смог прочитать звук этого видео. Попробуйте другую звуковую дорожку в плеере.",
     "Aucune parole n'a été reconnue. Vérifiez la langue choisie, et essayez « Transcription plus précise (Internet) » dans les réglages.": "Речь не распознана. Проверьте выбранный язык и попробуйте «Более точная расшифровка (Интернет)» в настройках.",
     "Le son de cette vidéo a été pris pour de la musique ou du silence. Essayez « Transcription plus précise (Internet) » dans les réglages.": "Звук этого видео принят за музыку или тишину. Попробуйте «Более точная расшифровка (Интернет)» в настройках.",
+    "Aucun sous-titre généré pour l'instant.": "Сгенерированных субтитров пока нет.",
+    "Les sous-titres créés par l'IA ou traduits sont rangés ici, et dans l'app Fichiers : Sur mon iPhone › Cinevo › Sous-titres.": "Субтитры, созданные ИИ или переведённые, хранятся здесь и в приложении «Файлы»: На iPhone › Cinevo › Sous-titres.",
+    "Mes sous-titres": "Мои субтитры",
+    "Utiliser": "Использовать",
+    "Sous-titres : ajout des sons de la scène…": "Субтитры: добавление звуков сцены…",
+    "Décrire les sons (acclamations, rires, musique…)": "Описывать звуки (ликование, смех, музыка…)",
 ]

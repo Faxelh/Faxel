@@ -682,7 +682,10 @@ fun VideoScreen(onClose: () -> Unit) {
                     }
                     Box {
                         IconButton(onClick = { menu = "subs"; show() }) { Icon(Icons.Rounded.ClosedCaption, null, tint = Color.White) }
-                        TrackMenu(menu == "subs", C.TRACK_TYPE_TEXT, allowOff = true) { menu = null }
+                        TrackMenu(
+                            menu == "subs", C.TRACK_TYPE_TEXT, allowOff = true,
+                            onAi = { menu = "ai" }, onLibrary = { menu = "sublib" },
+                        ) { if (menu == "subs") menu = null }
                     }
                     Box {
                         IconButton(onClick = { menu = "audio"; show() }) { Icon(Icons.Rounded.Audiotrack, null, tint = Color.White) }
@@ -871,6 +874,8 @@ fun VideoScreen(onClose: () -> Unit) {
     }
 
         if (menu == "dub") DubDialog(onClose = { menu = null })
+        if (menu == "ai") AiSubtitlesDialog(onClose = { menu = null })
+        if (menu == "sublib") SubtitleLibraryDialog(onClose = { menu = null })
         if (menu == "episodes") {
             AlertDialog(
                 onDismissRequest = { menu = null },
@@ -1034,7 +1039,7 @@ private fun NextCard(seconds: Int, title: String, modifier: Modifier) {
 }
 
 @Composable
-private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onClose: () -> Unit) {
+private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onAi: () -> Unit = {}, onLibrary: () -> Unit = {}, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Relu quand les pistes changent.
@@ -1072,6 +1077,8 @@ private fun TrackMenu(open: Boolean, type: Int, allowOff: Boolean, onClose: () -
         }
         if (type == C.TRACK_TYPE_TEXT && VideoState.current != null) {
             HorizontalDivider()
+            DropdownMenuItem(text = { Text(str(R.string.ai_menu)) }, onClick = { onClose(); onAi() })
+            DropdownMenuItem(text = { Text(str(R.string.ai_my_subtitles)) }, onClick = { onClose(); onLibrary() })
             DropdownMenuItem(
                 text = { Text(str(R.string.vs_translate_menu)) },
                 onClick = {

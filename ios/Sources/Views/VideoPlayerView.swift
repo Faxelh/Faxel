@@ -26,6 +26,7 @@ struct VideoPlayerView: View {
     @AppStorage("autoNextVideo") private var autoNextVideo = true
     @AppStorage("videoNightLevel") private var nightLevel: Double = 0
     @AppStorage("subtitlesOnline") private var subtitlesOnline = false
+    @AppStorage("subtitleSounds") private var subtitleSounds = true
 
     @State private var controlsVisible = true
     @State private var hideWork: DispatchWorkItem?
@@ -91,7 +92,7 @@ struct VideoPlayerView: View {
 
                 gestureLayer(size: geometry.size)
 
-                subtitleLayer(landscape: landscape)
+                subtitleLayer(landscape: landscape, size: geometry.size)
 
                 if video.isBuffering && !scrubbing {
                     ProgressView()
@@ -251,7 +252,8 @@ struct VideoPlayerView: View {
                     if #available(iOS 18.0, *), let subtitle = video.selectedExternal {
                         SubtitleTranslationView(sourceURL: subtitle, initialSourceLanguage: subtitleSpeechLanguageCode,
                                                 initialTargetLanguage: subtitleTargetLanguage == "none" ? "fr" : subtitleTargetLanguage) { translated in
-                            video.importSubtitle(translated)
+                            let target = translated.deletingPathExtension().pathExtension
+                            video.importSubtitle(translated, tag: (target.isEmpty ? "fr" : target) + ".ia")
                             try? FileManager.default.removeItem(at: translated)
                             playerPanel = nil
                             showNotice(L("Sous-titres traduits et ajoutés au lecteur."))
@@ -458,6 +460,10 @@ struct VideoPlayerView: View {
         showControls(autoHide: false)
         showNotice(L("Analyse du son, puis transcription sur cet iPhone…"))
         AISubtitleGenerator.generate(from: track.fileURL, localeIdentifier: videoSpeechLanguage, progress: { index, count in
+            if index < 0 {
+                noticeText = L("Sous-titres : ajout des sons de la scène…")
+                return
+            }
             // Pourcentage plutôt que « 12/190 » : plus parlant sur un film de deux heures.
             let percent = Int(Double(index + 1) / Double(max(count, 1)) * 100)
             noticeText = L("Sous-titres : {percent} % du film", ["percent": "\(percent)"])
@@ -465,7 +471,7 @@ struct VideoPlayerView: View {
             generatingSubtitles = false
             switch result {
             case .success(let url):
-                video.importSubtitle(url)
+                video.importSubtitle(url, tag: subtitleSpeechLanguageCode + ".ia")
                 showNotice(L("Sous-titres IA ajoutés à cette vidéo."))
                 if #available(iOS 18.0, *), subtitleTargetLanguage != "none",
                    subtitleSpeechLanguageCode != subtitleTargetLanguage {
@@ -948,27 +954,68 @@ struct VideoPlayerView: View {
         }
     }
 
-    private func subtitleLayer(landscape: Bool) -> some View {
-        VStack {
-            Spacer()
+    /// Couleur de la deuxième langue : jaune doux, pour la distinguer d'un coup d'œil.
+    private static let secondLanguageColor = Color(red: 1.0, green: 0.86, blue: 0.45)
+
+    private func subtitleBlock(landscape: Bool) -> some View {
+        let main = landscape ? subtitleFont + 2 : subtitleFont
+        return VStack(spacing: 5) {
             if let text = video.subtitleText {
-                Text(text)
-                    .font(.system(size: landscape ? subtitleFont + 2 : subtitleFont, weight: .semibold))
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                    .shadow(color: .black.opacity(0.9), radius: 2, x: 0, y: 1)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(Color.black.opacity(subtitleBackground ? 0.55 : 0))
-                    )
-                    .padding(.horizontal, landscape ? 60 : 16)
+                subtitleLine(text, size: main, weight: .semibold, color: .white, italic: false)
+            }
+            if let other = video.secondSubtitleText {
+                subtitleLine(other, size: max(10, main * 0.86), weight: .medium,
+                             color: Self.secondLanguageColor, italic: true)
             }
         }
-        .padding(.bottom, controlsVisible && !touchLocked ? (landscape ? 96 : 150) : (landscape ? 26 : 60))
-        .animation(.easeOut(duration: 0.2), value: controlsVisible)
-        .allowsHitTesting(false)
+        .padding(.horizontal, landscape ? 60 : 16)
+    }
+
+    private func subtitleLine(_ text: String, size: CGFloat, weight: Font.Weight, color: Color, italic: Bool) -> some View {
+        Text(text)
+            .font(.system(size: size, weight: weight))
+            .italic(italic)
+            .foregroundColor(color)
+            .multilineTextAlignment(.center)
+            .lineSpacing(1)
+            .shadow(color: .black.opacity(0.9), radius: 2, x: 0, y: 1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 3)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(Color.black.opacity(subtitleBackground ? 0.55 : 0))
+            )
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Bas de l'image dans l'écran (mode « Ajuster »), ou nil si on ne le connaît pas.
+    private func pictureBottom(in size: CGSize) -> CGFloat? {
+        guard video.videoAspect > 0, !video.fill, zoom <= 1.01, size.width > 0 else { return nil }
+        let height = min(size.height, size.width / video.videoAspect)
+        return (size.height + height) / 2
+    }
+
+    @ViewBuilder
+    private func subtitleLayer(landscape: Bool, size: CGSize) -> some View {
+        let hasText = video.subtitleText != nil || video.secondSubtitleText != nil
+        // Portrait avec une bande noire sous l'image : les sous-titres se posent juste sous
+        // l'image, à une place fixe, au lieu de flotter tout en bas de l'écran.
+        if !landscape, let bottom = pictureBottom(in: size), size.height - bottom > 110 {
+            VStack(spacing: 0) {
+                if hasText { subtitleBlock(landscape: false) }
+                Spacer(minLength: 0)
+            }
+            .padding(.top, bottom + 10)
+            .allowsHitTesting(false)
+        } else {
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                if hasText { subtitleBlock(landscape: landscape) }
+            }
+            .padding(.bottom, controlsVisible && !touchLocked ? (landscape ? 96 : 150) : (landscape ? 26 : 60))
+            .animation(.easeOut(duration: 0.2), value: controlsVisible)
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: - Commandes
@@ -1151,6 +1198,11 @@ struct VideoPlayerView: View {
                     Button {
                         playerPanel = .ai
                     } label: { Label(L("Générer des sous-titres avec l'IA…"), systemImage: "sparkles") }
+                    NavigationLink {
+                        SubtitleLibraryView { url in
+                            video.importSubtitle(url)
+                        }
+                    } label: { Label(L("Mes sous-titres"), systemImage: "folder") }
                 }
                 if video.externalSubtitles.count > 1 {
                     Section {
@@ -1233,6 +1285,10 @@ struct VideoPlayerView: View {
                     .disabled(detectingLanguage || generatingSubtitles)
                     Toggle(isOn: $subtitlesOnline) {
                         Label(L("Transcription plus précise (Internet)"), systemImage: "antenna.radiowaves.left.and.right")
+                    }
+                    .disabled(generatingSubtitles)
+                    Toggle(isOn: $subtitleSounds) {
+                        Label(L("Décrire les sons (acclamations, rires, musique…)"), systemImage: "waveform.badge.plus")
                     }
                     .disabled(generatingSubtitles)
                     if generatingSubtitles {

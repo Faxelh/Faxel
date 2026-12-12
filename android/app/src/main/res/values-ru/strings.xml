@@ -427,4 +427,27 @@
     <string name="sp_no_audio">Не удалось прочитать звук этого видео.</string>
     <string name="sp_nothing">В этом видео речь не распознана.</string>
     <string name="lang_code">ru</string>
+    <string name="ai_title">Субтитры ИИ</string>
+    <string name="ai_spoken">Язык речи в видео</string>
+    <string name="ai_voice_missing">Чтобы распознавать %1$s, Cinevo загрузит модель распознавания (около %2$d МБ, один раз). Дальше всё работает без интернета.</string>
+    <string name="ai_downloading">Загрузка… %1$d %%</string>
+    <string name="ai_download">Загрузить модель</string>
+    <string name="ai_stop">Остановить</string>
+    <string name="ai_voice_ready">Модель «%1$s» готова, офлайн</string>
+    <string name="ai_sounds">Описывать звуки (ликование, смех, музыка…)</string>
+    <string name="ai_sounds_working">Добавление звуков сцены…</string>
+    <string name="ai_generate">Создать субтитры</string>
+    <string name="ai_done">Субтитры добавлены к видео и сохранены в «Мои субтитры».</string>
+    <string name="ai_translate_to">Перевести на</string>
+    <string name="ai_translate">Перевести</string>
+    <string name="ai_my_subtitles">Мои субтитры</string>
+    <string name="ai_close">Закрыть</string>
+    <string name="ai_library_empty">Сгенерированных субтитров пока нет.</string>
+    <string name="ai_used">Субтитры добавлены к видео.</string>
+    <string name="ai_use">Использовать</string>
+    <string name="ai_menu">Создать с помощью ИИ…</string>
+    <string name="ai_need_model">Сначала загрузите модель этого языка в «Субтитры ИИ».</string>
+    <string name="ai_lang_unsupported">Для этого языка пока нет модели распознавания.</string>
+    <string name="ai_download_failed">Не удалось загрузить. Проверьте подключение и повторите.</string>
+    <string name="ai_download_cancelled">Загрузка остановлена.</string>
 </resources>

@@ -427,4 +427,27 @@
     <string name="sp_no_audio">The sound of this video could not be read.</string>
     <string name="sp_nothing">No speech was recognised in this video.</string>
     <string name="lang_code">en</string>
+    <string name="ai_title">AI subtitles</string>
+    <string name="ai_spoken">Language spoken in the video</string>
+    <string name="ai_voice_missing">To listen in %1$s, Cinevo downloads a recognition voice (about %2$d MB, once). After that everything works offline.</string>
+    <string name="ai_downloading">Downloading… %1$d %%</string>
+    <string name="ai_download">Download the voice</string>
+    <string name="ai_stop">Stop</string>
+    <string name="ai_voice_ready">%1$s voice ready, offline</string>
+    <string name="ai_sounds">Describe sounds (cheering, laughter, music…)</string>
+    <string name="ai_sounds_working">Adding scene sounds…</string>
+    <string name="ai_generate">Generate subtitles</string>
+    <string name="ai_done">Subtitles added to the video and kept in “My subtitles”.</string>
+    <string name="ai_translate_to">Translate into</string>
+    <string name="ai_translate">Translate</string>
+    <string name="ai_my_subtitles">My subtitles</string>
+    <string name="ai_close">Close</string>
+    <string name="ai_library_empty">No generated subtitles yet.</string>
+    <string name="ai_used">Subtitles added to the video.</string>
+    <string name="ai_use">Use</string>
+    <string name="ai_menu">Generate with AI…</string>
+    <string name="ai_need_model">First download the voice for this language in “AI subtitles”.</string>
+    <string name="ai_lang_unsupported">This language has no recognition voice yet.</string>
+    <string name="ai_download_failed">Download failed. Check the connection and try again.</string>
+    <string name="ai_download_cancelled">Download stopped.</string>
 </resources>

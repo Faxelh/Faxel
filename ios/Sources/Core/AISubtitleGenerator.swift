@@ -125,14 +125,26 @@ enum AISubtitleGenerator {
             }
         }
         let finish: (Result<URL, Error>) -> Void = { result in
-            DispatchQueue.main.async {
-                running = false
-                UIApplication.shared.isIdleTimerDisabled = false
-                if task != .invalid {
-                    UIApplication.shared.endBackgroundTask(task)
-                    task = .invalid
+            // Sons de la scène ([Acclamations], [Rires]…) ajoutés avant de rendre le fichier.
+            let deliver = {
+                DispatchQueue.main.async {
+                    running = false
+                    UIApplication.shared.isIdleTimerDisabled = false
+                    if task != .invalid {
+                        UIApplication.shared.endBackgroundTask(task)
+                        task = .invalid
+                    }
+                    completion(result)
                 }
-                completion(result)
+            }
+            if case .success(let srt) = result, SoundTagger.enabled, !cancelled {
+                DispatchQueue.global(qos: .userInitiated).async {
+                    DispatchQueue.main.async { progress?(-1, 0) }
+                    SoundTagger.annotate(srt, video: videoURL, language: localeIdentifier)
+                    deliver()
+                }
+            } else {
+                deliver()
             }
         }
         SFSpeechRecognizer.requestAuthorization { status in

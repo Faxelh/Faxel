@@ -63,6 +63,8 @@ object Prefs {
     val askDownload = BoolPref("askDownload", true)
     val oneTapShare = BoolPref("oneTapShare", false)
     val autoSubtitles = BoolPref("autoSubtitles", true)
+    /** Sous-titres IA : décrire les sons de la scène ([Acclamations], [Rires]…). */
+    val subtitleSounds = BoolPref("subtitleSounds", true)
     val autoPip = BoolPref("autoPip", true)
     val askedStorage = BoolPref("askedStorage", false)
     val homePage = StringPref("homePage", "")
@@ -103,7 +105,7 @@ object Prefs {
         listOf(defaultMedia, defaultQuality, accent, homePage, searchEngine, playerCover, playerBackground,
             playerBackgroundPhoto, visualizerStyle, profilePhoto, profileName).forEach { it.load(prefs) }
         homeTitleSize.load(prefs)
-        listOf(askDownload, oneTapShare, autoSubtitles, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
+        listOf(askDownload, oneTapShare, autoSubtitles, subtitleSounds, autoPip, askedStorage, playerAnimations, dimPlayerBackground, visualizerPermissionAsked).forEach { it.load(prefs) }
         bookmarks.value = readLinks("bookmarks")
         history.value = readLinks("history")
     }

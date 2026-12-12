@@ -242,6 +242,8 @@ enum SubtitleParser {
         var name = Locale(identifier: Lang.code).localizedString(forLanguageCode: code)?.capitalized ?? code.uppercased()
         if forced { name += " (" + L("forcés") + ")" }
         if sdh { name += " CC" }   // sous-titres pour sourds et malentendants : « Français CC », « English CC »
+        // Sous-titres faits par Cinevo (« Film.es.ia.srt ») : marqués « IA ».
+        if lower.hasSuffix(".ia." + url.pathExtension.lowercased()) { return name + " · IA" }
         return name + " · " + url.pathExtension.uppercased()
     }
 

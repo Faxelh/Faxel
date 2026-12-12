@@ -1005,4 +1005,10 @@ let EN: [String: String] = [
     "Cinevo n'a pas pu lire le son de cette vidéo. Essayez une autre piste audio dans le lecteur.": "Cinevo could not read the sound of this video. Try another audio track in the player.",
     "Aucune parole n'a été reconnue. Vérifiez la langue choisie, et essayez « Transcription plus précise (Internet) » dans les réglages.": "No speech was recognised. Check the chosen language, and try “More accurate transcription (Internet)” in the settings.",
     "Le son de cette vidéo a été pris pour de la musique ou du silence. Essayez « Transcription plus précise (Internet) » dans les réglages.": "The sound of this video was taken for music or silence. Try “More accurate transcription (Internet)” in the settings.",
+    "Aucun sous-titre généré pour l'instant.": "No generated subtitles yet.",
+    "Les sous-titres créés par l'IA ou traduits sont rangés ici, et dans l'app Fichiers : Sur mon iPhone › Cinevo › Sous-titres.": "Subtitles created by AI or translated are kept here, and in the Files app: On My iPhone › Cinevo › Sous-titres.",
+    "Mes sous-titres": "My subtitles",
+    "Utiliser": "Use",
+    "Sous-titres : ajout des sons de la scène…": "Subtitles: adding scene sounds…",
+    "Décrire les sons (acclamations, rires, musique…)": "Describe sounds (cheering, laughter, music…)",
 ]

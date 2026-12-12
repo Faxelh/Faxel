@@ -427,4 +427,27 @@
     <string name="sp_no_audio">Der Ton dieses Videos konnte nicht gelesen werden.</string>
     <string name="sp_nothing">In diesem Video wurde keine Sprache erkannt.</string>
     <string name="lang_code">de</string>
+    <string name="ai_title">KI-Untertitel</string>
+    <string name="ai_spoken">In der Video gesprochene Sprache</string>
+    <string name="ai_voice_missing">Um %1$s zu verstehen, lädt Cinevo eine Erkennungsstimme herunter (etwa %2$d MB, einmalig). Danach funktioniert alles offline.</string>
+    <string name="ai_downloading">Wird geladen… %1$d %%</string>
+    <string name="ai_download">Stimme herunterladen</string>
+    <string name="ai_stop">Stoppen</string>
+    <string name="ai_voice_ready">Stimme %1$s bereit, offline</string>
+    <string name="ai_sounds">Geräusche beschreiben (Jubel, Lachen, Musik…)</string>
+    <string name="ai_sounds_working">Geräusche der Szene werden hinzugefügt…</string>
+    <string name="ai_generate">Untertitel erzeugen</string>
+    <string name="ai_done">Untertitel zum Video hinzugefügt und unter „Meine Untertitel“ abgelegt.</string>
+    <string name="ai_translate_to">Übersetzen in</string>
+    <string name="ai_translate">Übersetzen</string>
+    <string name="ai_my_subtitles">Meine Untertitel</string>
+    <string name="ai_close">Schließen</string>
+    <string name="ai_library_empty">Noch keine erzeugten Untertitel.</string>
+    <string name="ai_used">Untertitel zum Video hinzugefügt.</string>
+    <string name="ai_use">Verwenden</string>
+    <string name="ai_menu">Mit KI erzeugen…</string>
+    <string name="ai_need_model">Laden Sie zuerst die Stimme dieser Sprache unter „KI-Untertitel“ herunter.</string>
+    <string name="ai_lang_unsupported">Für diese Sprache gibt es noch keine Erkennungsstimme.</string>
+    <string name="ai_download_failed">Download fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.</string>
+    <string name="ai_download_cancelled">Download gestoppt.</string>
 </resources>

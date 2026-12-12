@@ -41,11 +41,19 @@ object SpeechSubtitles {
     private const val SILENCE_MS = 450L        // silence qui sépare deux répliques
     private const val SLOT_MS = 50L            // pas d'analyse du niveau sonore
 
-    /** Vrai si ce téléphone sait transcrire hors ligne. */
-    fun available(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    /** Vrai si le moteur « sur l'appareil » d'Android existe (Android 13+, rarement fiable). */
+    fun systemAvailable(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         return runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
     }
+
+    /** Vrai si on peut transcrire cette langue maintenant (voix Vosk téléchargée, ou moteur système). */
+    fun available(context: Context, language: String = "fr"): Boolean =
+        VoskEngine.ready(context, language) || systemAvailable(context)
+
+    /** Dossier « Sous-titres » : un double de chaque sous-titre fait par Cinevo. */
+    fun folder(context: Context): File =
+        File(com.faxel.app.engine.Storage.privateRoot(context), "Sous-titres").apply { mkdirs() }
 
     @Volatile
     private var cancelled = false
@@ -74,8 +82,9 @@ object SpeechSubtitles {
         cancelled = false
         lastReason = null
         lastError = -1
-        if (!available(context)) {
-            lastReason = str(R.string.sp_need_offline)
+        val useVosk = VoskEngine.ready(context, language) && VoskEngine.open(context, language)
+        if (!useVosk && !systemAvailable(context)) {
+            lastReason = str(R.string.ai_need_model)
             return null
         }
         val speech = segments(video)
@@ -92,7 +101,8 @@ object SpeechSubtitles {
             if (cancelled) break
             // Son nettoyé avant la reconnaissance : graves de la musique coupés, souffle
             // coupé, niveau remonté. C'est ce qui change le plus la justesse du texte.
-            val text = recognize(context, clean(segment.samples), language)
+            val samples = clean(segment.samples)
+            val text = if (useVosk) VoskEngine.recognize(samples, language) else recognize(context, samples, language)
             if (!text.isNullOrBlank()) {
                 cues.add(SubtitleFormat.Cue(segment.start, segment.end, text.trim()))
             }
@@ -107,10 +117,17 @@ object SpeechSubtitles {
         }
         val output = File(video.parentFile, video.nameWithoutExtension + "." + language + ".srt")
         val body = SubtitleFormat.polish(SubtitleFormat.write(cues), french = language.startsWith("fr"))
-        return runCatching {
+        val written = runCatching {
             output.writeText(body, Charsets.UTF_8)
             output
-        }.getOrNull()
+        }.getOrNull() ?: return null
+        // Sons de la scène ([Acclamations], [Rires]…), puis un double dans « Sous-titres ».
+        if (Prefs.subtitleSounds.value && !cancelled) {
+            progress(1f)
+            runCatching { SoundTags.annotate(context, written, video, language) { cancelled } }
+        }
+        runCatching { written.copyTo(File(folder(context), written.name), overwrite = true) }
+        return written
     }
 
     // ---------- Découpage en répliques ----------

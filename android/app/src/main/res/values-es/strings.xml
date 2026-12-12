@@ -427,4 +427,27 @@
     <string name="sp_no_audio">No se pudo leer el sonido de este vídeo.</string>
     <string name="sp_nothing">No se reconoció ninguna voz en este vídeo.</string>
     <string name="lang_code">es</string>
+    <string name="ai_title">Subtítulos IA</string>
+    <string name="ai_spoken">Idioma hablado en el vídeo</string>
+    <string name="ai_voice_missing">Para escuchar en %1$s, Cinevo descarga una voz de reconocimiento (unos %2$d MB, una sola vez). Después todo funciona sin Internet.</string>
+    <string name="ai_downloading">Descargando… %1$d %%</string>
+    <string name="ai_download">Descargar la voz</string>
+    <string name="ai_stop">Detener</string>
+    <string name="ai_voice_ready">Voz %1$s lista, sin conexión</string>
+    <string name="ai_sounds">Describir los sonidos (ovaciones, risas, música…)</string>
+    <string name="ai_sounds_working">Añadiendo los sonidos de la escena…</string>
+    <string name="ai_generate">Generar subtítulos</string>
+    <string name="ai_done">Subtítulos añadidos al vídeo y guardados en «Mis subtítulos».</string>
+    <string name="ai_translate_to">Traducir al</string>
+    <string name="ai_translate">Traducir</string>
+    <string name="ai_my_subtitles">Mis subtítulos</string>
+    <string name="ai_close">Cerrar</string>
+    <string name="ai_library_empty">Todavía no hay subtítulos generados.</string>
+    <string name="ai_used">Subtítulos añadidos al vídeo.</string>
+    <string name="ai_use">Usar</string>
+    <string name="ai_menu">Generar con IA…</string>
+    <string name="ai_need_model">Primero descarga la voz de este idioma en «Subtítulos IA».</string>
+    <string name="ai_lang_unsupported">Este idioma aún no tiene voz de reconocimiento.</string>
+    <string name="ai_download_failed">No se pudo descargar. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="ai_download_cancelled">Descarga detenida.</string>
 </resources>

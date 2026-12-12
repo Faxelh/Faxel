@@ -164,11 +164,20 @@ struct DubbingView: View {
         }
         stage = L("Transcription de la voix…")
         AISubtitleGenerator.generate(from: track.fileURL, localeIdentifier: videoSpeechLanguage, progress: { index, count in
+            if index < 0 { return }
             stage = L("Transcription de la voix… {i}/{n}", ["i": "\(index + 1)", "n": "\(count)"])
         }) { result in
             switch result {
             case .success(let url):
-                let cues = SubtitleParser.load(url)
+                // Les sons de la scène ([Acclamations]…) ne sont pas lus par la voix de synthèse.
+                let cues = SubtitleParser.load(url).compactMap { cue -> SubtitleCue? in
+                    let lines = cue.text.components(separatedBy: "\n").filter {
+                        let line = $0.trimmingCharacters(in: .whitespaces)
+                        return !(line.hasPrefix("[") && line.hasSuffix("]"))
+                    }
+                    let text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+                    return text.isEmpty ? nil : SubtitleCue(start: cue.start, end: cue.end, text: text)
+                }
                 try? FileManager.default.removeItem(at: url)
                 guard !cues.isEmpty else { fail(L("Aucune parole n'a été reconnue dans cette vidéo.")); return }
                 translateOrFinish(cues)
@@ -194,7 +203,7 @@ struct DubbingView: View {
     private func finish(_ cues: [SubtitleCue]) {
         // Les sous-titres français sont aussi ajoutés au lecteur.
         if let url = Self.writeSRT(cues) {
-            video.importSubtitle(url)
+            video.importSubtitle(url, tag: "fr.ia")
             try? FileManager.default.removeItem(at: url)
         }
         video.dubber.start(cues: cues, language: "fr-FR", player: video.player)

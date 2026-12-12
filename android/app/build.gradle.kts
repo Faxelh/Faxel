@@ -61,6 +61,8 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // Vosk, MediaPipe et Python peuvent apporter la même bibliothèque C++.
+            pickFirsts += listOf("**/libc++_shared.so", "**/libjnidispatch.so")
         }
     }
 }
@@ -102,4 +104,9 @@ dependencies {
     implementation("io.coil-kt:coil-video:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("com.google.mlkit:translate:17.0.3")
+    // Reconnaissance vocale embarquée (sous-titres IA hors ligne, tous les Android).
+    implementation("com.alphacephei:vosk-android:0.3.47@aar")
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
+    // Sons de la scène pour les sous-titres CC (modèle YAMNet).
+    implementation("com.google.mediapipe:tasks-audio:0.10.14")
 }
