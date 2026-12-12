@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-12T08:22:12Z",
+    "titre": "YouTube : plus de « qualité inexistante » à tort",
+    "titre_en": "YouTube: no more false “quality doesn't exist”",
+    "titre_es": "YouTube: se acabó la falsa «calidad inexistente»",
+    "titre_de": "YouTube: kein falsches „Qualität gibt es nicht“ mehr",
+    "titre_ru": "YouTube: больше никакого ложного «качества нет»",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "Sur certains téléphones, YouTube répondait sans aucun format vidéo et Cinevo affichait « La qualité demandée n'existe pas », même en « Meilleure ». Cinevo essaie maintenant six façons de lire la vidéo au lieu de quatre, et si YouTube refuse vraiment, il le dit clairement et explique quoi faire (se connecter à YouTube dans le navigateur de Cinevo).",
+        "en": "On some phones, YouTube answered with no video format at all and Cinevo showed “The requested quality doesn't exist”, even on “Best”. Cinevo now tries six ways to read the video instead of four, and if YouTube really refuses, it says so clearly and explains what to do (sign in to YouTube in Cinevo's browser).",
+        "es": "En algunos teléfonos, YouTube respondía sin ningún formato de vídeo y Cinevo mostraba «La calidad pedida no existe», incluso en «Mejor». Cinevo prueba ahora seis maneras de leer el vídeo en lugar de cuatro y, si YouTube se niega de verdad, lo dice claramente y explica qué hacer (iniciar sesión en YouTube en el navegador de Cinevo).",
+        "de": "Auf manchen Telefonen antwortete YouTube ohne jedes Videoformat, und Cinevo zeigte „Die gewünschte Qualität gibt es nicht“, selbst bei „Beste“. Cinevo probiert jetzt sechs statt vier Wege, das Video zu lesen, und wenn YouTube wirklich ablehnt, sagt es das klar und erklärt, was zu tun ist (im Browser von Cinevo bei YouTube anmelden).",
+        "ru": "На некоторых телефонах YouTube отвечал вообще без видеоформатов, и Cinevo показывал «Нужного качества нет» даже при «Лучшее». Теперь Cinevo пробует шесть способов вместо четырёх, а если YouTube действительно отказывает, честно об этом сообщает и объясняет, что делать (войти в YouTube в браузере Cinevo)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T07:10:56Z",
     "titre": "Doublage : voix IA naturelles et meilleures voix du téléphone",
     "titre_en": "Dubbing: natural AI voices and the phone's best voices",

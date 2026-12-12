@@ -1025,4 +1025,5 @@ let DE: [String: String] = [
     "Deuxième personne": "Zweite Person",
     "Voix IA": "KI-Stimmen",
     "Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › Français.": "Für eine viel natürlichere Stimme ohne Internet laden Sie eine „Premium“-Stimme: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Französisch.",
+    "YouTube n’a donné aucun format vidéo à ce téléphone (protection anti-robots). Ouvrez YouTube dans le navigateur de Cinevo, connectez-vous à votre compte, vérifiez que « Utiliser mes connexions » est activé dans les Réglages, puis réessayez.": "YouTube hat diesem Telefon kein Videoformat geliefert (Bot-Schutz). Öffnen Sie YouTube im Browser von Cinevo, melden Sie sich an, prüfen Sie, dass „Meine Anmeldungen verwenden“ in den Einstellungen aktiv ist und versuchen Sie es erneut.",
 ]

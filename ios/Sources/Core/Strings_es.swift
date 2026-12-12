@@ -1024,4 +1024,5 @@ let ES: [String: String] = [
     "Deuxième personne": "Segunda persona",
     "Voix IA": "Voces IA",
     "Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › Français.": "Para una voz mucho más natural sin Internet, descarga una voz «Premium»: Ajustes › Accesibilidad › Contenido leído › Voces › Francés.",
+    "YouTube n’a donné aucun format vidéo à ce téléphone (protection anti-robots). Ouvrez YouTube dans le navigateur de Cinevo, connectez-vous à votre compte, vérifiez que « Utiliser mes connexions » est activé dans les Réglages, puis réessayez.": "YouTube no dio ningún formato de vídeo a este teléfono (protección antibots). Abre YouTube en el navegador de Cinevo, inicia sesión, comprueba que «Usar mis sesiones» está activado en Ajustes y vuelve a intentarlo.",
 ]

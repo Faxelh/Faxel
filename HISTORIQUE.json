@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T08:22:12Z",
+    "titre": "YouTube : ignore_no_formats_error, clients tv_simply et web_embedded, faxel:ytnoformats",
+    "items": [
+      {
+        "plateforme": "tous",
+        "texte": "base_options : ignore_no_formats_error=True (plus d'exception « Requested format is not available » à l'analyse). _playable_formats() écarte les storyboards ; info YouTube sans format lisible → FaxelError('faxel:ytnoformats') (catégorie format, donc client suivant) dans _analyze_info et _extract. YOUTUBE_CLIENTS + ['tv_simply'], ['web_embedded']. Message traduit (lang_en + Strings iOS)."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T07:10:56Z",
     "titre": "Doublage : CloudVoice (OpenAI gpt-4o-mini-tts) + choix de voix locales",
     "items": [

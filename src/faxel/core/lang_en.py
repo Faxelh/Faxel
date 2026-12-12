@@ -319,6 +319,8 @@ EN = {
     "Pas de connexion internet (adresse introuvable).": "No internet connection (address not found).",
     "Délai de connexion dépassé.": "Connection timed out.",
     "La connexion a été interrompue.": "The connection was interrupted.",
+    "YouTube n’a donné aucun format vidéo à ce téléphone (protection anti-robots). Ouvrez YouTube dans le navigateur de Cinevo, connectez-vous à votre compte, vérifiez que « Utiliser mes connexions » est activé dans les Réglages, puis réessayez.":
+        "YouTube gave this phone no video format (anti-bot protection). Open YouTube in Cinevo's browser, sign in to your account, make sure “Use my sign-ins” is on in Settings, then try again.",
     "La qualité demandée n’existe pas pour cette vidéo. Choisissez « Meilleure ».":
         "The requested quality doesn't exist for this video. Choose “Best”.",
     "Stockage du téléphone plein : libérez de l’espace puis réessayez.": "Phone storage full: free up space and try again.",

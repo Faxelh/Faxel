@@ -80,6 +80,9 @@ def base_options(logger, settings=None):
         "concurrent_fragment_downloads": 3,
         "remote_components": ["ejs:github"],
         "check_formats": False,
+        # Pas d'échec « Requested format is not available » au moment de lire les infos :
+        # c'est Cinevo qui choisit le format ensuite, et qui sait dire pourquoi rien ne va.
+        "ignore_no_formats_error": True,
     }
     options.update(jsc.ytdlp_options())
     if settings.get("use_browser_cookies"):
@@ -279,7 +282,12 @@ def _analyze_info(real_url, playlist=True):
 
             info = _with_timeout(work, EXTRACT_TIMEOUT)
             if info is not None:
-                if info.get("_type") not in ("playlist", "multi_video"):
+                single = info.get("_type") not in ("playlist", "multi_video")
+                # YouTube a répondu sans aucun format (protection anti-robots, défi non résolu) :
+                # on essaie le client suivant au lieu d'annoncer une « qualité inexistante ».
+                if platform == "youtube" and single and not _playable_formats(info) and not info.get("url"):
+                    raise FaxelError("faxel:ytnoformats")
+                if single:
                     _remember_info(info, real_url, info.get("webpage_url"))
                 return info
         except Exception as error:  # noqa: BLE001 — on tente le client suivant
@@ -487,7 +495,19 @@ def _moov_first(path):
 # Clients YouTube essayés l'un après l'autre si le premier échoue (formats
 # refusés en 403, déchiffrement impossible, aucun format lisible, blocage…).
 # None = choix automatique de yt-dlp.
-YOUTUBE_CLIENTS = [None, ["tv", "web_safari"], ["android_vr"], ["ios", "mweb"]]
+YOUTUBE_CLIENTS = [None, ["tv", "web_safari"], ["android_vr"], ["tv_simply"], ["web_embedded"], ["ios", "mweb"]]
+
+
+def _playable_formats(info):
+    """Formats réellement lisibles (sans les planches d'images « storyboard »)."""
+    found = []
+    for fmt in (info or {}).get("formats") or []:
+        if fmt.get("ext") == "mhtml" or str(fmt.get("format_id", "")).startswith("sb"):
+            continue
+        if fmt.get("vcodec", "none") == "none" and fmt.get("acodec", "none") == "none" and not fmt.get("url"):
+            continue
+        found.append(fmt)
+    return found
 
 # Échecs pour lesquels un autre client (YouTube) ou une autre méthode
 # (TikTok) a une vraie chance de réussir.
@@ -535,7 +555,12 @@ def _extract(url, settings, logger, client=None, stop=None):
         with _new_ydl(options) as ydl:
             return ydl.extract_info(url, download=False)
 
-    return _with_timeout(work, EXTRACT_TIMEOUT, stop)
+    info = _with_timeout(work, EXTRACT_TIMEOUT, stop)
+    if (info is not None and platforms.detect_platform(url) == "youtube"
+            and info.get("_type") not in ("playlist", "multi_video")
+            and not _playable_formats(info) and not info.get("url")):
+        raise FaxelError("faxel:ytnoformats")
+    return info
 
 
 def _clear(folder):

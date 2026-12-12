@@ -45,6 +45,13 @@ def explain(error, platform=None):
         return ("Annulé.", "cancelled")
     if has("faxel:pause"):
         return ("En pause.", "paused")
+    if has("faxel:ytnoformats"):
+        return (
+            "YouTube n’a donné aucun format vidéo à ce téléphone (protection anti-robots). "
+            "Ouvrez YouTube dans le navigateur de Cinevo, connectez-vous à votre compte, vérifiez que "
+            "« Utiliser mes connexions » est activé dans les Réglages, puis réessayez.",
+            "format",
+        )
     if has("faxel:noformat"):
         return (
             "Aucun format lisible sur iPhone n’est proposé pour ce contenu "

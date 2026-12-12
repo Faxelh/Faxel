@@ -1025,4 +1025,5 @@ let RU: [String: String] = [
     "Deuxième personne": "Второй собеседник",
     "Voix IA": "Голоса ИИ",
     "Pour une voix bien plus naturelle sans Internet, téléchargez une voix « Premium » : Réglages › Accessibilité › Contenu énoncé › Voix › Français.": "Для гораздо более естественного голоса без интернета загрузите голос «Premium»: Настройки › Универсальный доступ › Устное содержимое › Голоса › Французский.",
+    "YouTube n’a donné aucun format vidéo à ce téléphone (protection anti-robots). Ouvrez YouTube dans le navigateur de Cinevo, connectez-vous à votre compte, vérifiez que « Utiliser mes connexions » est activé dans les Réglages, puis réessayez.": "YouTube не выдал этому телефону ни одного видеоформата (защита от ботов). Откройте YouTube в браузере Cinevo, войдите в аккаунт, проверьте, что в настройках включено «Использовать мои входы» и повторите.",
 ]
