@@ -1,5 +1,31 @@
 [
   {
+    "date": "2026-12-12T08:58:30Z",
+    "titre": "Séries : la bonne image pour chaque épisode, barre d'onglets plus fine",
+    "titre_en": "Series: the right picture for each episode, slimmer tab bar",
+    "titre_es": "Series: la imagen correcta para cada episodio, barra de pestañas más fina",
+    "titre_de": "Serien: das richtige Bild für jede Folge, schlankere Tableiste",
+    "titre_ru": "Сериалы: правильная картинка у каждой серии, более тонкая панель вкладок",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Dans une série, l'image de l'épisode 1 pouvait s'afficher sur l'épisode 2 et inversement : une image encore en chargement venait remplacer la nouvelle. Chaque épisode garde maintenant sa propre image, en haut comme dans la liste.",
+        "en": "In a series, episode 1's picture could show on episode 2 and the other way round: a picture still loading replaced the new one. Each episode now keeps its own picture, at the top and in the list.",
+        "es": "En una serie, la imagen del episodio 1 podía aparecer en el episodio 2 y al revés: una imagen que aún cargaba sustituía a la nueva. Ahora cada episodio conserva su propia imagen, arriba y en la lista.",
+        "de": "In einer Serie konnte das Bild von Folge 1 bei Folge 2 erscheinen und umgekehrt: Ein noch ladendes Bild ersetzte das neue. Jede Folge behält jetzt ihr eigenes Bild, oben und in der Liste.",
+        "ru": "В сериале картинка первой серии могла показываться у второй и наоборот: ещё загружавшаяся картинка заменяла новую. Теперь у каждой серии своя картинка, и вверху, и в списке."
+      },
+      {
+        "plateforme": "ios",
+        "texte": "La barre d'onglets en bas est plus fine et plus discrète : moins haute, plus étroite, icônes et textes plus petits, ombre plus légère.",
+        "en": "The bottom tab bar is slimmer and more discreet: lower, narrower, smaller icons and labels, lighter shadow.",
+        "es": "La barra de pestañas inferior es más fina y discreta: menos alta, más estrecha, iconos y textos más pequeños, sombra más ligera.",
+        "de": "Die Tableiste unten ist schlanker und dezenter: niedriger, schmaler, kleinere Symbole und Texte, leichterer Schatten.",
+        "ru": "Нижняя панель вкладок стала тоньше и аккуратнее: ниже, уже, значки и подписи меньше, тень легче."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T08:22:12Z",
     "titre": "YouTube : plus de « qualité inexistante » à tort",
     "titre_en": "YouTube: no more false “quality doesn't exist”",

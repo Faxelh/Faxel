@@ -70,7 +70,9 @@ struct Artwork: View {
                 .font(.system(size: min(width ?? 120, height ?? 120) * 0.34, weight: .semibold))
                 .foregroundColor(.white.opacity(0.9))
             if let link = url, let address = URL(string: link) {
-                LocalImage(url: address)
+                // Une vue neuve par image : une image encore en chargement ne peut plus
+                // s'afficher à la place d'une autre (épisodes qui échangeaient leurs vignettes).
+                LocalImage(url: address).id(address)
             }
         }
         .frame(width: width, height: height)
@@ -105,9 +107,9 @@ struct LocalImage: View {
             image = cached
             return
         }
-        let wanted = url
-        ImageCache.shared.load(wanted) { loaded in
-            if wanted == url { image = loaded }
+        image = nil
+        ImageCache.shared.load(url) { loaded in
+            image = loaded
         }
     }
 }

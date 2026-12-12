@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T08:58:30Z",
+    "titre": "Vignettes : LocalImage identifiée par URL ; dock compact",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Artwork : LocalImage(url:).id(address) ; load() remet image à nil (le garde « wanted == url » comparait deux copies de la même valeur et laissait passer les chargements périmés). Hero de SeriesDetailView .id(hero.id). Dock : 64→56 pt, cellules 46 pt, icônes 19 pt, textes 9,5 pt, marges 30 pt."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T08:22:12Z",
     "titre": "YouTube : ignore_no_formats_error, clients tv_simply et web_embedded, faxel:ytnoformats",
     "items": [

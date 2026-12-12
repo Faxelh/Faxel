@@ -423,6 +423,7 @@ struct SeriesDetailView: View {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
                     TrackArtwork(track: hero.track, width: nil, height: 190, radius: 14)
+                        .id(hero.id)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(hero.episode > 0
                              ? L("Saison {s} · Épisode {n}", ["s": "\(hero.season)", "n": "\(hero.episode)"])

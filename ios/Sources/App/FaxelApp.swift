@@ -259,13 +259,13 @@ struct RootView: View {
                 Capsule()
                     .fill(Color.brand.opacity(darkDock ? 0.26 : 0.16))
                     .overlay(Capsule().stroke(Color.white.opacity(darkDock ? 0.16 : 0.55), lineWidth: 0.6))
-                    .frame(width: cell, height: 54)
+                    .frame(width: cell, height: 46)
                     .offset(x: capsuleX, y: 5)
                     .opacity(current == nil && dragX == nil ? 0 : 1)
                 // Icônes au repos.
                 HStack(spacing: 0) {
                     ForEach(entries) { entry in
-                        dockCell(entry, tinted: false).frame(width: cell, height: 54)
+                        dockCell(entry, tinted: false).frame(width: cell, height: 46)
                     }
                 }
                 .padding(.horizontal, 5)
@@ -273,18 +273,18 @@ struct RootView: View {
                 // Mêmes icônes colorées, visibles seulement sous la pastille (elles se colorent au passage).
                 HStack(spacing: 0) {
                     ForEach(entries) { entry in
-                        dockCell(entry, tinted: true).frame(width: cell, height: 54)
+                        dockCell(entry, tinted: true).frame(width: cell, height: 46)
                     }
                 }
                 .padding(.horizontal, 5)
                 .padding(.top, 5)
                 .mask(alignment: .topLeading) {
-                    Capsule().frame(width: cell, height: 54).offset(x: capsuleX, y: 5)
+                    Capsule().frame(width: cell, height: 46).offset(x: capsuleX, y: 5)
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
-            .frame(width: geo.size.width, height: 64, alignment: .topLeading)
+            .frame(width: geo.size.width, height: 56, alignment: .topLeading)
             .contentShape(Capsule())
             // Un seul geste pour toute la barre : toucher = choisir, glisser = parcourir les onglets.
             .gesture(
@@ -307,12 +307,12 @@ struct RootView: View {
                     }
             )
         }
-        .frame(height: 64)
+        .frame(height: 56)
         .background(.ultraThinMaterial, in: Capsule())
         .background(Capsule().fill(darkDock ? Color.black.opacity(0.28) : Color.white.opacity(0.55)))
         .overlay(Capsule().stroke(darkDock ? Color.white.opacity(0.16) : Color.black.opacity(0.07), lineWidth: 0.8))
-        .shadow(color: .black.opacity(darkDock ? 0.35 : 0.16), radius: 14, y: 5)
-        .padding(.horizontal, 18)
+        .shadow(color: .black.opacity(darkDock ? 0.3 : 0.12), radius: 10, y: 4)
+        .padding(.horizontal, 30)
         .padding(.top, 4)
         .padding(.bottom, 4)
         .animation(.spring(response: 0.34, dampingFraction: 0.8), value: current)
@@ -337,19 +337,19 @@ struct RootView: View {
     }
 
     private func dockCell(_ entry: DockEntry, tinted: Bool) -> some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 2) {
             Group {
                 if let icon = entry.icon {
-                    Image(systemName: icon).font(.system(size: 21, weight: .medium))
+                    Image(systemName: icon).font(.system(size: 19, weight: .medium))
                 } else {
                     profileAvatar
-                        .frame(width: 24, height: 24).clipShape(Circle())
+                        .frame(width: 22, height: 22).clipShape(Circle())
                         .overlay(Circle().stroke(tinted ? Color.brand : Color.primary.opacity(0.35), lineWidth: 1.5))
                 }
             }
-            .frame(height: 24)
+            .frame(height: 22)
             Text(entry.label)
-                .font(.system(size: 10, weight: .medium))
+                .font(.system(size: 9.5, weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
