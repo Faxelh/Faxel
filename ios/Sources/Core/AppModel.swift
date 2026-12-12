@@ -181,11 +181,17 @@ final class AppModel: ObservableObject {
         engine.run("language", ["language": "fr"])
     }
 
-    private func startPolling() {
+    /// Rythme d'interrogation du moteur : rapide pendant un téléchargement, lent au repos
+    /// (le moteur Python n'est plus réveillé deux fois par seconde pour rien : moins de batterie).
+    private var pollInterval: TimeInterval = 0.5
+
+    private func startPolling(every interval: TimeInterval = 0.5) {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        pollInterval = interval
+        timer = Timer.scheduledTimer(withTimeInterval: interval, repeats: true) { [weak self] _ in
             self?.poll()
         }
+        timer?.tolerance = interval * 0.3
     }
 
     func poll() {
@@ -199,6 +205,9 @@ final class AppModel: ObservableObject {
             if newJobs != self.jobStore.jobs {
                 self.jobStore.jobs = newJobs
             }
+            let busy = newJobs.contains(where: { $0.active }) || self.pendingDownloadAdds > 0
+            let wanted: TimeInterval = busy ? 0.5 : 2.0
+            if wanted != self.pollInterval { self.startPolling(every: wanted) }
             if newJobs.contains(where: { $0.active }) {
                 self.backgroundWorkGraceUntil = nil
             } else if self.pendingDownloadAdds == 0,
@@ -1158,6 +1167,7 @@ final class AppModel: ObservableObject {
 
     private func reserveBackgroundDownload() {
         pendingDownloadAdds += 1
+        if pollInterval > 0.5 { startPolling(every: 0.5) }
         // L'import yt-dlp et la création des tâches ne sont pas atomiques :
         // un poll peut voir la file vide juste avant que le moteur ajoute le job.
         backgroundWorkGraceUntil = Date().addingTimeInterval(12)

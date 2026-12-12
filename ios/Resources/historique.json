@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-12T09:20:39Z",
+    "titre": "Plus léger : moins de mémoire, moins de batterie",
+    "titre_en": "Lighter: less memory, less battery",
+    "titre_es": "Más ligera: menos memoria, menos batería",
+    "titre_de": "Leichter: weniger Speicher, weniger Akku",
+    "titre_ru": "Легче: меньше памяти и батареи",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Les vignettes et affiches sont maintenant réduites à la taille de l'écran avant d'être gardées en mémoire : la bibliothèque défile plus vite et l'app est moins souvent fermée par iOS faute de mémoire. Au repos, Cinevo interroge son moteur de téléchargement quatre fois moins souvent, ce qui économise la batterie.",
+        "en": "Thumbnails and posters are now shrunk to screen size before being kept in memory: the library scrolls faster and iOS closes the app less often for lack of memory. When idle, Cinevo checks its download engine four times less often, saving battery.",
+        "es": "Las miniaturas y carteles se reducen ahora al tamaño de la pantalla antes de guardarse en memoria: la biblioteca se desplaza más rápido e iOS cierra la app menos a menudo por falta de memoria. En reposo, Cinevo consulta su motor de descargas cuatro veces menos, lo que ahorra batería.",
+        "de": "Vorschaubilder und Poster werden jetzt vor dem Speichern auf Bildschirmgröße verkleinert: Die Mediathek scrollt flüssiger, und iOS beendet die App seltener wegen Speichermangels. Im Leerlauf fragt Cinevo seine Download-Engine viermal seltener ab, das spart Akku.",
+        "ru": "Миниатюры и постеры теперь уменьшаются до размера экрана перед сохранением в памяти: библиотека листается быстрее, и iOS реже закрывает приложение из-за нехватки памяти. В простое Cinevo опрашивает движок загрузок в четыре раза реже, экономя батарею."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T08:58:30Z",
     "titre": "Séries : la bonne image pour chaque épisode, barre d'onglets plus fine",
     "titre_en": "Series: the right picture for each episode, slimmer tab bar",

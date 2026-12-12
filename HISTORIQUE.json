@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-12T09:20:39Z",
+    "titre": "Optimisation : vignettes réduites (ImageIO), interrogation du moteur adaptative",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "ImageCache : CGImageSourceCreateThumbnailAtIndex (900 px max) pour fichiers locaux et cache disque ; repli UIImage si échec (avant : preparingForDisplay() pouvait rendre nil et laisser la vignette vide). AppModel : poll 0,5 s si tâche active ou ajout en cours, 2 s sinon, tolérance 30 %, retour à 0,5 s dès un ajout."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T08:58:30Z",
     "titre": "Vignettes : LocalImage identifiée par URL ; dock compact",
     "items": [

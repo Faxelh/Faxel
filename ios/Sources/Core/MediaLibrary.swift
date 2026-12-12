@@ -1,3 +1,4 @@
+import ImageIO
 import AVFoundation
 import SwiftUI
 import UIKit
@@ -517,6 +518,21 @@ final class ImageCache {
         }
     }
 
+    /// Image réduite à 900 px au plus, décodée tout de suite : une affiche de 4000 px ne prend
+    /// plus 60 Mo en mémoire, et le défilement reste fluide.
+    private static func thumbnail(_ url: URL) -> UIImage? {
+        let options = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, options) else { return nil }
+        let thumb: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: 900,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumb as CFDictionary) else { return nil }
+        return UIImage(cgImage: image)
+    }
+
     /// Place occupée par une image en mémoire (pour la limite ci-dessus).
     private func cost(_ image: UIImage) -> Int {
         guard let cg = image.cgImage else { return 1 }
@@ -552,14 +568,15 @@ final class ImageCache {
         }
         if url.isFileURL {
             DispatchQueue.global(qos: .userInitiated).async {
-                finish(UIImage(contentsOfFile: url.path)?.preparingForDisplay())
+                finish(ImageCache.thumbnail(url) ?? UIImage(contentsOfFile: url.path))
             }
             return
         }
         let disk = folder.appendingPathComponent(MediaLibrary.artKey(name) + ".img")
         DispatchQueue.global(qos: .userInitiated).async {
-            if let image = UIImage(contentsOfFile: disk.path) {
-                finish(image.preparingForDisplay() ?? image)
+            if FileManager.default.fileExists(atPath: disk.path),
+               let image = ImageCache.thumbnail(disk) ?? UIImage(contentsOfFile: disk.path) {
+                finish(image)
                 return
             }
             URLSession.shared.dataTask(with: url) { data, _, _ in
@@ -568,7 +585,7 @@ final class ImageCache {
                     return
                 }
                 try? data.write(to: disk, options: .atomic)
-                finish(image.preparingForDisplay() ?? image)
+                finish(ImageCache.thumbnail(disk) ?? image.preparingForDisplay() ?? image)
             }.resume()
         }
     }
