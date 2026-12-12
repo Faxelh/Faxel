@@ -1,5 +1,19 @@
 [
   {
+    "date": "2026-12-12T10:05:09Z",
+    "titre": "Sous-titres intégrés via AVPlayerItemLegibleOutput, intro auto, ClipView rognage, VideoEditDialog",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "VideoPlayerModel : AVPlayerItemLegibleOutput (suppressesPlayerRendering, rendu natif rétabli en PiP), embeddedText injecté dans refreshSubtitle ; seek sur place après select ; choix auto sans containsOnlyForcedSubtitles ; optionName marque les pistes forcées. VideoPlayerView.autoFindIntro (IntroFinder sur 3 voisins, une fois par série et par session). ClipView : ratios, quarts de tour, sans le son via AVMutableComposition + AVMutableVideoComposition."
+      },
+      {
+        "plateforme": "android",
+        "texte": "VideoScreen : LaunchedEffect d'intro automatique (IntroFinder, AutoIntro.tried). VideoEditDialog (Media3 Transformer : ClippingConfiguration, ScaleAndRotateTransformation, Presentation.createForAspectRatio LAYOUT_SCALE_TO_FIT_WITH_CROP, setRemoveAudio), entrée dans MoreMenu, 13 chaînes ve_* + intro_auto_found. Non compilé."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T09:20:39Z",
     "titre": "Optimisation : vignettes réduites (ImageIO), interrogation du moteur adaptative",
     "items": [

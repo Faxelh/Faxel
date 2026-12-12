@@ -461,4 +461,17 @@
     <string name="cv_key_refused">Сервис отклонил ключ. Проверьте его.</string>
     <string name="cv_quota">Лимит сервиса исчерпан. Попробуйте позже.</string>
     <string name="cv_error">Голосовой сервис ответил %1$d.</string>
+    <string name="intro_auto_found">Заставка найдена: «Пропустить заставку» готово для всего сериала.</string>
+    <string name="ve_title">Обрезать и кадрировать</string>
+    <string name="ve_keep">Сохраняемый фрагмент: %1$s → %2$s</string>
+    <string name="ve_frame">Кадр</string>
+    <string name="ve_original">Оригинал</string>
+    <string name="ve_rotate">Повернуть</string>
+    <string name="ve_rotated">Повёрнуто на %1$d°</string>
+    <string name="ve_mute">Без звука</string>
+    <string name="ve_working">Создание копии… %1$d %%</string>
+    <string name="ve_done">Копия создана: %1$s</string>
+    <string name="ve_failed">Не удалось изменить это видео.</string>
+    <string name="ve_create">Создать копию</string>
+    <string name="ve_suffix">монтаж</string>
 </resources>

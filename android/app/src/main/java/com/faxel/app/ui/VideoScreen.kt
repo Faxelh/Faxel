@@ -138,6 +138,7 @@ import com.faxel.app.data.SubtitleFormat
 import com.faxel.app.data.Subtitles
 import com.faxel.app.data.SubtitleTranslator
 import com.faxel.app.playback.VideoState
+import com.faxel.app.data.IntroFinder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -206,6 +207,24 @@ fun VideoScreen(onClose: () -> Unit) {
         VideoState.current?.let { SeriesStore.parse(it.nameWithoutExtension)?.name?.takeIf { n -> n.isNotBlank() } }
     }
     var introStart by remember(seriesName) { mutableLongStateOf(-1L) }
+    // « Passer l'intro » automatique : sans générique mémorisé, on compare le son de cet épisode
+    // avec un épisode voisin de la même série pour trouver le générique commun.
+    val introFoundText = str(R.string.intro_auto_found)
+    LaunchedEffect(seriesName, VideoState.current?.absolutePath) {
+        val name = seriesName ?: return@LaunchedEffect
+        val current = VideoState.current ?: return@LaunchedEffect
+        if (SeriesStore.intro(name) != null || !AutoIntro.tried.add(name)) return@LaunchedEffect
+        val others = VideoState.files.filter {
+            it.absolutePath != current.absolutePath && SeriesStore.parse(it.nameWithoutExtension)?.name == name
+        }.take(3)
+        val found = withContext(Dispatchers.IO) {
+            others.firstNotNullOfOrNull { runCatching { IntroFinder.common(current, it) }.getOrNull() }
+        }
+        if (found != null && found.size >= 2 && SeriesStore.intro(name) == null) {
+            SeriesStore.setIntro(name, found[0], found[1])
+            notice = introFoundText
+        }
+    }
 
     // Chapitres déjà calculés pour cette vidéo.
     LaunchedEffect(VideoState.current?.absolutePath) {
@@ -705,6 +724,10 @@ fun VideoScreen(onClose: () -> Unit) {
                                 VideoState.pause()
                                 watermarkFile = VideoState.current
                             },
+                            onEdit = {
+                                VideoState.pause()
+                                menu = "edit"
+                            },
                             night = nightLevel,
                             onNight = {
                                 nightLevel = it
@@ -876,6 +899,7 @@ fun VideoScreen(onClose: () -> Unit) {
         if (menu == "dub") DubDialog(onClose = { menu = null })
         if (menu == "ai") AiSubtitlesDialog(onClose = { menu = null })
         if (menu == "sublib") SubtitleLibraryDialog(onClose = { menu = null })
+        if (menu == "edit") VideoEditDialog(onClose = { menu = null })
         if (menu == "episodes") {
             AlertDialog(
                 onDismissRequest = { menu = null },
@@ -1177,6 +1201,7 @@ private fun MoreMenu(
     onClose: () -> Unit,
     onShot: () -> Unit,
     onWatermark: () -> Unit,
+    onEdit: () -> Unit = {},
     night: Float,
     onNight: (Float) -> Unit,
     onChapters: () -> Unit,
@@ -1279,6 +1304,7 @@ private fun MoreMenu(
                     )
                 }
                 DropdownMenuItem(text = { Text(stringResource(R.string.v_screenshot)) }, onClick = { onClose(); onShot() })
+                DropdownMenuItem(text = { Text(str(R.string.ve_title)) }, onClick = { onClose(); onEdit() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.wm_title) + "…") }, onClick = { onClose(); onWatermark() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.close)) }, onClick = onClose)
             }
@@ -1342,4 +1368,10 @@ private fun TrackChip(label: String, selected: Boolean, onClick: () -> Unit) {
         }
         Text(label, color = Color.White, fontSize = 13.sp, maxLines = 1)
     }
+}
+
+
+/** Séries déjà analysées pendant cette session (pas de nouvelle analyse à chaque épisode). */
+private object AutoIntro {
+    val tried = mutableSetOf<String>()
 }

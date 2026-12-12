@@ -461,4 +461,17 @@
     <string name="cv_key_refused">Key rejected by the service. Please check it.</string>
     <string name="cv_quota">Service quota reached. Try again later.</string>
     <string name="cv_error">The voice service answered %1$d.</string>
+    <string name="intro_auto_found">Opening found: “Skip intro” is ready for the whole series.</string>
+    <string name="ve_title">Cut and crop</string>
+    <string name="ve_keep">Kept part: %1$s → %2$s</string>
+    <string name="ve_frame">Frame</string>
+    <string name="ve_original">Original</string>
+    <string name="ve_rotate">Rotate</string>
+    <string name="ve_rotated">Rotated %1$d°</string>
+    <string name="ve_mute">No sound</string>
+    <string name="ve_working">Creating the copy… %1$d %%</string>
+    <string name="ve_done">Copy created: %1$s</string>
+    <string name="ve_failed">This video could not be edited.</string>
+    <string name="ve_create">Create the copy</string>
+    <string name="ve_suffix">edit</string>
 </resources>

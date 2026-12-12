@@ -358,7 +358,39 @@ struct VideoPlayerView: View {
     }
 
     /// Prépare l'aperçu d'images et récupère les chapitres déjà trouvés pour cette vidéo.
+    /// Séries déjà analysées pendant cette session (on ne recommence pas à chaque épisode).
+    private static var introTried: Set<String> = []
+
+    /// « Passer l'intro » automatique : à l'ouverture d'un épisode, si la série n'a pas encore
+    /// de générique mémorisé, Cinevo compare le son de cet épisode et d'un épisode voisin
+    /// pour trouver le générique commun, en arrière-plan.
+    private func autoFindIntro() {
+        guard let name = seriesName, SeriesStore.shared.intro(for: name) == nil,
+              !Self.introTried.contains(name), let track = video.current else { return }
+        let sameSeries = video.items.filter {
+            $0.id != track.id
+                && SeriesStore.shared.seriesName(forFileNamed: $0.fileURL.deletingPathExtension().lastPathComponent) == name
+        }
+        guard !sameSeries.isEmpty else { return }
+        Self.introTried.insert(name)
+        let first = track.fileURL
+        let others = Array(sameSeries.prefix(3)).map(\.fileURL)
+        DispatchQueue.global(qos: .utility).async {
+            for other in others {
+                if let found = IntroFinder.common(between: first, and: other) {
+                    DispatchQueue.main.async {
+                        guard SeriesStore.shared.intro(for: name) == nil else { return }
+                        SeriesStore.shared.setIntro(series: name, start: found.start, end: found.end)
+                        showNotice(L("Générique repéré : « Passer l'intro » est prêt pour toute la série."))
+                    }
+                    return
+                }
+            }
+        }
+    }
+
     private func prepareScan() {
+        autoFindIntro()
         zoom = 1
         zoomStart = 1
         pan = .zero

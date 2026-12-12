@@ -15,7 +15,7 @@ struct VideoSession: Identifiable {
 /// Lecteur vidéo de Faxel : file de vidéos, vitesse, sous-titres (intégrés,
 /// .srt / .vtt à côté de la vidéo ou choisis dans Fichiers), pistes audio,
 /// Image dans l'image, reprise là où on s'était arrêté.
-final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureControllerDelegate {
+final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureControllerDelegate, AVPlayerItemLegibleOutputPushDelegate {
     /// Le lecteur vidéo ouvert (les commandes de l'écran verrouillé lui sont envoyées).
     static weak var active: VideoPlayerModel?
 
@@ -97,6 +97,11 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
     private var pipObserver: NSKeyValueObservation?
     private var pip: AVPictureInPictureController?
     private var legibleGroup: AVMediaSelectionGroup?
+    /// Sous-titres intégrés à la vidéo : lus par Cinevo et affichés avec le même style que les
+    /// autres (taille, fond, deuxième langue), au lieu du rendu d'iOS qui restait parfois vide
+    /// après un changement de langue.
+    private var legibleOutput: AVPlayerItemLegibleOutput?
+    private var embeddedText: String?
     private var audibleGroup: AVMediaSelectionGroup?
     private var lastSave = Date()
     private var closed = false
@@ -175,6 +180,12 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         try? session.setActive(true)
 
         let item = AVPlayerItem(url: track.fileURL)
+        let output = AVPlayerItemLegibleOutput(mediaSubtypesForNativeRepresentation: [])
+        output.suppressesPlayerRendering = true
+        output.setDelegate(self, queue: .main)
+        item.add(output)
+        legibleOutput = output
+        embeddedText = nil
         if let observer = endObserver {
             NotificationCenter.default.removeObserver(observer)
         }
@@ -245,10 +256,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
                 if let group = legible, let item = self.player.currentItem, self.selectedExternal == nil {
                     // Pas de fichier à côté : sous-titres intégrés dans la langue de l'app, s'il y en a.
                     let auto = UserDefaults.standard.object(forKey: "autoSubtitles") as? Bool ?? true
-                    let wanted = self.embeddedSubtitles.first { option in
+                    // Piste complète de la langue de l'app d'abord : une piste « forcée » ne montre
+                    // que les passages en langue étrangère, donc presque rien.
+                    let matching = self.embeddedSubtitles.filter { option in
                         let tag = (option.extendedLanguageTag ?? option.locale?.identifier ?? "").lowercased()
                         return tag.hasPrefix(Lang.code)
                     }
+                    let wanted = matching.first { !$0.hasMediaCharacteristic(.containsOnlyForcedSubtitles) } ?? matching.first
                     if auto, let option = wanted ?? self.embeddedSubtitles.first {
                         item.select(option, in: group)
                         self.selectedEmbedded = option
@@ -515,7 +529,14 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     private func refreshSubtitle() {
         let at = currentTime - subtitleDelay
-        let text = (selectedExternal != nil && !cues.isEmpty) ? SubtitleParser.text(at: at, in: cues) : nil
+        let text: String?
+        if selectedExternal != nil, !cues.isEmpty {
+            text = SubtitleParser.text(at: at, in: cues)
+        } else if selectedEmbedded != nil {
+            text = embeddedText
+        } else {
+            text = nil
+        }
         // Sous-titres bilingues : la deuxième langue a sa propre ligne et son propre style.
         var other = secondCues.isEmpty ? nil : SubtitleParser.text(at: at, in: secondCues)
         if other == text { other = nil }
@@ -575,12 +596,28 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         secondSubtitleText = nil
         item.select(option, in: group)
         selectedEmbedded = option
+        embeddedText = nil
+        // Petit saut sur place : iOS envoie tout de suite la réplique de la nouvelle langue.
+        player.seek(to: player.currentTime(), toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+
+    // MARK: - Sous-titres intégrés (lecture par Cinevo)
+
+    func legibleOutput(_ output: AVPlayerItemLegibleOutput,
+                       didOutputAttributedStrings strings: [NSAttributedString],
+                       nativeSampleBuffers nativeSamples: [Any], forItemTime itemTime: CMTime) {
+        let text = strings.map(\.string).joined(separator: "\n")
+            .replacingOccurrences(of: "\u{2028}", with: "\n")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        embeddedText = text.isEmpty ? nil : text
+        refreshSubtitle()
     }
 
     func subtitlesOff() {
         if let group = legibleGroup, let item = player.currentItem {
             item.select(nil, in: group)
         }
+        embeddedText = nil
         selectedEmbedded = nil
         selectedExternal = nil
         cues = []
@@ -650,7 +687,13 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
         let base = name.isEmpty ? (option.extendedLanguageTag ?? L("Piste")) : name
         let cc = option.hasMediaCharacteristic(.transcribesSpokenDialogForAccessibility)
             || option.hasMediaCharacteristic(.describesMusicAndSoundForAccessibility)
-        return cc && !base.contains("CC") && !base.contains("SDH") ? base + " CC" : base
+        var name = cc && !base.contains("CC") && !base.contains("SDH") ? base + " CC" : base
+        // Piste « forcée » : seulement les passages dans une autre langue (panneaux, dialogues étrangers).
+        if option.hasMediaCharacteristic(.containsOnlyForcedSubtitles) || base.lowercased().contains("forced") {
+            name = name.replacingOccurrences(of: " Forced", with: "").replacingOccurrences(of: " forced", with: "")
+            name += " · " + L("passages étrangers seulement")
+        }
+        return name
     }
 
     // MARK: - Reprise de la lecture
@@ -773,6 +816,8 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     func pictureInPictureControllerDidStartPictureInPicture(_ controller: AVPictureInPictureController) {
         pipActive = true
+        // En image dans l'image, nos sous-titres ne sont pas visibles : iOS les dessine lui-même.
+        legibleOutput?.suppressesPlayerRendering = false
         // L'écoute écran éteint ne doit pas interférer avec la mini-fenêtre.
         if let layer = detachedLayer {
             detachedLayer = nil
@@ -794,6 +839,7 @@ final class VideoPlayerModel: NSObject, ObservableObject, AVPictureInPictureCont
 
     func pictureInPictureControllerDidStopPictureInPicture(_ controller: AVPictureInPictureController) {
         pipActive = false
+        legibleOutput?.suppressesPlayerRendering = true
         if dismissedForPiP {
             // Mini-fenêtre fermée avec la croix : la vidéo s'arrête vraiment.
             dismissedForPiP = false

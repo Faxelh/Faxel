@@ -461,4 +461,17 @@
     <string name="cv_key_refused">El servicio rechazó la clave. Compruébala.</string>
     <string name="cv_quota">Cuota del servicio alcanzada. Inténtalo más tarde.</string>
     <string name="cv_error">El servicio de voz respondió %1$d.</string>
+    <string name="intro_auto_found">Intro encontrada: «Saltar intro» está lista para toda la serie.</string>
+    <string name="ve_title">Cortar y recortar</string>
+    <string name="ve_keep">Parte conservada: %1$s → %2$s</string>
+    <string name="ve_frame">Encuadre</string>
+    <string name="ve_original">Original</string>
+    <string name="ve_rotate">Girar</string>
+    <string name="ve_rotated">Girado %1$d°</string>
+    <string name="ve_mute">Sin sonido</string>
+    <string name="ve_working">Creando la copia… %1$d %%</string>
+    <string name="ve_done">Copia creada: %1$s</string>
+    <string name="ve_failed">No se pudo editar este vídeo.</string>
+    <string name="ve_create">Crear la copia</string>
+    <string name="ve_suffix">edición</string>
 </resources>

@@ -463,4 +463,17 @@
     <string name="cv_key_refused">Clé refusée par le service. Vérifiez-la.</string>
     <string name="cv_quota">Quota du service atteint. Réessayez plus tard.</string>
     <string name="cv_error">Le service de voix a répondu %1$d.</string>
+    <string name="intro_auto_found">Générique repéré : « Passer l\'intro » est prêt pour toute la série.</string>
+    <string name="ve_title">Couper et rogner</string>
+    <string name="ve_keep">Passage gardé : %1$s → %2$s</string>
+    <string name="ve_frame">Cadre</string>
+    <string name="ve_original">Original</string>
+    <string name="ve_rotate">Tourner</string>
+    <string name="ve_rotated">Tourné de %1$d°</string>
+    <string name="ve_mute">Sans le son</string>
+    <string name="ve_working">Création de la copie… %1$d %%</string>
+    <string name="ve_done">Copie créée : %1$s</string>
+    <string name="ve_failed">Impossible de modifier cette vidéo.</string>
+    <string name="ve_create">Créer la copie</string>
+    <string name="ve_suffix">montage</string>
 </resources>

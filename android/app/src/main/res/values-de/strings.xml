@@ -461,4 +461,17 @@
     <string name="cv_key_refused">Schlüssel vom Dienst abgelehnt. Bitte prüfen.</string>
     <string name="cv_quota">Kontingent des Dienstes erreicht. Später erneut versuchen.</string>
     <string name="cv_error">Der Sprachdienst antwortete %1$d.</string>
+    <string name="intro_auto_found">Vorspann gefunden: „Intro überspringen“ ist für die ganze Serie bereit.</string>
+    <string name="ve_title">Schneiden und zuschneiden</string>
+    <string name="ve_keep">Behaltener Teil: %1$s → %2$s</string>
+    <string name="ve_frame">Rahmen</string>
+    <string name="ve_original">Original</string>
+    <string name="ve_rotate">Drehen</string>
+    <string name="ve_rotated">Um %1$d° gedreht</string>
+    <string name="ve_mute">Ohne Ton</string>
+    <string name="ve_working">Kopie wird erstellt… %1$d %%</string>
+    <string name="ve_done">Kopie erstellt: %1$s</string>
+    <string name="ve_failed">Dieses Video konnte nicht bearbeitet werden.</string>
+    <string name="ve_create">Kopie erstellen</string>
+    <string name="ve_suffix">Schnitt</string>
 </resources>

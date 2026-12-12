@@ -17,6 +17,11 @@ struct ClipView: View {
     @State private var frames: [UIImage] = []
     @State private var editing = 0      // 0 = début, 1 = fin
     @State private var note: String?
+    /// Rognage : proportions du cadre gardé (0 = image d'origine).
+    @State private var ratio: Double = 0
+    /// Rotation en quarts de tour (0, 1, 2, 3).
+    @State private var quarter = 0
+    @State private var mute = false
 
     private var length: Double { max(0, to - from) }
 
@@ -30,6 +35,7 @@ struct ClipView: View {
                     filmstrip
                     handles
                     summary
+                    framing
                     if let note = note {
                         Text(note).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -37,7 +43,7 @@ struct ClipView: View {
                 }
                 .padding()
             }
-            .navigationTitle(L("Couper un extrait"))
+            .navigationTitle(L("Couper et rogner"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -162,6 +168,45 @@ struct ClipView: View {
         }
     }
 
+    /// Rogner, tourner, couper le son.
+    private var framing: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("Cadre")).font(.system(size: 13, weight: .semibold))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ClipExporter.ratios, id: \.value) { item in
+                        Button {
+                            ratio = item.value
+                        } label: {
+                            Text(L(item.label))
+                                .font(.system(size: 13, weight: .semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(ratio == item.value ? Color.brand : Color.white.opacity(0.1)))
+                                .foregroundColor(ratio == item.value ? .white : .primary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            HStack(spacing: 10) {
+                Button {
+                    quarter = (quarter + 1) % 4
+                } label: {
+                    Label(quarter == 0 ? L("Tourner") : L("Tourné de {deg}°", ["deg": "\(quarter * 90)"]),
+                          systemImage: "rotate.right")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                Toggle(isOn: $mute) {
+                    Label(L("Sans le son"), systemImage: "speaker.slash")
+                }
+                .toggleStyle(.button)
+                .buttonStyle(.bordered)
+            }
+        }
+    }
+
     private var actions: some View {
         VStack(spacing: 10) {
             if exporter.running {
@@ -201,7 +246,8 @@ struct ClipView: View {
                 }
                 Button {
                     note = nil
-                    exporter.export(source: track.fileURL, from: from, to: to)
+                    exporter.export(source: track.fileURL, from: from, to: to,
+                                    ratio: ratio, quarter: quarter, mute: mute)
                 } label: {
                     Label(L("Créer l'extrait"), systemImage: "scissors")
                         .font(.system(size: 16, weight: .semibold))
@@ -267,16 +313,86 @@ final class ClipExporter: ObservableObject {
         progress = 0
     }
 
-    func export(source: URL, from: Double, to: Double) {
+    /// Cadres proposés : (nom, largeur / hauteur ; 0 = celui de la vidéo).
+    static let ratios: [(label: String, value: Double)] = [
+        ("Original", 0), ("9:16 (story)", 9.0 / 16), ("1:1 (carré)", 1), ("4:5", 4.0 / 5), ("16:9", 16.0 / 9),
+    ]
+
+    /// Copie avec rognage, rotation et son coupé : composition + transformation de l'image.
+    private static func edited(_ asset: AVURLAsset, from: Double, to: Double, ratio: Double,
+                               quarter: Int, mute: Bool) -> (AVAsset, AVVideoComposition?)? {
+        guard let source = asset.tracks(withMediaType: .video).first else { return nil }
+        let range = CMTimeRange(start: CMTime(seconds: from, preferredTimescale: 600),
+                                duration: CMTime(seconds: to - from, preferredTimescale: 600))
+        let composition = AVMutableComposition()
+        guard let video = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid),
+              (try? video.insertTimeRange(range, of: source, at: .zero)) != nil else { return nil }
+        if !mute {
+            for audio in asset.tracks(withMediaType: .audio) {
+                let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid)
+                try? track?.insertTimeRange(range, of: audio, at: .zero)
+            }
+        }
+        // Image redressée (orientation de la prise de vue), puis tournée de quarter × 90°.
+        func normalized(_ transform: CGAffineTransform, size: CGSize) -> (CGAffineTransform, CGSize) {
+            let box = CGRect(origin: .zero, size: size).applying(transform)
+            return (transform.concatenating(CGAffineTransform(translationX: -box.minX, y: -box.minY)),
+                    CGSize(width: abs(box.width), height: abs(box.height)))
+        }
+        var (transform, size) = normalized(source.preferredTransform, size: source.naturalSize)
+        if quarter % 4 != 0 {
+            let turn = normalized(CGAffineTransform(rotationAngle: CGFloat(quarter % 4) * .pi / 2), size: size)
+            transform = transform.concatenating(turn.0)
+            size = turn.1
+        }
+        // Cadre centré aux proportions choisies.
+        var crop = CGRect(origin: .zero, size: size)
+        if ratio > 0 {
+            if size.width / size.height > CGFloat(ratio) {
+                crop.size.width = size.height * CGFloat(ratio)
+                crop.origin.x = (size.width - crop.width) / 2
+            } else {
+                crop.size.height = size.width / CGFloat(ratio)
+                crop.origin.y = (size.height - crop.height) / 2
+            }
+        }
+        transform = transform.concatenating(CGAffineTransform(translationX: -crop.minX, y: -crop.minY))
+        let render = CGSize(width: max(2, (crop.width / 2).rounded() * 2), height: max(2, (crop.height / 2).rounded() * 2))
+        let layer = AVMutableVideoCompositionLayerInstruction(assetTrack: video)
+        layer.setTransform(transform, at: .zero)
+        let instruction = AVMutableVideoCompositionInstruction()
+        instruction.timeRange = CMTimeRange(start: .zero, duration: composition.duration)
+        instruction.layerInstructions = [layer]
+        let settings = AVMutableVideoComposition()
+        settings.renderSize = render
+        let fps = source.nominalFrameRate > 1 ? source.nominalFrameRate : 30
+        settings.frameDuration = CMTime(value: 1, timescale: CMTimeScale(min(60, fps.rounded())))
+        settings.instructions = [instruction]
+        return (composition, settings)
+    }
+
+    func export(source: URL, from: Double, to: Double, ratio: Double = 0, quarter: Int = 0, mute: Bool = false) {
         guard !running, to > from else { return }
         running = true
         progress = 0
         result = nil
         failed = nil
         let asset = AVURLAsset(url: source)
-        let preset = AVAssetExportSession.exportPresets(compatibleWith: asset).contains(AVAssetExportPresetHighestQuality)
+        let reframed = ratio > 0 || quarter % 4 != 0
+        var exportAsset: AVAsset = asset
+        var composition: AVVideoComposition?
+        if reframed || mute {
+            guard let made = ClipExporter.edited(asset, from: from, to: to, ratio: ratio, quarter: quarter, mute: mute) else {
+                running = false
+                failed = L("Extrait impossible pour cette vidéo.")
+                return
+            }
+            exportAsset = made.0
+            composition = reframed ? made.1 : nil
+        }
+        let preset = AVAssetExportSession.exportPresets(compatibleWith: exportAsset).contains(AVAssetExportPresetHighestQuality)
             ? AVAssetExportPresetHighestQuality : AVAssetExportPresetPassthrough
-        guard let export = AVAssetExportSession(asset: asset, presetName: preset) else {
+        guard let export = AVAssetExportSession(asset: exportAsset, presetName: preset) else {
             running = false
             failed = L("Extrait impossible pour cette vidéo.")
             return
@@ -284,10 +400,15 @@ final class ClipExporter: ObservableObject {
         let target = ClipExporter.targetURL(for: source)
         export.outputURL = target
         export.outputFileType = export.supportedFileTypes.contains(.mp4) ? .mp4 : .mov
-        export.timeRange = CMTimeRange(
-            start: CMTime(seconds: from, preferredTimescale: 600),
-            duration: CMTime(seconds: to - from, preferredTimescale: 600)
-        )
+        if let composition = composition {
+            export.videoComposition = composition
+        }
+        if exportAsset === asset {
+            export.timeRange = CMTimeRange(
+                start: CMTime(seconds: from, preferredTimescale: 600),
+                duration: CMTime(seconds: to - from, preferredTimescale: 600)
+            )
+        }
         export.shouldOptimizeForNetworkUse = true
         session = export
         timer?.invalidate()

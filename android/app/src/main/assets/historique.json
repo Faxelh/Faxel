@@ -1,5 +1,39 @@
 [
   {
+    "date": "2026-12-12T10:05:09Z",
+    "titre": "Sous-titres intégrés fiables, intro passée toute seule, couper et rogner",
+    "titre_en": "Reliable built-in subtitles, intro skipped automatically, cut and crop",
+    "titre_es": "Subtítulos integrados fiables, intro saltada sola, cortar y recortar",
+    "titre_de": "Zuverlässige eingebettete Untertitel, Intro automatisch, Schneiden und Zuschneiden",
+    "titre_ru": "Надёжные встроенные субтитры, автопропуск заставки, обрезка и кадрирование",
+    "items": [
+      {
+        "plateforme": "ios",
+        "texte": "Sous-titres intégrés à la vidéo : en changeant de langue, plus rien ne s'affichait. Cinevo les lit maintenant lui-même et les affiche avec votre style (taille, fond). Les pistes « forcées » sont nommées « passages étrangers seulement », car elles ne montrent presque rien, et la piste complète est choisie en premier.",
+        "en": "Built-in subtitles: switching language showed nothing anymore. Cinevo now reads them itself and shows them in your style (size, background). “Forced” tracks are labelled “foreign parts only”, since they show almost nothing, and the full track is chosen first.",
+        "es": "Subtítulos integrados: al cambiar de idioma ya no se veía nada. Cinevo los lee ahora él mismo y los muestra con tu estilo (tamaño, fondo). Las pistas «forzadas» se llaman «solo partes extranjeras», porque casi no muestran nada, y se elige primero la pista completa.",
+        "de": "Eingebettete Untertitel: Nach einem Sprachwechsel wurde nichts mehr angezeigt. Cinevo liest sie jetzt selbst und zeigt sie in Ihrem Stil (Größe, Hintergrund). „Erzwungene“ Spuren heißen „nur fremdsprachige Stellen“, da sie fast nichts zeigen, und die vollständige Spur wird zuerst gewählt.",
+        "ru": "Встроенные субтитры: после смены языка ничего не показывалось. Теперь Cinevo читает их сам и показывает в вашем стиле (размер, фон). «Принудительные» дорожки подписаны «только иностранные фрагменты», так как почти ничего не показывают, и первой выбирается полная дорожка."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "« Passer l'intro » fonctionne tout seul : à l'ouverture d'un épisode, Cinevo compare le son avec un épisode voisin, repère le générique commun et affiche le bouton pour toute la série, sans rien régler.",
+        "en": "“Skip intro” works on its own: when an episode opens, Cinevo compares its sound with a neighbouring episode, finds the shared opening and shows the button for the whole series, with nothing to set up.",
+        "es": "«Saltar intro» funciona solo: al abrir un episodio, Cinevo compara el sonido con un episodio vecino, encuentra la intro común y muestra el botón para toda la serie, sin configurar nada.",
+        "de": "„Intro überspringen“ funktioniert von selbst: Beim Öffnen einer Folge vergleicht Cinevo den Ton mit einer Nachbarfolge, findet den gemeinsamen Vorspann und zeigt die Taste für die ganze Serie, ohne Einstellung.",
+        "ru": "«Пропустить заставку» работает само: при открытии серии Cinevo сравнивает звук с соседней серией, находит общую заставку и показывает кнопку для всего сериала без настроек."
+      },
+      {
+        "plateforme": "tous",
+        "texte": "Nouveau « Couper et rogner » dans le lecteur : gardez un passage, recadrez en story 9:16, carré, 4:5 ou 16:9, tournez l'image et retirez le son si besoin. Une copie est créée à côté de la vidéo, l'original n'est pas touché.",
+        "en": "New “Cut and crop” in the player: keep a part, reframe to 9:16 story, square, 4:5 or 16:9, rotate the picture and remove the sound if needed. A copy is created next to the video; the original is untouched.",
+        "es": "Nuevo «Cortar y recortar» en el reproductor: conserva una parte, reencuadra en historia 9:16, cuadrado, 4:5 o 16:9, gira la imagen y quita el sonido si hace falta. Se crea una copia junto al vídeo; el original no se toca.",
+        "de": "Neu im Player: „Schneiden und zuschneiden“: Teil behalten, auf 9:16-Story, quadratisch, 4:5 oder 16:9 zuschneiden, Bild drehen und bei Bedarf den Ton entfernen. Eine Kopie wird neben dem Video erstellt, das Original bleibt unberührt.",
+        "ru": "Новое в плеере — «Обрезать и кадрировать»: оставьте фрагмент, перекадрируйте в 9:16 (сторис), квадрат, 4:5 или 16:9, поверните картинку и при желании уберите звук. Копия создаётся рядом с видео, оригинал не трогается."
+      }
+    ]
+  },
+  {
     "date": "2026-12-12T09:20:39Z",
     "titre": "Plus léger : moins de mémoire, moins de batterie",
     "titre_en": "Lighter: less memory, less battery",
